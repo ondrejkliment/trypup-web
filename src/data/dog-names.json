@@ -1,11 +1,11 @@
 {
   "_source": "Vygenerováno skriptem scripts/gen-dog-names.mjs z aplikace Trypup (src/data/pesdoma/names/dogNames.ts a src/data/pesdoma/content/names.{cs,sk,en}.ts). Ručně neupravovat, obnovit: node scripts/gen-dog-names.mjs <cesta k repu aplikace>.",
-  "_appCommit": "09248457 2026-12-07",
+  "_appCommit": "9cc9fe2f 2026-12-07",
   "_generatedAt": "2026-12-07",
   "counts": {
-    "total": 1325,
-    "cs": 255,
-    "sk": 255,
+    "total": 1328,
+    "cs": 258,
+    "sk": 258,
     "en": 200
   },
   "reasons": {
@@ -1359,6 +1359,9 @@
     {"id":"arry","forms":{"cs":"Arry","sk":"Arry"},"sex":"male","tags":["modern"],"date":"10-25"},
     {"id":"pindo","forms":{"cs":"Pindo","sk":"Pindo"},"sex":"male","tags":["funny"],"date":"05-30"},
     {"id":"hany","forms":{"cs":"Hany","sk":"Hany"},"sex":"female","tags":["cute"],"date":"12-14"},
-    {"id":"sindie","forms":{"cs":"Sindie","sk":"Sindie"},"sex":"female","tags":["modern"],"date":"02-21"}
+    {"id":"sindie","forms":{"cs":"Sindie","sk":"Sindie"},"sex":"female","tags":["modern"],"date":"02-21"},
+    {"id":"sery","forms":{"cs":"Šery","sk":"Šery"},"sex":"female","tags":["cute"],"date":"08-13"},
+    {"id":"koudy","forms":{"cs":"Koudy","sk":"Koudy"},"sex":"unisex","tags":["modern"],"date":"08-06"},
+    {"id":"kym","forms":{"cs":"Kym","sk":"Kym"},"sex":"unisex","tags":["modern"],"date":"01-08"}
   ]
 }
