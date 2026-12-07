@@ -55,6 +55,11 @@
       "permanent": false
     },
     {
+      "source": "/psi-jmeniny{/}?",
+      "destination": "/jmena-pro-psa/",
+      "permanent": true
+    },
+    {
       "source": "/privacy",
       "destination": "/zasady-ochrany/",
       "permanent": true

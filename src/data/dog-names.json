@@ -1,11 +1,11 @@
 {
   "_source": "Vygenerováno skriptem scripts/gen-dog-names.mjs z aplikace Trypup (src/data/pesdoma/names/dogNames.ts a src/data/pesdoma/content/names.{cs,sk,en}.ts). Ručně neupravovat, obnovit: node scripts/gen-dog-names.mjs <cesta k repu aplikace>.",
-  "_appCommit": "854508a 2026-10-27",
-  "_generatedAt": "2026-10-27",
+  "_appCommit": "dc3162bb 2026-12-07",
+  "_generatedAt": "2026-12-07",
   "counts": {
-    "total": 1316,
-    "cs": 245,
-    "sk": 245,
+    "total": 1325,
+    "cs": 254,
+    "sk": 254,
     "en": 200
   },
   "reasons": {
@@ -1350,6 +1350,15 @@
     {"id":"chereshka","forms":{"bg":"Черешка"},"sex":"female","tags":["food","cute"],"date":"11-21"},
     {"id":"yahodka","forms":{"bg":"Ягодка"},"sex":"female","tags":["food","cute"],"date":"05-16"},
     {"id":"borovynka","forms":{"bg":"Боровинка"},"sex":"female","tags":["food","nature"],"date":"03-05"},
-    {"id":"byskvytka","forms":{"bg":"Бисквитка"},"sex":"female","tags":["food","cute"],"date":"09-16"}
+    {"id":"byskvytka","forms":{"bg":"Бисквитка"},"sex":"female","tags":["food","cute"],"date":"09-16"},
+    {"id":"uzinka","forms":{"cs":"Uzinka","sk":"Uzinka"},"sex":"female","tags":["cute"],"date":"12-27"},
+    {"id":"ari","forms":{"cs":"Ari","sk":"Ari"},"sex":"unisex","tags":["modern"],"date":"04-12"},
+    {"id":"ladyna","forms":{"cs":"Ladyna","sk":"Ladyna"},"sex":"female","tags":["cute"],"date":"10-31"},
+    {"id":"pula","forms":{"cs":"Pula","sk":"Pula"},"sex":"female","tags":["cute"],"date":"12-06"},
+    {"id":"brox","forms":{"cs":"Brox","sk":"Brox"},"sex":"male","tags":["modern","strong"],"date":"06-29"},
+    {"id":"arry","forms":{"cs":"Arry","sk":"Arry"},"sex":"male","tags":["modern"],"date":"10-25"},
+    {"id":"pindo","forms":{"cs":"Pindo","sk":"Pindo"},"sex":"male","tags":["funny"],"date":"05-30"},
+    {"id":"hany","forms":{"cs":"Hany","sk":"Hany"},"sex":"female","tags":["cute"],"date":"12-14"},
+    {"id":"sindie","forms":{"cs":"Sindie","sk":"Sindie"},"sex":"female","tags":["modern"],"date":"02-21"}
   ]
 }
