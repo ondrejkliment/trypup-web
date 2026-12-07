@@ -1,0 +1,415 @@
+---
+// Trypup – skrytý admin psích jmen: „Kdy slaví“ (vyhledání + kopírování odpovědi „Jméno slaví 14. 6.“),
+// přidání jména do kalendáře a seznam přidaných.
+//
+// Zdroj pravdy je databáze jmen v APLIKACI (src/data/pesdoma/names/dogNames.ts), web má její snímek
+// src/data/dog-names.json. Jména přidaná tady se ukládají do Firestore `site_content/dog_names`
+// (veřejné čtení, zápis jen admin): web /jmena-pro-psa je ukáže hned, do aplikace je přenese
+// scripts/sync-dog-names.mjs v repu aplikace (měsíční kontrola) a k lidem se dostanou s další OTA.
+//
+// Pravidlo data je 1:1 z aplikace (src/data/pesdoma/names/nameDay.ts + src/utils/translit.ts):
+// FNV-1a 32 bit z normalizovaného jména mod 365, 24.–26. 12., 31. 12. a 1. 1. posun o 7 dní.
+// Jazyky: v latince (cs, sk, en, pl, de, es, fr, it, nl, pt) má jméno všude stejný zápis → stejný
+// klíč → stejné datum, nic se nemůže posunout. Ukrajinský a bulharský tvar (cyrilice) jen ručně
+// ověřený: automatický přepis anglických jmen (Sunny, Shaggy) by vyšel špatně.
+import data from '../../data/dog-names.json';
+
+type E = { id: string; forms: Record<string, string>; sex: string; aliases?: string[]; date: string };
+const BUILTIN = (data.names as E[]).map((e) => ({ i: e.id, f: e.forms, s: e.sex[0], a: e.aliases ?? [], d: e.date }));
+const builtinJson = JSON.stringify({ app: data._appCommit, names: BUILTIN }).replace(/</g, '\\u003c');
+---
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Trypup · Jména pro psa</title>
+  <style>
+    :root { --apricot:#F2784B; --water:#3E7C8C; --bg:#1d1620; --card:#2a2230; --line:#3c3242; --muted:#a99bb0; --text:#f3ecf2; --ok:#7dd39a; --warn:#e8c46a; --err:#ff8a8a; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:14px; }
+    a { color:var(--apricot); }
+    .wrap { max-width:880px; margin:0 auto; padding:24px 18px 80px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; flex-wrap:wrap; }
+    h1 { font-size:20px; margin:0; font-weight:800; }
+    h1 small { color:var(--muted); font-weight:500; font-size:13px; }
+    h2 { font-size:13px; text-transform:uppercase; letter-spacing:.6px; color:var(--apricot); margin:4px 0 10px; }
+    button { background:var(--apricot); color:#fff; border:0; border-radius:10px; padding:9px 15px; font-weight:700; cursor:pointer; font-size:13px; }
+    button:disabled { opacity:.45; cursor:default; }
+    button.ghost { background:transparent; color:var(--muted); border:1px solid var(--line); }
+    button.sm { padding:5px 10px; font-size:12px; font-weight:600; }
+    .center { min-height:70vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; text-align:center; }
+    .logo { width:64px; height:64px; border-radius:18px; }
+    input, textarea, select { background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:9px 11px; font-size:14px; width:100%; font-family:inherit; }
+    textarea { resize:vertical; }
+    input:focus, textarea:focus, select:focus { outline:none; border-color:var(--apricot); }
+    .toolbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px 18px; margin-top:14px; }
+    .muted { color:var(--muted); font-size:12.5px; }
+    .hidden { display:none !important; }
+    .row { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+    .row:last-child { border-bottom:0; }
+    .line { font-size:17px; font-weight:700; cursor:pointer; flex:1; min-width:180px; }
+    .line:hover { color:var(--apricot); }
+    .chip { font-size:11px; font-weight:700; border-radius:20px; padding:2px 9px; border:1px solid var(--line); color:var(--muted); white-space:nowrap; }
+    .chip.ok { color:var(--ok); border-color:#2f5a3d; }
+    .chip.warn { color:var(--warn); border-color:#6a5320; }
+    .chip.err { color:var(--err); border-color:#6a2c2c; }
+    .actions { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px 14px; }
+    @media (max-width:640px) { .grid { grid-template-columns:1fr; } }
+    label.f { display:block; font-size:12px; color:var(--muted); margin-bottom:4px; }
+    .radios, .tags { display:flex; gap:14px; flex-wrap:wrap; align-items:center; margin:6px 0; }
+    .radios label, .tags label { display:flex; gap:6px; align-items:center; font-size:13px; cursor:pointer; }
+    .radios input, .tags input { width:auto; }
+    .preview { margin-top:12px; padding:12px 14px; border:1px dashed var(--line); border-radius:10px; font-size:13px; line-height:1.55; }
+    .preview b { color:var(--text); }
+    .msg { margin-top:8px; font-size:13px; }
+    .msg.err { color:var(--err); } .msg.ok { color:var(--ok); } .msg.warn { color:var(--warn); }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { text-align:left; padding:7px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+    th { color:var(--muted); font-weight:600; font-size:12px; }
+    #toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); background:#2f5a3d; color:#fff; padding:9px 16px; border-radius:10px; font-weight:700; opacity:0; transition:opacity .2s; pointer-events:none; }
+    #toast.show { opacity:1; }
+  </style>
+</head>
+<body>
+  <div id="login" class="center">
+    <img src="/icon.png" class="logo" alt="Trypup" />
+    <h1>Trypup · Jména pro psa</h1>
+    <p class="muted" style="max-width:340px">Kdy slaví jméno, přidání jmen do kalendáře psích jmenin. Přihlas se admin účtem Google.</p>
+    <button id="signin">Přihlásit přes Google</button>
+    <p id="login-err" class="msg err"></p>
+  </div>
+
+  <div id="app" class="wrap hidden">
+    <header>
+      <h1>Trypup · Jména pro psa <small id="who"></small></h1>
+      <div class="toolbar">
+        <a href="/admin" class="muted">← Analytika</a>
+        <a href="/admin/content" class="muted">✏️ Obsah webu</a>
+        <a href="/jmena-pro-psa/" target="_blank" class="muted">Web ↗</a>
+        <button id="signout" class="ghost sm">Odhlásit</button>
+      </div>
+    </header>
+
+    <!-- 1) Kdy slaví -->
+    <section class="card">
+      <h2>Kdy slaví</h2>
+      <textarea id="q" rows="2" placeholder="Napiš jméno, nebo víc jmen oddělených čárkou či novým řádkem (např. Berny a Oliver)" autocomplete="off"></textarea>
+      <div id="results"></div>
+      <div class="actions hidden" id="copy-actions">
+        <button id="copy-all" class="sm">Kopírovat vše (řádky)</button>
+        <button id="copy-sentence" class="sm ghost">Kopírovat jako jednu větu</button>
+      </div>
+      <p class="muted" style="margin-top:10px">Klik na řádek zkopíruje „Jméno slaví 14. 6.“. Datum je stejné jako v aplikaci i u jmen mimo kalendář (aplikace ho počítá stejným pravidlem).</p>
+    </section>
+
+    <!-- 2) Přidat do kalendáře -->
+    <section class="card" id="add-card">
+      <h2>Přidat do kalendáře</h2>
+      <div class="grid">
+        <div>
+          <label class="f" for="add-name">Jméno česky</label>
+          <input id="add-name" placeholder="např. Molinka" autocomplete="off" />
+        </div>
+        <div>
+          <label class="f">Typ</label>
+          <div class="radios">
+            <label><input type="radio" name="kind" value="name" checked /> Nové jméno</label>
+            <label><input type="radio" name="kind" value="alias" /> Jiný zápis jména</label>
+          </div>
+        </div>
+        <div id="target-wrap" class="hidden">
+          <label class="f" for="add-target">Slaví se jménem</label>
+          <input id="add-target" list="cs-names" placeholder="např. Majky" autocomplete="off" />
+          <datalist id="cs-names"></datalist>
+        </div>
+        <div id="sex-wrap">
+          <label class="f" for="add-sex">Pro koho</label>
+          <select id="add-sex"><option value="unisex">pes i fena</option><option value="male">pes</option><option value="female">fena</option></select>
+        </div>
+      </div>
+      <div id="tags-wrap">
+        <label class="f" style="margin-top:10px">Štítky (nepovinné, pro návrhy v aplikaci)</label>
+        <div class="tags" id="add-tags"></div>
+      </div>
+      <details id="cyr-wrap" style="margin-top:8px">
+        <summary class="muted" style="cursor:pointer">Ukrajinsky a bulharsky (cyrilice, nepovinné)</summary>
+        <p class="muted">Jen když víš, jak se jméno píše. Prázdné = v ukrajinském a bulharském seznamu jméno nebude, datum tam aplikace i tak spočítá. <button type="button" class="ghost sm" id="cyr-suggest">Navrhnout přepis</button></p>
+        <div class="grid">
+          <div><label class="f" for="add-uk">Ukrajinsky</label><input id="add-uk" autocomplete="off" /></div>
+          <div><label class="f" for="add-bg">Bulharsky</label><input id="add-bg" autocomplete="off" /></div>
+        </div>
+      </details>
+      <div class="preview" id="preview">Napiš jméno.</div>
+      <div class="actions"><button id="add-save" disabled>Uložit do kalendáře</button></div>
+      <p id="add-msg" class="msg"></p>
+    </section>
+
+    <!-- 3) Přidaná v adminu -->
+    <section class="card">
+      <h2>Přidané v adminu</h2>
+      <p class="muted" id="admin-state">Načítám…</p>
+      <table id="admin-table" class="hidden">
+        <thead><tr><th>Jméno</th><th>Datum</th><th>Jazyky</th><th>Stav</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="muted" style="margin-top:12px">Web /jmena-pro-psa ukáže přidaná jména hned. Do aplikace je přenese měsíční kontrola (1. den v měsíci, skript <code>scripts/sync-dog-names.mjs</code>) a k lidem se dostanou s další OTA. Jméno, které už je v aplikaci, se tady smazat nedá: datum jmenin se lidem nesmí posunout.</p>
+    </section>
+  </div>
+  <div id="toast">Zkopírováno</div>
+
+  <script type="application/json" id="builtin" set:html={builtinJson}></script>
+
+  <script type="module" is:inline>
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+      from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteField }
+      from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+    const ADMIN_EMAIL = 'o.kliment@gmail.com';
+    const app = initializeApp({ apiKey:'AIzaSyCrFi62rqFPVJuyFcS8HHuEGhZ1PfElgAs', authDomain:'trypupapp.firebaseapp.com', projectId:'trypupapp', storageBucket:'trypupapp.firebasestorage.app', messagingSenderId:'354782336728', appId:'1:354782336728:web:b14e119b183bf4d824e9ad' });
+    const auth = getAuth(app); const db = getFirestore(app);
+    const REF = doc(db, 'site_content', 'dog_names');
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[<>&"]/g, (c) => ({ '<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;' }[c]));
+
+    // ── pravidlo z aplikace (translit.ts + nameDay.ts) ──
+    const TRANSLIT = { а:'a', б:'b', в:'v', г:'h', ґ:'g', д:'d', е:'e', є:'ye', ж:'zh', з:'z', и:'y', і:'i', ї:'yi', й:'y', к:'k', л:'l', м:'m', н:'n', о:'o', п:'p', р:'r', с:'s', т:'t', у:'u', ф:'f', х:'kh', ц:'ts', ч:'ch', ш:'sh', щ:'shch', ь:'', ю:'yu', я:'ya', ъ:'a', ё:'yo', ы:'y', э:'e', ł:'l', ß:'ss', ø:'o', æ:'ae', œ:'oe', đ:'d', ı:'i', þ:'th', ð:'d' };
+    const norm = (s) => String(s ?? '').toLowerCase().normalize('NFC').replace(/[^\x00-\x7f]/g, (ch) => TRANSLIT[ch] ?? ch).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z]/g, '');
+    const MONTH_DAYS = [31,28,31,30,31,30,31,31,30,31,30,31];
+    const BLACKOUT = ['12-24','12-25','12-26','12-31','01-01'];
+    function ruleDate(key) {
+      let h = 0x811c9dc5;
+      for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i) & 0xff; h = Math.imul(h, 0x01000193) >>> 0; }
+      let index = (h >>> 0) % 365;
+      const md = (ix) => { let i = ix, m = 0; while (i >= MONTH_DAYS[m]) { i -= MONTH_DAYS[m]; m++; } return String(m+1).padStart(2,'0') + '-' + String(i+1).padStart(2,'0'); };
+      let out = md(index);
+      while (BLACKOUT.includes(out)) { index = (index + 7) % 365; out = md(index); }
+      return out;
+    }
+    const fmt = (md) => { const [m, d] = md.split('-').map(Number); return `${d}. ${m}.`; };
+    const cap = (s) => s.charAt(0).toLocaleUpperCase('cs') + s.slice(1);
+    const LATIN = ['cs','sk','en','pl','de','es','fr','it','nl','pt'];
+    const TAGS = [['classic','klasika'],['modern','moderní'],['nature','příroda'],['food','jídlo'],['legend','legenda'],['cute','roztomilé'],['strong','silné'],['funny','vtipné']];
+    const SEX = { male:'pes', female:'fena', unisex:'pes i fena' };
+
+    // ── data: vestavěná (snímek aplikace) + admin (Firestore) ──
+    const BUILTIN = JSON.parse($('builtin').textContent);
+    const builtinIds = new Set(BUILTIN.names.map((e) => e.i));
+    let admin = { names: {}, aliases: {} };
+    let index = new Map(); // klíč → { id, cs, date, src: 'app'|'admin', alias? }
+    function rebuildIndex() {
+      index = new Map();
+      const put = (k, v) => { if (k && !index.has(k)) index.set(k, v); };
+      for (const e of BUILTIN.names) {
+        const cs = e.f.cs || Object.values(e.f)[0];
+        for (const f of Object.values(e.f)) put(norm(f), { id: e.i, cs, date: e.d, src: 'app' });
+        for (const a of e.a) put(norm(a), { id: e.i, cs, date: e.d, src: 'app', alias: true });
+      }
+      for (const [id, x] of Object.entries(admin.names)) for (const f of Object.values(x.forms || {})) put(norm(f), { id, cs: x.forms.cs, date: x.date, src: 'admin' });
+      for (const [k, x] of Object.entries(admin.aliases)) {
+        const t = index.get(x.target) || [...index.values()].find((v) => v.id === x.target);
+        if (t) put(k, { id: x.target, cs: t.cs, date: t.date, src: 'admin', alias: true });
+      }
+      const dl = $('cs-names'); dl.innerHTML = '';
+      const seen = new Set();
+      for (const v of index.values()) if (!v.alias && v.cs && !seen.has(v.id)) { seen.add(v.id); const o = document.createElement('option'); o.value = v.cs; dl.appendChild(o); }
+    }
+    const byId = (id) => [...index.values()].find((v) => v.id === id && !v.alias);
+
+    // ── přihlášení ──
+    $('signin').onclick = async () => { try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { $('login-err').textContent = e.message; } };
+    $('signout').onclick = () => signOut(auth);
+    onAuthStateChanged(auth, (user) => {
+      if (user && user.email === ADMIN_EMAIL) { $('login').classList.add('hidden'); $('app').classList.remove('hidden'); $('who').textContent = '· ' + user.email; loadAdmin(); }
+      else if (user) { $('login-err').textContent = 'Účet ' + user.email + ' nemá přístup.'; signOut(auth); }
+      else { $('app').classList.add('hidden'); $('login').classList.remove('hidden'); }
+    });
+
+    async function loadAdmin() {
+      try {
+        const snap = await getDoc(REF);
+        const d = snap.exists() ? snap.data() : {};
+        admin = { names: d.names || {}, aliases: d.aliases || {} };
+        $('admin-state').textContent = '';
+      } catch (e) { $('admin-state').innerHTML = `<span class="msg err">Chyba načtení: ${esc(e.message)}</span>`; }
+      rebuildIndex(); renderLookup(); renderPreview(); renderAdminTable();
+    }
+
+    // ── 1) Kdy slaví ──
+    let lines = [];
+    function parseNames(text) {
+      // „Berny a Oliver“, „Max, Bella; Rex“ i jména na řádcích; pryč emoji, otazníky, uvozovky
+      return text.split(/[\n,;/+]+|\s+a\s+|\s+i\s+|\s+and\s+|\s*&\s*/i)
+        .map((s) => s.replace(/[^\p{L}\s'’-]/gu, ' ').replace(/\s+/g, ' ').trim())
+        .filter((s) => norm(s));
+    }
+    function renderLookup() {
+      const out = $('results'); out.innerHTML = ''; lines = [];
+      const names = parseNames($('q').value);
+      for (const raw of names) {
+        const k = norm(raw); const hit = index.get(k);
+        const date = hit ? hit.date : ruleDate(k);
+        const name = cap(raw);
+        const line = `${name} slaví ${fmt(date)}`;
+        lines.push({ name, date, line });
+        let chip;
+        if (hit && hit.alias) chip = `<span class="chip ok">jiný zápis jména ${esc(hit.cs)}</span>`;
+        else if (hit && hit.src === 'admin') chip = `<span class="chip ok">v kalendáři (přidané v adminu)</span>`;
+        else if (hit) chip = `<span class="chip ok">v kalendáři</span>`;
+        else chip = `<span class="chip warn">mimo kalendář · datum podle pravidla</span> <button class="sm ghost" data-add="${esc(name)}">Přidat do kalendáře</button>`;
+        const row = document.createElement('div'); row.className = 'row';
+        row.innerHTML = `<span class="line" title="Kopírovat">${esc(line)}</span>${chip}<button class="sm" data-copy="${esc(line)}">Kopírovat</button>`;
+        out.appendChild(row);
+      }
+      $('copy-actions').classList.toggle('hidden', lines.length < 2);
+    }
+    async function copy(text) {
+      try { await navigator.clipboard.writeText(text); }
+      catch { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+      const el = $('toast'); el.textContent = 'Zkopírováno: ' + (text.length > 60 ? text.slice(0, 57) + '…' : text); el.classList.add('show'); clearTimeout(copy.t); copy.t = setTimeout(() => el.classList.remove('show'), 1600);
+    }
+    $('q').addEventListener('input', renderLookup);
+    $('results').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-copy]'); if (b) return copy(b.dataset.copy);
+      const l = e.target.closest('.line'); if (l) return copy(l.textContent);
+      const a = e.target.closest('[data-add]'); if (a) { $('add-name').value = a.dataset.add; document.querySelector('input[name=kind][value=name]').checked = true; onKind(); renderPreview(); $('add-card').scrollIntoView({ behavior: 'smooth' }); }
+    });
+    $('copy-all').onclick = () => copy(lines.map((l) => l.line).join('\n'));
+    $('copy-sentence').onclick = () => {
+      const p = lines.map((l, i) => (i === 0 ? l.line : `${l.name} ${fmt(l.date)}`));
+      copy(p.length > 1 ? p.slice(0, -1).join(', ') + ' a ' + p[p.length - 1] : p[0] || '');
+    };
+
+    // ── 2) Přidat do kalendáře ──
+    $('add-tags').innerHTML = TAGS.map(([v, l]) => `<label><input type="checkbox" value="${v}" /> ${l}</label>`).join('');
+    const kind = () => document.querySelector('input[name=kind]:checked').value;
+    function onKind() {
+      const alias = kind() === 'alias';
+      $('target-wrap').classList.toggle('hidden', !alias);
+      $('sex-wrap').classList.toggle('hidden', alias);
+      $('tags-wrap').classList.toggle('hidden', alias);
+      $('cyr-wrap').classList.toggle('hidden', alias);
+    }
+    document.querySelectorAll('input[name=kind]').forEach((r) => r.addEventListener('change', () => { onKind(); renderPreview(); }));
+    ['add-name','add-target','add-uk','add-bg','add-sex'].forEach((id) => $(id).addEventListener('input', renderPreview));
+
+    // Návrh přepisu do cyrilice z české výslovnosti (jen návrh, ověřit!).
+    function toCyr(name, lang) {
+      const uk = lang === 'uk';
+      let s = name.toLowerCase(), out = '';
+      const map = { a:'а', á:'а', b:'б', c:'ц', č:'ч', d:'д', ď:'дь', e:'е', é:'е', ě: uk ? 'є' : 'е', f:'ф', g: uk ? 'ґ' : 'г', h: uk ? 'г' : 'х', i: uk ? 'і' : 'и', í: uk ? 'і' : 'и', k:'к', l:'л', m:'м', n:'н', ň:'нь', o:'о', ó:'о', p:'п', q:'к', r:'р', ř:'рж', s:'с', š:'ш', t:'т', ť:'ть', u:'у', ú:'у', ů:'у', v:'в', w:'в', x:'кс', y: uk ? 'і' : 'и', ý: uk ? 'і' : 'и', z:'з', ž:'ж' };
+      for (let i = 0; i < s.length; i++) {
+        const c = s[i], n = s[i + 1];
+        if (c === 'c' && n === 'h') { out += 'х'; i++; continue; }
+        if (c === 'j') {
+          if (n === 'a' || n === 'á') { out += 'я'; i++; continue; }
+          if (n === 'u' || n === 'ú') { out += 'ю'; i++; continue; }
+          if (n === 'e' || n === 'é') { out += uk ? 'є' : 'йе'; i++; continue; }
+          if (n === 'i' || n === 'í') { out += uk ? 'ї' : 'йи'; i++; continue; }
+          out += 'й'; continue;
+        }
+        out += map[c] ?? c;
+      }
+      return out.charAt(0).toUpperCase() + out.slice(1);
+    }
+    const looksEnglish = (s) => /sh|th|ee|oo|ea|ck|ph|w|q|ie$|ey$|^ch/i.test(s);
+    $('cyr-suggest').onclick = () => { const n = $('add-name').value.trim(); if (!n) return; $('add-uk').value = toCyr(n, 'uk'); $('add-bg').value = toCyr(n, 'bg'); renderPreview(); };
+
+    let draft = null;
+    function renderPreview() {
+      const name = cap($('add-name').value.trim().replace(/\s+/g, ' '));
+      const key = norm(name);
+      const pv = $('preview'); const save = $('add-save'); draft = null; save.disabled = true;
+      if (!key) { pv.textContent = 'Napiš jméno.'; return; }
+      const existing = index.get(key);
+      if (kind() === 'alias') {
+        const tKey = norm($('add-target').value);
+        const target = index.get(tKey);
+        if (existing) { pv.innerHTML = `<span class="msg err">„${esc(name)}“ už v kalendáři je, slaví ${fmt(existing.date)}${existing.alias ? ' (jiný zápis jména ' + esc(existing.cs) + ')' : ''}</span>`; return; }
+        if (!target) { pv.innerHTML = `Vyber jméno, se kterým bude „${esc(name)}“ slavit.`; return; }
+        const rd = ruleDate(key);
+        pv.innerHTML = `<b>${esc(name)}</b> bude slavit se jménem <b>${esc(target.cs)}</b>: <b>${fmt(target.date)}</b>` +
+          (rd !== target.date ? `<br><span class="msg warn">Podle pravidla by datum bylo ${fmt(rd)} Kdo už má v aplikaci psa „${esc(name)}“, uvidí po další OTA ${fmt(target.date)} místo ${fmt(rd)}</span>` : '');
+        draft = { kind: 'alias', key, name, target: target.id };
+        save.disabled = false; return;
+      }
+      if (existing) { pv.innerHTML = `<span class="msg err">„${esc(name)}“ už v kalendáři je, slaví ${fmt(existing.date)}${existing.alias ? ' (jiný zápis jména ' + esc(existing.cs) + ').' : ''} Nic přidávat netřeba.</span>`; return; }
+      const forms = Object.fromEntries(LATIN.map((l) => [l, name]));
+      const problems = [];
+      for (const l of ['uk', 'bg']) {
+        const v = $('add-' + l).value.trim(); if (!v) continue;
+        const k = norm(v);
+        if (!k) { problems.push(`${l}: tvar „${v}“ nemá písmena`); continue; }
+        const o = index.get(k);
+        if (o && o.id !== key) problems.push(`${l}: zápis „${v}“ už patří jménu ${o.cs} (${fmt(o.date)}), nech pole prázdné`);
+        else forms[l] = v;
+      }
+      const date = ruleDate(key);
+      const cyr = ['uk','bg'].filter((l) => forms[l]);
+      pv.innerHTML = `<b>${esc(name)}</b> · ${SEX[$('add-sex').value]} · psí jmeniny <b>${fmt(date)}</b> (pravidlo, stejně jako v aplikaci)<br>` +
+        `Zápis „${esc(name)}“ v jazycích: ${LATIN.map((l) => l.toUpperCase()).join(', ')}${cyr.length ? ' + ' + cyr.map((l) => `${l.toUpperCase()} „${esc(forms[l])}“`).join(', ') : ' · bez ukrajinštiny a bulharštiny'}` +
+        (cyr.length && looksEnglish(name) ? `<br><span class="msg warn">Jméno vypadá anglicky (${esc(name)}): přepis do cyrilice podle češtiny může být špatně. Když si nejsi jistý, nech ukrajinštinu a bulharštinu prázdné.</span>` : '') +
+        (problems.length ? `<br><span class="msg err">${problems.map(esc).join('<br>')}</span>` : '');
+      if (problems.length) return;
+      const tags = [...document.querySelectorAll('#add-tags input:checked')].map((i) => i.value);
+      draft = { kind: 'name', id: key, entry: { forms, sex: $('add-sex').value, tags, date } };
+      save.disabled = false;
+    }
+
+    $('add-save').onclick = async () => {
+      if (!draft) return;
+      const msg = $('add-msg'); msg.className = 'msg'; msg.textContent = 'Ukládám…';
+      const now = Date.now();
+      try {
+        if (draft.kind === 'name') {
+          await setDoc(REF, { names: { [draft.id]: { ...draft.entry, createdAt: now } }, updatedAt: now, updatedBy: ADMIN_EMAIL, schema: 1 }, { merge: true });
+          admin.names[draft.id] = { ...draft.entry, createdAt: now };
+          msg.className = 'msg ok'; msg.textContent = `Uloženo: ${draft.entry.forms.cs} slaví ${fmt(draft.entry.date)} Na webu je hned, v aplikaci po měsíční kontrole a další OTA.`;
+        } else {
+          await setDoc(REF, { aliases: { [draft.key]: { name: draft.name, target: draft.target, createdAt: now } }, updatedAt: now, updatedBy: ADMIN_EMAIL, schema: 1 }, { merge: true });
+          admin.aliases[draft.key] = { name: draft.name, target: draft.target, createdAt: now };
+          msg.className = 'msg ok'; msg.textContent = `Uloženo: ${draft.name} slaví se jménem ${byId(draft.target)?.cs ?? draft.target}.`;
+        }
+        $('add-name').value = ''; $('add-uk').value = ''; $('add-bg').value = ''; $('add-target').value = '';
+        document.querySelectorAll('#add-tags input').forEach((i) => (i.checked = false));
+        rebuildIndex(); renderPreview(); renderLookup(); renderAdminTable();
+      } catch (e) { msg.className = 'msg err'; msg.textContent = 'Chyba ukládání: ' + e.message; }
+    };
+
+    // ── 3) Přidané v adminu ──
+    function renderAdminTable() {
+      const rows = [
+        ...Object.entries(admin.names).map(([id, x]) => ({ kind: 'name', id, name: x.forms?.cs || id, date: x.date, langs: Object.keys(x.forms || {}).length + ' jazyků' + (x.forms?.uk || x.forms?.bg ? ' vč. cyrilice' : ''), createdAt: x.createdAt || 0, inApp: builtinIds.has(id) })),
+        ...Object.entries(admin.aliases).map(([k, x]) => { const t = byId(x.target); return { kind: 'alias', id: k, name: x.name, date: t?.date, langs: 'jiný zápis jména ' + (t?.cs ?? x.target), createdAt: x.createdAt || 0, inApp: BUILTIN.names.some((e) => e.i === x.target && e.a.map(norm).includes(k)) }; }),
+      ].sort((a, b) => b.createdAt - a.createdAt);
+      const tb = document.querySelector('#admin-table tbody'); tb.innerHTML = '';
+      $('admin-table').classList.toggle('hidden', !rows.length);
+      if (!rows.length) { $('admin-state').textContent = 'Zatím nic. Jména přidaná tady se objeví v tomhle seznamu.'; return; }
+      const pending = rows.filter((r) => !r.inApp).length;
+      $('admin-state').textContent = `${rows.length} celkem, ${pending} čeká na přenos do aplikace · snímek aplikace na webu: ${BUILTIN.app}`;
+      for (const r of rows) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td><b>${esc(r.name)}</b><div class="muted">${r.createdAt ? new Date(r.createdAt).toLocaleDateString('cs-CZ') : ''}</div></td><td>${r.date ? fmt(r.date) : '?'}</td><td class="muted">${esc(r.langs)}</td>` +
+          `<td>${r.inApp ? '<span class="chip ok">v aplikaci</span>' : '<span class="chip warn">na webu, čeká na aplikaci</span>'}</td>` +
+          `<td>${r.inApp ? '' : `<button class="sm ghost" data-del="${esc(r.kind)}:${esc(r.id)}">Smazat</button>`}</td>`;
+        tb.appendChild(tr);
+      }
+    }
+    document.querySelector('#admin-table').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-del]'); if (!b) return;
+      const [k, id] = b.dataset.del.split(':');
+      if (!confirm('Smazat z kalendáře? Na webu zmizí hned.')) return;
+      try {
+        await updateDoc(REF, { [(k === 'name' ? 'names.' : 'aliases.') + id]: deleteField(), updatedAt: Date.now() });
+        if (k === 'name') delete admin.names[id]; else delete admin.aliases[id];
+        rebuildIndex(); renderLookup(); renderAdminTable();
+      } catch (err) { alert('Chyba: ' + err.message); }
+    });
+  </script>
+</body>
+</html>

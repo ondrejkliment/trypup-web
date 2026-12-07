@@ -6,9 +6,9 @@
 import data from '../data/dog-names.json';
 
 export type Sex = 'male' | 'female' | 'unisex';
-export type CsName = { id: string; name: string; sex: Sex; date: string; reason: string | null };
+export type CsName = { id: string; name: string; sex: Sex; date: string; reason: string | null; /** jiný zápis: české jméno, se kterým slaví */ of?: string };
 
-type Entry = { id: string; forms: { cs?: string }; sex: Sex; date: string; reasonKey?: string };
+type Entry = { id: string; forms: { cs?: string }; sex: Sex; date: string; reasonKey?: string; aliases?: string[] };
 const reasonsCs = data.reasons.cs as Record<string, string>;
 const collator = new Intl.Collator('cs');
 
@@ -24,6 +24,28 @@ export const CS_NAMES: CsName[] = (data.names as Entry[])
   .filter((e) => e.forms.cs)
   .map((e) => ({ id: e.id, name: e.forms.cs!, sex: e.sex, date: e.date, reason: e.reasonKey && reasonsCs[e.reasonKey] ? czTypo(reasonsCs[e.reasonKey]) : null }))
   .sort((a, b) => collator.compare(a.name, b.name));
+
+/** Klíč pro porovnání jmen (malá písmena bez diakritiky, jen a–z), pro české tvary stačí. */
+const key = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, '');
+
+/**
+ * Jména i jiné zápisy (aliasy z aplikace, např. Maiki slaví s Majky): řádky pro seznam A–Z a kalendář.
+ * Jiný zápis má datum jména, se kterým slaví, a `of` = to jméno. Počty na stránce počítají jen jména.
+ */
+export const CS_ROWS: CsName[] = (() => {
+  const seen = new Set(CS_NAMES.map((n) => key(n.name)));
+  const rows: CsName[] = [...CS_NAMES];
+  for (const e of data.names as Entry[]) {
+    if (!e.forms.cs || !e.aliases) continue;
+    for (const a of e.aliases) {
+      const k = key(a);
+      if (!k || seen.has(k)) continue;
+      seen.add(k);
+      rows.push({ id: `${e.id}~${k}`, name: a.charAt(0).toLocaleUpperCase('cs') + a.slice(1), sex: e.sex, date: e.date, reason: null, of: e.forms.cs });
+    }
+  }
+  return rows.sort((a, b) => collator.compare(a.name, b.name));
+})();
 
 export const MONTHS_GENITIVE = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
 const MONTHS_NOMINATIVE = ['Leden', 'Únor', 'Březen', 'Duben', 'Květen', 'Červen', 'Červenec', 'Srpen', 'Září', 'Říjen', 'Listopad', 'Prosinec'];
@@ -68,8 +90,8 @@ export function byMonth(list: CsName[]): { month: number; label: string; count: 
     return {
       month: i + 1,
       label,
-      count: inMonth.length,
-      days: dates.map((md) => ({ md, label: formatNameDay(md), names: inMonth.filter((n) => n.date === md).map((n) => n.name) })),
+      count: inMonth.filter((n) => !n.of).length,
+      days: dates.map((md) => ({ md, label: formatNameDay(md), names: inMonth.filter((n) => n.date === md).sort((a, b) => Number(!!a.of) - Number(!!b.of)).map((n) => n.name) })),
     };
   });
 }

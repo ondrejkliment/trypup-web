@@ -6,11 +6,11 @@
 // Obsah vkládaný skriptem nedostane Astro scoped styly → styly stránky jsou is:global
 // a všechny třídy mají předponu nm-.
 import Base from '../layouts/Base.astro';
-import { CS_NAMES, MONTHS_GENITIVE, SEX_LABEL, byLetter, byMonth, formatNameDay, namesCount, seededRandom, suggestNames } from '../lib/dogNames';
+import { CS_NAMES, CS_ROWS, MONTHS_GENITIVE, SEX_LABEL, byLetter, byMonth, formatNameDay, namesCount, seededRandom, suggestNames } from '../lib/dogNames';
 
 const total = CS_NAMES.length;
-const letters = byLetter(CS_NAMES);
-const months = byMonth(CS_NAMES);
+const letters = byLetter(CS_ROWS);
+const months = byMonth(CS_ROWS);
 // Návrhy pro návštěvu bez JS (s JS je skript hned vylosuje znovu). Pevné semínko = stejný build, stejný výsledek.
 const staticSuggestions = suggestNames(CS_NAMES, 3, seededRandom(2026));
 
@@ -164,13 +164,13 @@ const appStoreUrl = 'https://apps.apple.com/app/trypup-try-a-dog-first/id6775990
       <p class="section-sub">Rozklikněte písmeno a&nbsp;u&nbsp;každého jména uvidíte datum psích jmenin.</p>
       <div class="nm-acc">
         {letters.map((g) => (
-          <details>
-            <summary><span class="nm-acc-title">{g.letter}</span><span class="nm-acc-count">{namesCount(g.names.length)}</span></summary>
+          <details data-letter={g.letter}>
+            <summary><span class="nm-acc-title">{g.letter}</span><span class="nm-acc-count">{namesCount(g.names.filter((n) => !n.of).length || g.names.length)}</span></summary>
             <ul class="nm-az">
               {g.names.map((n) => (
                 <li>
                   <span class="nm-az-name">{n.name}</span>
-                  <span class="nm-az-sex">{SEX_LABEL[n.sex]}</span>
+                  <span class="nm-az-sex">{n.of ? `slaví s\u00a0${n.of}` : SEX_LABEL[n.sex]}</span>
                   <span class="nm-az-date">{formatNameDay(n.date)}</span>
                   {n.reason && <span class="nm-az-reason">{n.reason}</span>}
                 </li>
@@ -216,6 +216,79 @@ const appStoreUrl = 'https://apps.apple.com/app/trypup-try-a-dog-first/id6775990
         tag.className = 'nm-today-tag';
         tag.textContent = 'dnes';
         row.querySelector('dt').appendChild(tag);
+      })();
+    </script>
+    <script is:inline define:vars={{ MONTHS: MONTHS_GENITIVE, SEX: { male: SEX_LABEL.male, female: SEX_LABEL.female, unisex: SEX_LABEL.unisex } }}>
+      (function () {
+        // Jména přidaná v adminu (/admin/names) ukázat hned, ještě než je přenese aplikace a nový build webu.
+        // Veřejné čtení Firestore site_content/dog_names; co už stránka má, se přeskočí.
+        var URL = 'https://firestore.googleapis.com/v1/projects/trypupapp/databases/(default)/documents/site_content/dog_names?key=AIzaSyCrFi62rqFPVJuyFcS8HHuEGhZ1PfElgAs';
+        var col = new Intl.Collator('cs');
+        function key(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, ''); }
+        function val(v) {
+          if (!v) return null;
+          if ('stringValue' in v) return v.stringValue;
+          if ('integerValue' in v) return Number(v.integerValue);
+          if ('doubleValue' in v) return v.doubleValue;
+          if ('booleanValue' in v) return v.booleanValue;
+          if ('arrayValue' in v) return (v.arrayValue.values || []).map(val);
+          if ('mapValue' in v) { var o = {}, f = v.mapValue.fields || {}; for (var k in f) o[k] = val(f[k]); return o; }
+          return null;
+        }
+        function letterOf(name) {
+          if (/^ch/i.test(name)) return 'Ch';
+          var c = name.charAt(0).toUpperCase();
+          var base = { 'Á': 'A', 'É': 'E', 'Í': 'I', 'Ó': 'O', 'Ú': 'U', 'Ů': 'U', 'Ý': 'Y', 'Ď': 'D', 'Ť': 'T', 'Ň': 'N' };
+          return base[c] || c;
+        }
+        function fmt(md) { var p = md.split('-'); return Number(p[1]) + '.\u00a0' + MONTHS[Number(p[0]) - 1]; }
+        function span(cls, text) { var e = document.createElement('span'); e.className = cls; e.textContent = text; return e; }
+        var have = {};
+        document.querySelectorAll('#jmena .nm-az li').forEach(function (li) {
+          var n = li.querySelector(".nm-az-name").textContent;
+          have[key(n)] = true;
+        });
+        function addRow(name, second, md) {
+          var det = document.querySelector('#jmena details[data-letter="' + letterOf(name) + '"]');
+          if (!det) return;
+          var ul = det.querySelector('ul.nm-az'), li = document.createElement('li');
+          li.appendChild(span('nm-az-name', name)); li.appendChild(span('nm-az-sex', second)); li.appendChild(span('nm-az-date', fmt(md)));
+          var next = Array.prototype.find.call(ul.children, function (x) { return col.compare(x.querySelector('.nm-az-name').textContent, name) > 0; });
+          ul.insertBefore(li, next || null);
+          have[key(name)] = true;
+          var month = document.querySelector('#kalendar details[data-month="' + Number(md.slice(0, 2)) + '"] dl.nm-cal');
+          if (!month) return;
+          var row = month.querySelector('[data-md="' + md + '"]');
+          if (row) { var dd = row.querySelector('dd'); dd.textContent = dd.textContent + ', ' + name; return; }
+          row = document.createElement('div'); row.setAttribute('data-md', md);
+          var dt = document.createElement('dt'); dt.textContent = fmt(md); var dd2 = document.createElement('dd'); dd2.textContent = name;
+          row.appendChild(dt); row.appendChild(dd2);
+          var after = Array.prototype.find.call(month.children, function (x) { return x.getAttribute('data-md') > md; });
+          month.insertBefore(row, after || null);
+        }
+        fetch(URL).then(function (r) { return r.ok ? r.json() : null; }).then(function (doc) {
+          if (!doc || !doc.fields) return;
+          var names = val(doc.fields.names) || {}, aliases = val(doc.fields.aliases) || {};
+          var targets = {};
+          Object.keys(names).forEach(function (id) {
+            var x = names[id], cs = x && x.forms && x.forms.cs;
+            if (!cs || !/^\d\d-\d\d$/.test(x.date || '')) return;
+            targets[id] = { cs: cs, date: x.date };
+            if (!have[key(cs)]) addRow(cs, SEX[x.sex] || SEX.unisex, x.date);
+          });
+          Object.keys(aliases).forEach(function (k) {
+            var x = aliases[k]; if (!x || !x.name || have[key(x.name)]) return;
+            var t = targets[x.target];
+            if (!t) {
+              // cíl je jméno z aplikace: datum vezmi z řádku A–Z (id = jméno bez diakritiky)
+              var li = Array.prototype.find.call(document.querySelectorAll('#jmena .nm-az li'), function (l) { return key(l.querySelector('.nm-az-name').textContent) === x.target && !/^slaví/.test(l.querySelector('.nm-az-sex').textContent); });
+              var row = li && Array.prototype.find.call(document.querySelectorAll('#kalendar [data-md]'), function (r) { return r.querySelector('dd').textContent.split(', ').indexOf(li.querySelector('.nm-az-name').textContent) >= 0; });
+              if (!li || !row) return;
+              t = { cs: li.querySelector('.nm-az-name').textContent, date: row.getAttribute('data-md') };
+            }
+            addRow(x.name, 'slaví s\u00a0' + t.cs, t.date);
+          });
+        }).catch(function () {});
       })();
     </script>
 
