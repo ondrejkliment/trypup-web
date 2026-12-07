@@ -14,8 +14,9 @@
 // ověřený: automatický přepis anglických jmen (Sunny, Shaggy) by vyšel špatně.
 import data from '../../data/dog-names.json';
 
-type E = { id: string; forms: Record<string, string>; sex: string; aliases?: string[]; date: string };
-const BUILTIN = (data.names as E[]).map((e) => ({ i: e.id, f: e.forms, s: e.sex[0], a: e.aliases ?? [], d: e.date }));
+type E = { id: string; forms: Record<string, string>; sex: string; aliases?: string[]; date: string; reasonKey?: string; dateChosen?: boolean };
+// r = datum s důvodem (slavný pes, mění se jen v kódu aplikace), c = datum zvolil zakladatel
+const BUILTIN = (data.names as E[]).map((e) => ({ i: e.id, f: e.forms, s: e.sex[0], a: e.aliases ?? [], d: e.date, ...(e.reasonKey ? { r: 1 } : {}), ...(e.dateChosen ? { c: 1 } : {}) }));
 const builtinJson = JSON.stringify({ app: data._appCommit, names: BUILTIN }).replace(/</g, '\\u003c');
 ---
 <!doctype html>
@@ -119,6 +120,7 @@ const builtinJson = JSON.stringify({ app: data._appCommit, names: BUILTIN }).rep
           <div class="radios">
             <label><input type="radio" name="kind" value="name" checked /> Nové jméno</label>
             <label><input type="radio" name="kind" value="alias" /> Jiný zápis jména</label>
+            <label><input type="radio" name="kind" value="date" /> Změnit datum jména</label>
           </div>
         </div>
         <div id="target-wrap" class="hidden">
@@ -130,6 +132,14 @@ const builtinJson = JSON.stringify({ app: data._appCommit, names: BUILTIN }).rep
           <label class="f" for="add-sex">Pro koho</label>
           <select id="add-sex"><option value="unisex">pes i fena</option><option value="male">pes</option><option value="female">fena</option></select>
         </div>
+      </div>
+      <div id="date-wrap" style="margin-top:10px">
+        <label class="f">Datum jmenin</label>
+        <div class="radios" id="dmode-wrap">
+          <label><input type="radio" name="dmode" value="rule" checked /> <span id="dmode-rule">podle pravidla</span></label>
+          <label><input type="radio" name="dmode" value="own" /> vlastní datum</label>
+        </div>
+        <input id="add-date" class="hidden" placeholder="např. 24. 5." autocomplete="off" style="max-width:200px" />
       </div>
       <div id="tags-wrap">
         <label class="f" style="margin-top:10px">Štítky (nepovinné, pro návrhy v aplikaci)</label>
@@ -156,7 +166,7 @@ const builtinJson = JSON.stringify({ app: data._appCommit, names: BUILTIN }).rep
         <thead><tr><th>Jméno</th><th>Datum</th><th>Jazyky</th><th>Stav</th><th></th></tr></thead>
         <tbody></tbody>
       </table>
-      <p class="muted" style="margin-top:12px">Web /jmena-pro-psa ukáže přidaná jména hned. Do aplikace je přenese měsíční kontrola (1. den v měsíci, skript <code>scripts/sync-dog-names.mjs</code>) a k lidem se dostanou s další OTA. Jméno, které už je v aplikaci, se tady smazat nedá: datum jmenin se lidem nesmí posunout.</p>
+      <p class="muted" style="margin-top:12px">Web /jmena-pro-psa ukáže přidaná jména hned. Do aplikace je přenese měsíční kontrola (1. den v měsíci, skript <code>scripts/sync-dog-names.mjs</code>) a k lidem se dostanou s další OTA. Jméno, které už je v aplikaci, se tady smazat nedá: datum jmenin se lidem nesmí posunout. Datum jména jde změnit volbou „Změnit datum jména“ (nebo „Změnit datum“ u výsledku nahoře); slavní psi s důvodem (Lajka, Rex…) mají datum pevné.</p>
     </section>
   </div>
   <div id="toast">Zkopírováno</div>
@@ -192,6 +202,17 @@ const builtinJson = JSON.stringify({ app: data._appCommit, names: BUILTIN }).rep
       return out;
     }
     const fmt = (md) => { const [m, d] = md.split('-').map(Number); return `${d}. ${m}.`; };
+    // „24. 5.“, „24.5“, „24/5“ → '05-24'; jen skutečný den, bez 29. 2. a bez svátečních dnů
+    function parseMd(s) {
+      const m = String(s ?? '').trim().match(/^(\d{1,2})\s*[.\/-]\s*(\d{1,2})\s*\.?$/);
+      if (!m) return { err: 'Datum napiš jako den a měsíc, např. 24. 5.' };
+      const d = +m[1], mo = +m[2];
+      if (mo === 2 && d === 29) return { err: '29. 2. je jen v přestupném roce, kalendář psích jmenin ho nemá.' };
+      if (mo < 1 || mo > 12 || d < 1 || d > MONTH_DAYS[mo - 1]) return { err: `${d}. ${mo}. v kalendáři není.` };
+      const md = String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+      if (BLACKOUT.includes(md)) return { err: 'Na 24.–26. 12., 31. 12. a 1. 1. psí jmeniny nedáváme (svátky). Vyber jiný den.' };
+      return { md };
+    }
     const cap = (s) => s.charAt(0).toLocaleUpperCase('cs') + s.slice(1);
     const LATIN = ['cs','sk','en','pl','de','es','fr','it','nl','pt'];
     const TAGS = [['classic','klasika'],['modern','moderní'],['nature','příroda'],['food','jídlo'],['legend','legenda'],['cute','roztomilé'],['strong','silné'],['funny','vtipné']];
@@ -200,15 +221,19 @@ const builtinJson = JSON.stringify({ app: data._appCommit, names: BUILTIN }).rep
     // ── data: vestavěná (snímek aplikace) + admin (Firestore) ──
     const BUILTIN = JSON.parse($('builtin').textContent);
     const builtinIds = new Set(BUILTIN.names.map((e) => e.i));
-    let admin = { names: {}, aliases: {} };
-    let index = new Map(); // klíč → { id, cs, date, src: 'app'|'admin', alias? }
+    const builtinById = new Map(BUILTIN.names.map((e) => [e.i, e]));
+    let admin = { names: {}, aliases: {}, dates: {} };
+    let index = new Map(); // klíč → { id, cs, date, src: 'app'|'admin', alias?, changed? }
     function rebuildIndex() {
       index = new Map();
       const put = (k, v) => { if (k && !index.has(k)) index.set(k, v); };
       for (const e of BUILTIN.names) {
         const cs = e.f.cs || Object.values(e.f)[0];
-        for (const f of Object.values(e.f)) put(norm(f), { id: e.i, cs, date: e.d, src: 'app' });
-        for (const a of e.a) put(norm(a), { id: e.i, cs, date: e.d, src: 'app', alias: true });
+        const over = admin.dates[e.i]?.date;
+        const date = over || e.d;
+        const changed = !!over && over !== e.d;
+        for (const f of Object.values(e.f)) put(norm(f), { id: e.i, cs, date, src: 'app', changed });
+        for (const a of e.a) put(norm(a), { id: e.i, cs, date, src: 'app', alias: true, changed });
       }
       for (const [id, x] of Object.entries(admin.names)) for (const f of Object.values(x.forms || {})) put(norm(f), { id, cs: x.forms.cs, date: x.date, src: 'admin' });
       for (const [k, x] of Object.entries(admin.aliases)) {
@@ -234,7 +259,7 @@ const builtinJson = JSON.stringify({ app: data._appCommit, names: BUILTIN }).rep
       try {
         const snap = await getDoc(REF);
         const d = snap.exists() ? snap.data() : {};
-        admin = { names: d.names || {}, aliases: d.aliases || {} };
+        admin = { names: d.names || {}, aliases: d.aliases || {}, dates: d.dates || {} };
         $('admin-state').textContent = '';
       } catch (e) { $('admin-state').innerHTML = `<span class="msg err">Chyba načtení: ${esc(e.message)}</span>`; }
       rebuildIndex(); renderLookup(); renderPreview(); renderAdminTable();
@@ -260,8 +285,10 @@ const builtinJson = JSON.stringify({ app: data._appCommit, names: BUILTIN }).rep
         let chip;
         if (hit && hit.alias) chip = `<span class="chip ok">jiný zápis jména ${esc(hit.cs)}</span>`;
         else if (hit && hit.src === 'admin') chip = `<span class="chip ok">v kalendáři (přidané v adminu)</span>`;
+        else if (hit && hit.changed) chip = `<span class="chip warn">v kalendáři · datum změněné v adminu</span>`;
         else if (hit) chip = `<span class="chip ok">v kalendáři</span>`;
         else chip = `<span class="chip warn">mimo kalendář · datum podle pravidla</span> <button class="sm ghost" data-add="${esc(name)}">Přidat do kalendáře</button>`;
+        if (hit && !builtinById.get(hit.id)?.r) chip += ` <button class="sm ghost" data-chg="${esc(name)}">Změnit datum</button>`;
         const row = document.createElement('div'); row.className = 'row';
         row.innerHTML = `<span class="line" title="Kopírovat">${esc(line)}</span>${chip}<button class="sm" data-copy="${esc(line)}">Kopírovat</button>`;
         out.appendChild(row);
@@ -278,6 +305,7 @@ const builtinJson = JSON.stringify({ app: data._appCommit, names: BUILTIN }).rep
       const b = e.target.closest('[data-copy]'); if (b) return copy(b.dataset.copy);
       const l = e.target.closest('.line'); if (l) return copy(l.textContent);
       const a = e.target.closest('[data-add]'); if (a) { $('add-name').value = a.dataset.add; document.querySelector('input[name=kind][value=name]').checked = true; onKind(); renderPreview(); $('add-card').scrollIntoView({ behavior: 'smooth' }); }
+      const c = e.target.closest('[data-chg]'); if (c) { $('add-name').value = c.dataset.chg; $('add-date').value = ''; document.querySelector('input[name=kind][value=date]').checked = true; onKind(); renderPreview(); $('add-card').scrollIntoView({ behavior: 'smooth' }); setTimeout(() => $('add-date').focus(), 300); }
     });
     $('copy-all').onclick = () => copy(lines.map((l) => l.line).join('\n'));
     $('copy-sentence').onclick = () => {
@@ -288,15 +316,20 @@ const builtinJson = JSON.stringify({ app: data._appCommit, names: BUILTIN }).rep
     // ── 2) Přidat do kalendáře ──
     $('add-tags').innerHTML = TAGS.map(([v, l]) => `<label><input type="checkbox" value="${v}" /> ${l}</label>`).join('');
     const kind = () => document.querySelector('input[name=kind]:checked').value;
+    const dmode = () => document.querySelector('input[name=dmode]:checked').value;
     function onKind() {
-      const alias = kind() === 'alias';
-      $('target-wrap').classList.toggle('hidden', !alias);
-      $('sex-wrap').classList.toggle('hidden', alias);
-      $('tags-wrap').classList.toggle('hidden', alias);
-      $('cyr-wrap').classList.toggle('hidden', alias);
+      const k = kind();
+      $('target-wrap').classList.toggle('hidden', k !== 'alias');
+      $('sex-wrap').classList.toggle('hidden', k !== 'name');
+      $('tags-wrap').classList.toggle('hidden', k !== 'name');
+      $('cyr-wrap').classList.toggle('hidden', k !== 'name');
+      $('date-wrap').classList.toggle('hidden', k === 'alias');
+      $('dmode-wrap').classList.toggle('hidden', k !== 'name');
+      $('add-date').classList.toggle('hidden', k === 'name' && dmode() !== 'own');
+      $('add-save').textContent = k === 'date' ? 'Uložit nové datum' : 'Uložit do kalendáře';
     }
-    document.querySelectorAll('input[name=kind]').forEach((r) => r.addEventListener('change', () => { onKind(); renderPreview(); }));
-    ['add-name','add-target','add-uk','add-bg','add-sex'].forEach((id) => $(id).addEventListener('input', renderPreview));
+    document.querySelectorAll('input[name=kind], input[name=dmode]').forEach((r) => r.addEventListener('change', () => { onKind(); renderPreview(); }));
+    ['add-name','add-target','add-uk','add-bg','add-sex','add-date'].forEach((id) => $(id).addEventListener('input', renderPreview));
 
     // Návrh přepisu do cyrilice z české výslovnosti (jen návrh, ověřit!).
     function toCyr(name, lang) {
@@ -325,8 +358,29 @@ const builtinJson = JSON.stringify({ app: data._appCommit, names: BUILTIN }).rep
       const name = cap($('add-name').value.trim().replace(/\s+/g, ' '));
       const key = norm(name);
       const pv = $('preview'); const save = $('add-save'); draft = null; save.disabled = true;
+      $('dmode-rule').textContent = key ? `podle pravidla (${fmt(ruleDate(key))})` : 'podle pravidla';
       if (!key) { pv.textContent = 'Napiš jméno.'; return; }
       const existing = index.get(key);
+      if (kind() === 'date') {
+        if (!existing) { pv.innerHTML = `„${esc(name)}“ v kalendáři není. Přidej ho jako <b>Nové jméno</b> a vyber vlastní datum.`; return; }
+        const b = builtinById.get(existing.id);
+        const cs = existing.cs || name;
+        const via = existing.alias ? ` („${esc(name)}“ je jiný zápis jména ${esc(cs)}, datum platí pro všechny zápisy)` : '';
+        if (b?.r) { pv.innerHTML = `<span class="msg err">${esc(cs)} slaví ${fmt(existing.date)} kvůli slavnému psovi, důvod je v aplikaci. Takové datum se mění jen v kódu aplikace spolu s důvodem.</span>`; return; }
+        const raw = $('add-date').value.trim();
+        if (!raw) { pv.innerHTML = `<b>${esc(cs)}</b> teď slaví <b>${fmt(existing.date)}</b>${via} Napiš nové datum.`; return; }
+        const p = parseMd(raw);
+        if (p.err) { pv.innerHTML = `<span class="msg err">${esc(p.err)}</span>`; return; }
+        if (p.md === existing.date) { pv.innerHTML = `${esc(cs)} už slaví ${fmt(p.md)} Nic měnit netřeba.`; return; }
+        const pending = !b && !!admin.names[existing.id];
+        const revert = !!b && p.md === b.d; // zpátky na datum, které má aplikace
+        pv.innerHTML = `<b>${esc(cs)}</b>: ${fmt(existing.date)} → <b>${fmt(p.md)}</b>${via}` +
+          (revert ? '<br>To je datum, které má aplikace: změna z adminu se zruší.'
+            : b ? `<br><span class="msg warn">Na webu hned. Kdo má v aplikaci psa ${esc(cs)}, uvidí ${fmt(p.md)} místo ${fmt(b.d)} až po další OTA.</span>`
+            : '<br>Jméno ještě čeká na přenos do aplikace, přenese se rovnou s novým datem.');
+        draft = { kind: 'date', id: existing.id, cs, date: p.md, from: b ? b.d : existing.date, pending, revert };
+        save.disabled = false; return;
+      }
       if (kind() === 'alias') {
         const tKey = norm($('add-target').value);
         const target = index.get(tKey);
@@ -349,15 +403,21 @@ const builtinJson = JSON.stringify({ app: data._appCommit, names: BUILTIN }).rep
         if (o && o.id !== key) problems.push(`${l}: zápis „${v}“ už patří jménu ${o.cs} (${fmt(o.date)}), nech pole prázdné`);
         else forms[l] = v;
       }
-      const date = ruleDate(key);
+      const rd = ruleDate(key);
+      let date = rd, own = false;
+      if (dmode() === 'own') {
+        const raw = $('add-date').value.trim();
+        const p = raw ? parseMd(raw) : { err: 'Napiš vlastní datum, např. 24. 5.' };
+        if (p.err) problems.push(p.err); else { date = p.md; own = date !== rd; }
+      }
       const cyr = ['uk','bg'].filter((l) => forms[l]);
-      pv.innerHTML = `<b>${esc(name)}</b> · ${SEX[$('add-sex').value]} · psí jmeniny <b>${fmt(date)}</b> (pravidlo, stejně jako v aplikaci)<br>` +
+      pv.innerHTML = `<b>${esc(name)}</b> · ${SEX[$('add-sex').value]} · psí jmeniny <b>${fmt(date)}</b> ${own ? `(vlastní datum, podle pravidla by bylo ${fmt(rd)})` : '(pravidlo, stejně jako v aplikaci)'}<br>` +
         `Zápis „${esc(name)}“ v jazycích: ${LATIN.map((l) => l.toUpperCase()).join(', ')}${cyr.length ? ' + ' + cyr.map((l) => `${l.toUpperCase()} „${esc(forms[l])}“`).join(', ') : ' · bez ukrajinštiny a bulharštiny'}` +
         (cyr.length && looksEnglish(name) ? `<br><span class="msg warn">Jméno vypadá anglicky (${esc(name)}): přepis do cyrilice podle češtiny může být špatně. Když si nejsi jistý, nech ukrajinštinu a bulharštinu prázdné.</span>` : '') +
         (problems.length ? `<br><span class="msg err">${problems.map(esc).join('<br>')}</span>` : '');
       if (problems.length) return;
       const tags = [...document.querySelectorAll('#add-tags input:checked')].map((i) => i.value);
-      draft = { kind: 'name', id: key, entry: { forms, sex: $('add-sex').value, tags, date } };
+      draft = { kind: 'name', id: key, entry: { forms, sex: $('add-sex').value, tags, date, ...(own ? { dateChosen: true } : {}) } };
       save.disabled = false;
     }
 
@@ -370,12 +430,30 @@ const builtinJson = JSON.stringify({ app: data._appCommit, names: BUILTIN }).rep
           await setDoc(REF, { names: { [draft.id]: { ...draft.entry, createdAt: now } }, updatedAt: now, updatedBy: ADMIN_EMAIL, schema: 1 }, { merge: true });
           admin.names[draft.id] = { ...draft.entry, createdAt: now };
           msg.className = 'msg ok'; msg.textContent = `Uloženo: ${draft.entry.forms.cs} slaví ${fmt(draft.entry.date)} Na webu je hned, v aplikaci po měsíční kontrole a další OTA.`;
+        } else if (draft.kind === 'date') {
+          const meta = { updatedAt: now, updatedBy: ADMIN_EMAIL, schema: 1 };
+          if (draft.pending) {
+            // jméno ještě není v aplikaci: datum rovnou u něj, přenese se s ním
+            const dateChosen = draft.date !== ruleDate(draft.id);
+            await setDoc(REF, { names: { [draft.id]: { date: draft.date, dateChosen } }, ...meta }, { merge: true });
+            admin.names[draft.id] = { ...admin.names[draft.id], date: draft.date, dateChosen };
+          } else if (draft.revert) {
+            await updateDoc(REF, { ['dates.' + draft.id]: deleteField(), updatedAt: now });
+            delete admin.dates[draft.id];
+          } else {
+            const entry = { name: draft.cs, date: draft.date, from: draft.from, createdAt: now }; // name: web /jmena-pro-psa podle něj najde řádky
+            await setDoc(REF, { dates: { [draft.id]: entry }, ...meta }, { merge: true });
+            admin.dates[draft.id] = entry;
+          }
+          msg.className = 'msg ok'; msg.textContent = `Uloženo: ${draft.cs} slaví ${fmt(draft.date)} Na webu je hned` + (draft.pending ? '.' : ', v aplikaci po měsíční kontrole a další OTA.');
+          $('add-date').value = '';
         } else {
           await setDoc(REF, { aliases: { [draft.key]: { name: draft.name, target: draft.target, createdAt: now } }, updatedAt: now, updatedBy: ADMIN_EMAIL, schema: 1 }, { merge: true });
           admin.aliases[draft.key] = { name: draft.name, target: draft.target, createdAt: now };
           msg.className = 'msg ok'; msg.textContent = `Uloženo: ${draft.name} slaví se jménem ${byId(draft.target)?.cs ?? draft.target}.`;
         }
-        $('add-name').value = ''; $('add-uk').value = ''; $('add-bg').value = ''; $('add-target').value = '';
+        $('add-name').value = ''; $('add-uk').value = ''; $('add-bg').value = ''; $('add-target').value = ''; $('add-date').value = '';
+        document.querySelector('input[name=dmode][value=rule]').checked = true; onKind();
         document.querySelectorAll('#add-tags input').forEach((i) => (i.checked = false));
         rebuildIndex(); renderPreview(); renderLookup(); renderAdminTable();
       } catch (e) { msg.className = 'msg err'; msg.textContent = 'Chyba ukládání: ' + e.message; }
@@ -384,7 +462,8 @@ const builtinJson = JSON.stringify({ app: data._appCommit, names: BUILTIN }).rep
     // ── 3) Přidané v adminu ──
     function renderAdminTable() {
       const rows = [
-        ...Object.entries(admin.names).map(([id, x]) => ({ kind: 'name', id, name: x.forms?.cs || id, date: x.date, langs: Object.keys(x.forms || {}).length + ' jazyků' + (x.forms?.uk || x.forms?.bg ? ' vč. cyrilice' : ''), createdAt: x.createdAt || 0, inApp: builtinIds.has(id) })),
+        ...Object.entries(admin.names).map(([id, x]) => ({ kind: 'name', id, name: x.forms?.cs || id, date: x.date, langs: Object.keys(x.forms || {}).length + ' jazyků' + (x.forms?.uk || x.forms?.bg ? ' vč. cyrilice' : '') + (x.dateChosen ? ' · zvolené datum' : ''), createdAt: x.createdAt || 0, inApp: builtinIds.has(id) })),
+        ...Object.entries(admin.dates).map(([id, x]) => { const b = builtinById.get(id); return { kind: 'date', id, name: b ? (b.f.cs || Object.values(b.f)[0]) : id, date: x.date, langs: 'změna data' + (x.from ? ' (dřív ' + fmt(x.from) + ')' : ''), createdAt: x.createdAt || 0, inApp: !!b && b.d === x.date }; }),
         ...Object.entries(admin.aliases).map(([k, x]) => { const t = byId(x.target); return { kind: 'alias', id: k, name: x.name, date: t?.date, langs: 'jiný zápis jména ' + (t?.cs ?? x.target), createdAt: x.createdAt || 0, inApp: BUILTIN.names.some((e) => e.i === x.target && e.a.map(norm).includes(k)) }; }),
       ].sort((a, b) => b.createdAt - a.createdAt);
       const tb = document.querySelector('#admin-table tbody'); tb.innerHTML = '';
@@ -396,17 +475,18 @@ const builtinJson = JSON.stringify({ app: data._appCommit, names: BUILTIN }).rep
         const tr = document.createElement('tr');
         tr.innerHTML = `<td><b>${esc(r.name)}</b><div class="muted">${r.createdAt ? new Date(r.createdAt).toLocaleDateString('cs-CZ') : ''}</div></td><td>${r.date ? fmt(r.date) : '?'}</td><td class="muted">${esc(r.langs)}</td>` +
           `<td>${r.inApp ? '<span class="chip ok">v aplikaci</span>' : '<span class="chip warn">na webu, čeká na aplikaci</span>'}</td>` +
-          `<td>${r.inApp ? '' : `<button class="sm ghost" data-del="${esc(r.kind)}:${esc(r.id)}">Smazat</button>`}</td>`;
+          `<td>${r.inApp ? '' : `<button class="sm ghost" data-del="${esc(r.kind)}:${esc(r.id)}">${r.kind === 'date' ? 'Zrušit změnu' : 'Smazat'}</button>`}</td>`;
         tb.appendChild(tr);
       }
     }
     document.querySelector('#admin-table').addEventListener('click', async (e) => {
       const b = e.target.closest('[data-del]'); if (!b) return;
       const [k, id] = b.dataset.del.split(':');
-      if (!confirm('Smazat z kalendáře? Na webu zmizí hned.')) return;
+      if (!confirm(k === 'date' ? 'Zrušit změnu data? Na webu se hned vrátí původní datum.' : 'Smazat z kalendáře? Na webu zmizí hned.')) return;
       try {
-        await updateDoc(REF, { [(k === 'name' ? 'names.' : 'aliases.') + id]: deleteField(), updatedAt: Date.now() });
-        if (k === 'name') delete admin.names[id]; else delete admin.aliases[id];
+        const field = { name: 'names', alias: 'aliases', date: 'dates' }[k];
+        await updateDoc(REF, { [field + '.' + id]: deleteField(), updatedAt: Date.now() });
+        delete admin[field][id];
         rebuildIndex(); renderLookup(); renderAdminTable();
       } catch (err) { alert('Chyba: ' + err.message); }
     });

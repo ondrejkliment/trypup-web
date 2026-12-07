@@ -1,12 +1,12 @@
 {
   "_source": "Vygenerováno skriptem scripts/gen-dog-names.mjs z aplikace Trypup (src/data/pesdoma/names/dogNames.ts a src/data/pesdoma/content/names.{cs,sk,en}.ts). Ručně neupravovat, obnovit: node scripts/gen-dog-names.mjs <cesta k repu aplikace>.",
-  "_appCommit": "9e6f57f1 2026-12-07",
+  "_appCommit": "7c86a8ac 2026-12-07",
   "_generatedAt": "2026-12-07",
   "counts": {
-    "total": 1359,
-    "cs": 293,
-    "sk": 293,
-    "en": 245
+    "total": 1365,
+    "cs": 299,
+    "sk": 299,
+    "en": 251
   },
   "reasons": {
     "cs": {
@@ -1393,6 +1393,12 @@
     {"id":"una","forms":{"cs":"Una","sk":"Una","en":"Una","pl":"Una","de":"Una","es":"Una","fr":"Una","it":"Una","nl":"Una","pt":"Una"},"sex":"female","tags":["modern"],"date":"06-14"},
     {"id":"baby","forms":{"cs":"Baby","sk":"Baby","en":"Baby","pl":"Baby","de":"Baby","es":"Baby","fr":"Baby","it":"Baby","nl":"Baby","pt":"Baby"},"sex":"female","tags":["cute"],"date":"09-21"},
     {"id":"diablo","forms":{"cs":"Diablo","sk":"Diablo","en":"Diablo","pl":"Diablo","de":"Diablo","es":"Diablo","fr":"Diablo","it":"Diablo","nl":"Diablo","pt":"Diablo"},"sex":"male","tags":["strong","funny"],"date":"10-29"},
-    {"id":"riko","forms":{"cs":"Riko","sk":"Riko","en":"Riko","pl":"Riko","de":"Riko","es":"Riko","fr":"Riko","it":"Riko","nl":"Riko","pt":"Riko"},"sex":"male","tags":["modern"],"date":"10-29"}
+    {"id":"riko","forms":{"cs":"Riko","sk":"Riko","en":"Riko","pl":"Riko","de":"Riko","es":"Riko","fr":"Riko","it":"Riko","nl":"Riko","pt":"Riko"},"sex":"male","tags":["modern"],"date":"10-29"},
+    {"id":"dasty","forms":{"cs":"Dasty","sk":"Dasty","en":"Dasty","pl":"Dasty","de":"Dasty","es":"Dasty","fr":"Dasty","it":"Dasty","nl":"Dasty","pt":"Dasty"},"sex":"unisex","tags":["modern"],"date":"05-24","dateChosen":true},
+    {"id":"noel","forms":{"cs":"Noel","sk":"Noel","en":"Noel","pl":"Noel","de":"Noel","es":"Noel","fr":"Noel","it":"Noel","nl":"Noel","pt":"Noel"},"sex":"male","date":"03-31"},
+    {"id":"alexandra","forms":{"cs":"Alexandra","sk":"Alexandra","en":"Alexandra","pl":"Alexandra","de":"Alexandra","es":"Alexandra","fr":"Alexandra","it":"Alexandra","nl":"Alexandra","pt":"Alexandra"},"sex":"female","date":"02-14"},
+    {"id":"berry","forms":{"cs":"Berry","sk":"Berry","en":"Berry","pl":"Berry","de":"Berry","es":"Berry","fr":"Berry","it":"Berry","nl":"Berry","pt":"Berry"},"sex":"male","date":"11-08"},
+    {"id":"messi","forms":{"cs":"Messi","sk":"Messi","en":"Messi","pl":"Messi","de":"Messi","es":"Messi","fr":"Messi","it":"Messi","nl":"Messi","pt":"Messi"},"sex":"male","date":"08-22"},
+    {"id":"taffy","forms":{"cs":"Taffy","sk":"Taffy","en":"Taffy","pl":"Taffy","de":"Taffy","es":"Taffy","fr":"Taffy","it":"Taffy","nl":"Taffy","pt":"Taffy"},"sex":"unisex","date":"07-20"}
   ]
 }

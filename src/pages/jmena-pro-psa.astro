@@ -256,6 +256,9 @@ const appStoreUrl = 'https://apps.apple.com/app/trypup-try-a-dog-first/id6775990
           var next = Array.prototype.find.call(ul.children, function (x) { return col.compare(x.querySelector('.nm-az-name').textContent, name) > 0; });
           ul.insertBefore(li, next || null);
           have[key(name)] = true;
+          addCal(name, md);
+        }
+        function addCal(name, md) {
           var month = document.querySelector('#kalendar details[data-month="' + Number(md.slice(0, 2)) + '"] dl.nm-cal');
           if (!month) return;
           var row = month.querySelector('[data-md="' + md + '"]');
@@ -268,13 +271,36 @@ const appStoreUrl = 'https://apps.apple.com/app/trypup-try-a-dog-first/id6775990
         }
         fetch(URL).then(function (r) { return r.ok ? r.json() : null; }).then(function (doc) {
           if (!doc || !doc.fields) return;
-          var names = val(doc.fields.names) || {}, aliases = val(doc.fields.aliases) || {};
+          var names = val(doc.fields.names) || {}, aliases = val(doc.fields.aliases) || {}, dates = val(doc.fields.dates) || {};
           var targets = {};
           Object.keys(names).forEach(function (id) {
             var x = names[id], cs = x && x.forms && x.forms.cs;
             if (!cs || !/^\d\d-\d\d$/.test(x.date || '')) return;
             targets[id] = { cs: cs, date: x.date };
             if (!have[key(cs)]) addRow(cs, SEX[x.sex] || SEX.unisex, x.date);
+          });
+          // změněná data jmen z aplikace (admin „Změnit datum“): řádek A–Z i jeho jiné zápisy, v kalendáři přesun
+          Object.keys(dates).forEach(function (id) {
+            var x = dates[id]; if (!x || !/^\d\d-\d\d$/.test(x.date || '')) return;
+            var moved = [];
+            document.querySelectorAll('#jmena .nm-az li').forEach(function (li) {
+              var n = li.querySelector('.nm-az-name').textContent, s = li.querySelector('.nm-az-sex').textContent;
+              var main = !/^slaví/.test(s) && (x.name ? n === x.name : key(n) === id);
+              if (!main && !(x.name && s === 'slaví s\u00a0' + x.name)) return;
+              var d = li.querySelector('.nm-az-date');
+              if (d.textContent === fmt(x.date)) return;
+              d.textContent = fmt(x.date);
+              if (main) moved.unshift(n); else moved.push(n); // v kalendáři hlavní jméno první
+            });
+            moved.forEach(function (n) {
+              document.querySelectorAll('#kalendar [data-md]').forEach(function (row) {
+                var dd = row.querySelector('dd'), list = dd.textContent.split(', '), i = list.indexOf(n);
+                if (i < 0) return;
+                list.splice(i, 1);
+                if (list.length) dd.textContent = list.join(', '); else row.remove();
+              });
+              addCal(n, x.date);
+            });
           });
           Object.keys(aliases).forEach(function (k) {
             var x = aliases[k]; if (!x || !x.name || have[key(x.name)]) return;

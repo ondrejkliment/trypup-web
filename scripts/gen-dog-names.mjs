@@ -73,6 +73,7 @@ const pick = (e) => {
   if (e.aliases?.length) out.aliases = e.aliases;
   out.date = e.date;
   if (e.reasonKey) out.reasonKey = e.reasonKey;
+  if (e.dateChosen) out.dateChosen = true; // datum zvolil zakladatel (admin nebo kód), ne pravidlo
   return out;
 };
 
