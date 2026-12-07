@@ -1,9 +1,9 @@
 {
   "_source": "Vygenerováno skriptem scripts/gen-dog-names.mjs z aplikace Trypup (src/data/pesdoma/names/dogNames.ts a src/data/pesdoma/content/names.{cs,sk,en}.ts). Ručně neupravovat, obnovit: node scripts/gen-dog-names.mjs <cesta k repu aplikace>.",
-  "_appCommit": "4fe353a4 2026-12-07",
+  "_appCommit": "9e6f57f1 2026-12-07",
   "_generatedAt": "2026-12-07",
   "counts": {
-    "total": 1360,
+    "total": 1359,
     "cs": 293,
     "sk": 293,
     "en": 245
@@ -111,7 +111,7 @@
     {"id":"jack","forms":{"cs":"Jack","sk":"Jack","en":"Jack","pl":"Jack","de":"Jack","es":"Jack","fr":"Jack","it":"Jack","nl":"Jack","pt":"Jack"},"sex":"male","tags":["modern"],"aliases":["jackie","jacky"],"date":"01-28"},
     {"id":"bruno","forms":{"cs":"Bruno","sk":"Bruno","en":"Bruno","pl":"Bruno","de":"Bruno","es":"Bruno","it":"Bruno","nl":"Bruno","pt":"Bruno","uk":"Бруно","bg":"Бруно"},"sex":"male","tags":["modern","strong"],"date":"08-19"},
     {"id":"hugo","forms":{"cs":"Hugo","sk":"Hugo","en":"Hugo","de":"Hugo","es":"Hugo","nl":"Hugo"},"sex":"male","tags":["modern"],"date":"07-14"},
-    {"id":"charlie","forms":{"cs":"Charlie","sk":"Charlie","en":"Charlie","pl":"Charlie","de":"Charly","es":"Charlie","fr":"Charly","it":"Charlie","nl":"Charlie","pt":"Charlie","bg":"Чарли"},"sex":"unisex","tags":["modern"],"aliases":["carli","charly"],"date":"06-08"},
+    {"id":"charlie","forms":{"cs":"Charlie","sk":"Charlie","en":"Charlie","pl":"Charlie","de":"Charly","es":"Charlie","fr":"Charly","it":"Charlie","nl":"Charlie","pt":"Charlie","uk":"Чарлі","bg":"Чарли"},"sex":"unisex","tags":["modern"],"aliases":["carli","charly","charli"],"date":"06-08"},
     {"id":"buddy","forms":{"cs":"Buddy","sk":"Buddy","en":"Buddy","pl":"Buddy","de":"Buddy","it":"Buddy","nl":"Buddy","pt":"Buddy"},"sex":"male","tags":["modern"],"date":"03-08"},
     {"id":"rocky","forms":{"cs":"Rocky","sk":"Rocky","en":"Rocky","pl":"Rocky","de":"Rocky","es":"Rocky","fr":"Rocky","it":"Rocky","nl":"Rocky","pt":"Rocky"},"sex":"male","tags":["modern","strong"],"date":"12-07"},
     {"id":"simba","forms":{"cs":"Simba","sk":"Simba","en":"Simba","pl":"Simba","de":"Simba","es":"Simba","fr":"Simba","it":"Simba","nl":"Simba","pt":"Simba","uk":"Сімба"},"sex":"male","tags":["modern","legend"],"date":"10-10"},
@@ -1069,7 +1069,6 @@
     {"id":"brovko","forms":{"uk":"Бровко"},"sex":"male","tags":["classic"],"date":"08-31"},
     {"id":"ryabko","forms":{"uk":"Рябко"},"sex":"male","tags":["classic"],"date":"12-12"},
     {"id":"tayson","forms":{"uk":"Тайсон"},"sex":"male","tags":["modern","strong"],"date":"11-11"},
-    {"id":"charli","forms":{"uk":"Чарлі"},"sex":"male","tags":["modern"],"date":"02-08"},
     {"id":"maks","forms":{"uk":"Макс","bg":"Макс"},"sex":"male","tags":["modern","classic"],"date":"12-01"},
     {"id":"bos","forms":{"uk":"Бос"},"sex":"male","tags":["strong","funny"],"date":"05-05"},
     {"id":"ryzhyk","forms":{"uk":"Рижик"},"sex":"male","tags":["cute","nature"],"date":"01-13"},
