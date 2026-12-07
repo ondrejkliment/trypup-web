@@ -1,11 +1,11 @@
 {
   "_source": "Vygenerováno skriptem scripts/gen-dog-names.mjs z aplikace Trypup (src/data/pesdoma/names/dogNames.ts a src/data/pesdoma/content/names.{cs,sk,en}.ts). Ručně neupravovat, obnovit: node scripts/gen-dog-names.mjs <cesta k repu aplikace>.",
-  "_appCommit": "dc3162bb 2026-12-07",
+  "_appCommit": "09248457 2026-12-07",
   "_generatedAt": "2026-12-07",
   "counts": {
     "total": 1325,
-    "cs": 254,
-    "sk": 254,
+    "cs": 255,
+    "sk": 255,
     "en": 200
   },
   "reasons": {
@@ -1283,7 +1283,7 @@
     {"id":"sokrat","forms":{"bg":"Сократ"},"sex":"male","tags":["funny","legend"],"date":"05-20"},
     {"id":"platon","forms":{"bg":"Платон"},"sex":"male","tags":["funny","legend"],"date":"08-23"},
     {"id":"tytan","forms":{"bg":"Титан"},"sex":"male","tags":["strong"],"date":"04-18"},
-    {"id":"loky","forms":{"bg":"Локи"},"sex":"male","tags":["legend","funny"],"date":"07-13"},
+    {"id":"loky","forms":{"cs":"Loky","sk":"Loky","bg":"Локи"},"sex":"male","tags":["legend","funny"],"date":"07-13"},
     {"id":"akhyl","forms":{"bg":"Ахил"},"sex":"male","tags":["legend","strong"],"date":"10-31"},
     {"id":"buyan","forms":{"bg":"Буян"},"sex":"male","tags":["strong"],"date":"04-30"},
     {"id":"zmey","forms":{"bg":"Змей"},"sex":"male","tags":["legend","strong"],"date":"08-04"},
