@@ -162,7 +162,7 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
     const FILTERS = {
       waiting: { label: 'Čeká na odpověď', fn: (q) => q.status !== 'hidden' && published(q).length === 0 },
       drafts: { label: 'Koncepty ke schválení', fn: (q) => drafts(q).length > 0 },
-      review: { label: 'Ke kontrole (pod 16)', fn: (q) => q.status === 'pending' },
+      review: { label: 'Ke kontrole', fn: (q) => q.status === 'pending' },
       reported: { label: 'Nahlášené a skryté', fn: reported },
       all: { label: 'Vše', fn: () => true },
     };
@@ -276,11 +276,13 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
 
     function questionView(q) {
       const waitingDays = published(q).length === 0 && q.status !== 'hidden' ? ageDays(q.createdAt) : null;
-      const status = { published: chip('zveřejněná', 'ok'), pending: chip('čeká na kontrolu (pod 16)', 'warn'), hidden: chip(q.hiddenReason === 'reports' ? 'skrytá po nahlášení' : 'skrytá', 'err') }[q.status] || chip(q.status);
+      const status = { published: chip('zveřejněná', 'ok'), pending: chip(q.flagged === 'words' ? 'zadržená: závadné slovo' : 'čeká na kontrolu (pod 16)', 'warn'), hidden: chip(q.hiddenReason === 'reports' ? 'skrytá po nahlášení' : 'skrytá', 'err') }[q.status] || chip(q.status);
       const head = el('div', { class: 'chips' },
         chip(TOPICS[q.topic] || q.topic, q.topic === 'health' ? 'warn' : ''),
         status,
         q.under16 ? chip('pod 16', 'warn') : null,
+        q.flaggedTerms && q.flaggedTerms.length ? chip('slova: ' + q.flaggedTerms.join(', '), 'err') : null,
+        q.editedAt ? chip('upraveno ' + fmt(q.editedAt)) : null,
         chip(q.mode === 'owner' ? 'Pes doma' : 'na zkoušku'),
         waitingDays != null ? chip(`čeká ${waitingDays} d`, waitingDays >= 5 ? 'err' : waitingDays >= 2 ? 'warn' : '') : null,
         q.reportCount ? chip(`nahlášeno ${q.reportCount}× (${reasonsText(q.reportReasons)})`, 'err') : null);

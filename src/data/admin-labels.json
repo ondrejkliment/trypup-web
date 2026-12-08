@@ -318,7 +318,7 @@
 "via":{"cs":"Čím","en":"Via","v":{"link":["Odkaz","Link"],"code":["Kód","Code"]}}
 }},
 "smecka":{"g":"social","cs":"Smečka (prototyp pro testery)","en":"Pack (tester prototype)","sb":365,"od":"2026-12-08","st":"testers","auto":0,"m":"both","p":{
-"action":{"cs":"Akce","en":"Action","v":{"open":["Otevření Poradny","Advice opened"],"ask":["Odeslání otázky","Question sent"],"helped":["Pomohlo","Helped"],"report":["Nahlášení","Report"],"block":["Skrytí autora","Author hidden"]}},
+"action":{"cs":"Akce","en":"Action","v":{"open":["Otevření Poradny","Advice opened"],"ask":["Odeslání otázky","Question sent"],"edit":["Úprava otázky","Question edited"],"helped":["Pomohlo","Helped"],"report":["Nahlášení","Report"],"block":["Skrytí autora","Author hidden"]}},
 "topic":{"cs":"Téma","en":"Topic","v":{"getting":["Pořízení psa","Getting a dog"],"puppy":["Štěně","Puppy"],"training":["Výchova a výcvik","Training"],"health":["Zdraví","Health"],"adoption":["Útulky a adopce","Shelters and adoption"],"city":["Pes ve městě","Dog in the city"]}},
 "outcome":{"cs":"Výsledek (jen otázka)","en":"Outcome (question only)","v":{"ok":["Odesláno","Sent"],"disabled":["Smečka není zapnutá","Pack not enabled"],"limit":["Limit otázek za den","Daily question limit"],"title":["Otázka moc krátká nebo dlouhá","Question too short or long"],"body":["Podrobnosti moc dlouhé","Details too long"],"topic":["Neznámé téma","Unknown topic"],"gone":["Otázka už neexistuje","Question no longer exists"],"own":["Vlastní otázka","Own question"],"offline":["Bez sítě","Offline"],"signed_out":["Bez přihlášení","Signed out"],"unavailable":["Cloud nedostupný","Cloud unavailable"],"failed":["Jiná chyba","Other error"]}}
 }},
