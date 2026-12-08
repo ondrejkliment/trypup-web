@@ -274,14 +274,24 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
       );
     }
 
+    /** Důvody zadržení od AI (functions/moderationAi.js REASONS). */
+    const AI_REASONS = {
+      profanity: 'sprosté slovo', insult: 'urážka', hate: 'nenávist', sexual: 'sexuální obsah', violence: 'násilí',
+      self_harm: 'sebepoškozování', personal_data: 'osobní údaje', spam: 'reklama nebo odkaz', impersonation: 'vydávání se za tým', other: 'jiný důvod',
+    };
+
     function questionView(q) {
       const waitingDays = published(q).length === 0 && q.status !== 'hidden' ? ageDays(q.createdAt) : null;
-      const status = { published: chip('zveřejněná', 'ok'), pending: chip(q.flagged === 'words' ? 'zadržená: závadné slovo' : 'čeká na kontrolu (pod 16)', 'warn'), hidden: chip(q.hiddenReason === 'reports' ? 'skrytá po nahlášení' : 'skrytá', 'err') }[q.status] || chip(q.status);
+      const pendingText = q.flagged === 'words' ? 'zadržená: závadné slovo'
+        : q.flagged === 'ai' ? 'zadržená AI: ' + (AI_REASONS[q.aiReason] || 'jiný důvod')
+          : 'čeká na kontrolu (pod 16)';
+      const status = { published: chip('zveřejněná', 'ok'), pending: chip(pendingText, 'warn'), hidden: chip(q.hiddenReason === 'reports' ? 'skrytá po nahlášení' : 'skrytá', 'err') }[q.status] || chip(q.status);
       const head = el('div', { class: 'chips' },
         chip(TOPICS[q.topic] || q.topic, q.topic === 'health' ? 'warn' : ''),
         status,
         q.under16 ? chip('pod 16', 'warn') : null,
         q.flaggedTerms && q.flaggedTerms.length ? chip('slova: ' + q.flaggedTerms.join(', '), 'err') : null,
+        q.aiCheck === 'error' ? chip('AI ji neviděla: výpadek', 'warn') : q.aiCheck === 'skipped' ? chip('AI ji neviděla: denní strop', 'warn') : null,
         q.editedAt ? chip('upraveno ' + fmt(q.editedAt)) : null,
         chip(q.mode === 'owner' ? 'Pes doma' : 'na zkoušku'),
         waitingDays != null ? chip(`čeká ${waitingDays} d`, waitingDays >= 5 ? 'err' : waitingDays >= 2 ? 'warn' : '') : null,
