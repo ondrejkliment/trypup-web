@@ -1,0 +1,325 @@
+---
+// Trypup – skrytý admin Smečky (komunitní prototyp v aplikaci, jen pro testery): Poradna.
+//
+// Spec: docs/SMECKA_SPEC.md v repu aplikace (§6). Data jsou JEN na serveru (Firestore
+// `poradna_questions`, pravidla klientům nic nepustí); tahle stránka všechno čte i mění přes
+// callable funkci `poradnaAdmin` (functions/smecka.js, europe-west1), která ověří admin e-mail
+// v tokenu (ověřený Google účet). UID autorů se ukazuje jen tady.
+//
+// Fronty: čeká na odpověď (žádná zveřejněná odpověď), koncepty ke schválení (odpověď připravila
+// pravidelná úloha nebo admin, lidi ji nevidí), ke kontrole (otázka pod 16 let), nahlášené a skryté.
+// Lidem neslibujeme dobu odpovědi; interně nemá otázka čekat déle než týden (sloupec „čeká“).
+// Odpovědi v tématu Zdraví před zveřejněním vždy přečte člověk.
+
+// Články aplikace (src/data/articles.ts, ARTICLE_META) s českým názvem z locale aplikace (adoption.articles.*.title).
+const ARTICLES = [
+  ['costs', 'Skutečné náklady na psa'],
+  ['adopt_vs_buy', 'Adopce vs. nákup z chovu'],
+  ['choose_shelter', 'Jak vybrat správný útulek'],
+  ['before_decision', 'Před rozhodnutím: 10 otázek'],
+  ['first_weeks', 'První dva týdny s pejskem z útulku'],
+  ['time_needs', 'Kolik času pes opravdu zabere'],
+  ['kids', 'Pes a děti: bezpečně a s respektem'],
+  ['home_alone', 'Sám doma: jak psa naučit samotu'],
+  ['body_language', 'Řeč těla psa: co ti říká'],
+  ['socialization', 'Socializace: základ vyrovnaného psa (Premium)'],
+  ['training_basics', 'Základy pozitivního výcviku (Premium)'],
+  ['vet_health', 'Prevence: zdraví psa pod kontrolou (Premium)'],
+];
+const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
+---
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Trypup · Smečka</title>
+  <style>
+    :root { --apricot:#F2784B; --water:#3E7C8C; --bg:#1d1620; --card:#2a2230; --line:#3c3242; --muted:#a99bb0; --text:#f3ecf2; --ok:#7dd39a; --warn:#e8c46a; --err:#ff8a8a; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:14px; }
+    a { color:var(--apricot); }
+    .wrap { max-width:920px; margin:0 auto; padding:24px 18px 80px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; flex-wrap:wrap; }
+    h1 { font-size:20px; margin:0; font-weight:800; }
+    h1 small { color:var(--muted); font-weight:500; font-size:13px; }
+    button { background:var(--apricot); color:#fff; border:0; border-radius:10px; padding:8px 14px; font-weight:700; cursor:pointer; font-size:13px; }
+    button:disabled { opacity:.45; cursor:default; }
+    button.ghost { background:transparent; color:var(--muted); border:1px solid var(--line); }
+    button.danger { background:transparent; color:var(--err); border:1px solid #6a2c2c; }
+    button.sm { padding:5px 10px; font-size:12px; font-weight:600; }
+    .center { min-height:70vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; text-align:center; }
+    .logo { width:64px; height:64px; border-radius:18px; }
+    input, textarea, select { background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:14px; width:100%; font-family:inherit; }
+    textarea { resize:vertical; min-height:120px; line-height:1.45; }
+    input:focus, textarea:focus, select:focus { outline:none; border-color:var(--apricot); }
+    .toolbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .tabs { display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 4px; }
+    .tab { background:transparent; color:var(--muted); border:1px solid var(--line); border-radius:20px; padding:6px 12px; font-weight:600; }
+    .tab.on { color:#fff; background:var(--apricot); border-color:var(--apricot); }
+    .tab b { margin-left:4px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px; margin-top:14px; }
+    .muted { color:var(--muted); font-size:12.5px; }
+    .hidden { display:none !important; }
+    .chips { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:6px; }
+    .chip { font-size:11px; font-weight:700; border-radius:20px; padding:2px 9px; border:1px solid var(--line); color:var(--muted); white-space:nowrap; }
+    .chip.ok { color:var(--ok); border-color:#2f5a3d; }
+    .chip.warn { color:var(--warn); border-color:#6a5320; }
+    .chip.err { color:var(--err); border-color:#6a2c2c; }
+    .qtitle { font-size:17px; font-weight:800; margin:4px 0 6px; }
+    .qbody { white-space:pre-wrap; line-height:1.5; color:#e6dbe5; }
+    .actions { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+    .answer { border-top:1px solid var(--line); margin-top:12px; padding-top:12px; }
+    .answer .abody { white-space:pre-wrap; line-height:1.5; }
+    .form { border:1px dashed var(--line); border-radius:12px; padding:12px; margin-top:12px; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px 14px; }
+    @media (max-width:640px) { .grid { grid-template-columns:1fr; } }
+    label.f { display:block; font-size:12px; color:var(--muted); margin:8px 0 4px; }
+    .radios { display:flex; gap:14px; flex-wrap:wrap; align-items:center; margin:4px 0; }
+    .radios label { display:flex; gap:6px; align-items:center; font-size:13px; cursor:pointer; }
+    .radios input { width:auto; }
+    .msg { margin-top:8px; font-size:13px; }
+    .msg.err { color:var(--err); } .msg.ok { color:var(--ok); } .msg.warn { color:var(--warn); }
+    .uid { font-family:ui-monospace,Menlo,monospace; font-size:11px; color:var(--muted); }
+    #toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); background:#2f5a3d; color:#fff; padding:9px 16px; border-radius:10px; font-weight:700; opacity:0; transition:opacity .2s; pointer-events:none; }
+    #toast.show { opacity:1; }
+    #toast.bad { background:#6a2c2c; }
+  </style>
+</head>
+<body>
+  <div id="login" class="center">
+    <img src="/icon.png" class="logo" alt="Trypup" />
+    <h1>Trypup · Smečka</h1>
+    <p class="muted" style="max-width:360px">Poradna v aplikaci (prototyp jen pro testery): odpovědi, koncepty a moderace. Přihlas se admin účtem Google.</p>
+    <button id="signin">Přihlásit přes Google</button>
+    <p id="login-err" class="msg err"></p>
+  </div>
+
+  <div id="app" class="wrap hidden">
+    <header>
+      <h1>Trypup · Smečka <small id="who"></small></h1>
+      <div class="toolbar">
+        <a href="/admin" class="muted">← Analytika</a>
+        <a href="/admin/names" class="muted">🐶 Jména pro psa</a>
+        <button id="reload" class="ghost sm">Načíst znovu</button>
+        <button id="signout" class="ghost sm">Odhlásit</button>
+      </div>
+    </header>
+
+    <p class="muted">Odpovídá jen tým Trypupu a ověření odborníci. Lidem neslibujeme dobu odpovědi; interně žádná otázka nečeká déle než týden. Odpověď v tématu Zdraví vždy přečti, než ji zveřejníš.</p>
+    <div class="tabs" id="tabs"></div>
+    <div id="list"><p class="muted">Načítám…</p></div>
+  </div>
+  <div id="toast"></div>
+
+  <script type="application/json" id="articles" set:html={articlesJson}></script>
+
+  <script type="module" is:inline>
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+      from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+    import { getFunctions, httpsCallable }
+      from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-functions.js';
+
+    const ADMIN_EMAIL = 'o.kliment@gmail.com';
+    const app = initializeApp({ apiKey:'AIzaSyCrFi62rqFPVJuyFcS8HHuEGhZ1PfElgAs', authDomain:'trypupapp.firebaseapp.com', projectId:'trypupapp', storageBucket:'trypupapp.firebasestorage.app', messagingSenderId:'354782336728', appId:'1:354782336728:web:b14e119b183bf4d824e9ad' });
+    const auth = getAuth(app);
+    const adminFn = httpsCallable(getFunctions(app, 'europe-west1'), 'poradnaAdmin', { timeout: 60000 });
+    const ARTICLES = JSON.parse(document.getElementById('articles').textContent);
+    const $ = (id) => document.getElementById(id);
+
+    const TOPICS = { getting:'Pořízení psa', puppy:'Štěně', training:'Výchova a výcvik', health:'Zdraví', adoption:'Útulky a adopce', city:'Pes ve městě' };
+    const REASONS = { spam:'spam', rude:'hrubé', danger:'nebezpečná rada', other:'jiný důvod' };
+    const DAY = 24 * 60 * 60 * 1000;
+
+    let questions = [];
+    let tab = 'waiting';
+    let openForm = null; // { qid, aid|null }
+
+    function toast(text, bad = false) {
+      const el = $('toast'); el.textContent = text; el.classList.toggle('bad', bad); el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2200);
+    }
+    function el(tag, attrs = {}, ...kids) {
+      const n = document.createElement(tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        if (k === 'class') n.className = v;
+        else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+        else if (v !== false && v != null) n.setAttribute(k, v === true ? '' : v);
+      }
+      for (const kid of kids.flat()) if (kid != null && kid !== false) n.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+      return n;
+    }
+    const chip = (text, kind = '') => el('span', { class: 'chip ' + kind }, text);
+    const fmt = (ms) => ms ? new Date(ms).toLocaleString('cs-CZ', { day:'numeric', month:'numeric', hour:'2-digit', minute:'2-digit' }) : '';
+    const ageDays = (ms) => Math.floor((Date.now() - ms) / DAY);
+    const reasonsText = (r) => Object.entries(r || {}).filter(([, n]) => n > 0).map(([k, n]) => `${REASONS[k] || k} ${n}×`).join(', ');
+
+    const published = (q) => q.answers.filter((a) => a.status === 'published');
+    const drafts = (q) => q.answers.filter((a) => a.status === 'draft');
+    const reported = (q) => q.status === 'hidden' || q.reportCount > 0 || q.answers.some((a) => a.reportCount > 0 || a.hiddenReason);
+    const FILTERS = {
+      waiting: { label: 'Čeká na odpověď', fn: (q) => q.status !== 'hidden' && published(q).length === 0 },
+      drafts: { label: 'Koncepty ke schválení', fn: (q) => drafts(q).length > 0 },
+      review: { label: 'Ke kontrole (pod 16)', fn: (q) => q.status === 'pending' },
+      reported: { label: 'Nahlášené a skryté', fn: reported },
+      all: { label: 'Vše', fn: () => true },
+    };
+
+    async function call(payload) {
+      const res = await adminFn(payload);
+      return res.data;
+    }
+    async function act(payload, okText) {
+      try {
+        await call(payload);
+        toast(okText);
+        await load();
+      } catch (e) {
+        toast('Nepovedlo se: ' + (e?.details?.reason || e?.message || 'chyba'), true);
+      }
+    }
+
+    async function load() {
+      try {
+        const r = await call({ action: 'list' });
+        questions = Array.isArray(r?.questions) ? r.questions : [];
+        render();
+      } catch (e) {
+        $('list').replaceChildren(el('p', { class: 'msg err' }, 'Načtení selhalo: ' + (e?.details?.reason || e?.message || 'chyba') + '. Jsou funkce nasazené?'));
+      }
+    }
+
+    function renderTabs() {
+      $('tabs').replaceChildren(...Object.entries(FILTERS).map(([key, f]) => el('button', {
+        class: 'tab' + (key === tab ? ' on' : ''),
+        onclick: () => { tab = key; render(); },
+      }, f.label, el('b', {}, String(questions.filter(f.fn).length)))));
+    }
+
+    function answerForm(q, a) {
+      const role = a?.role || 'team';
+      const wrap = el('div', { class: 'form' });
+      const roleTeam = el('input', { type: 'radio', name: 'role-' + q.id, value: 'team', checked: role === 'team' });
+      const roleExpert = el('input', { type: 'radio', name: 'role-' + q.id, value: 'expert', checked: role === 'expert' });
+      const name = el('input', { placeholder: 'Tým Trypup (u odborníka jméno, třeba MVDr. Jana Nováková)', value: a?.name || '' });
+      const cred = el('input', { placeholder: 'Odbornost (třeba veterinářka, kynolog)', value: a?.credential || '' });
+      const body = el('textarea', { placeholder: 'Odpověď. Tykej, piš srozumitelně, bez „appka“ a bez dlouhých pomlček.' });
+      body.value = a?.body || '';
+      const art = el('select', {}, el('option', { value: '' }, 'Bez odkazu na článek'),
+        ...ARTICLES.map(([id, title]) => el('option', { value: id, selected: a?.articleId === id }, title)));
+      const msg = el('p', { class: 'msg' });
+      const health = q.topic === 'health'
+        ? el('p', { class: 'msg warn' }, 'Téma Zdraví: aplikace nad odpovědí ukáže „Obecná rada, ne diagnóza…“. Žádné dávkování léků, při akutních potížích vždy k veterináři.')
+        : null;
+      const send = async (publish) => {
+        const text = body.value.trim();
+        if (!text) { msg.className = 'msg err'; msg.textContent = 'Odpověď je prázdná.'; return; }
+        if (text.includes('—')) { msg.className = 'msg err'; msg.textContent = 'V odpovědi je dlouhá pomlčka „—“. Česky piš „–“ s mezerami.'; return; }
+        if (/\bappk/i.test(text)) { msg.className = 'msg err'; msg.textContent = 'Místo „appka“ piš „aplikace“.'; return; }
+        const r = roleExpert.checked ? 'expert' : 'team';
+        if (r === 'expert' && !name.value.trim()) { msg.className = 'msg err'; msg.textContent = 'U odborníka vyplň jméno.'; return; }
+        openForm = null;
+        await act({
+          action: a ? 'editAnswer' : 'answer', id: q.id, ...(a ? { answerId: a.id } : {}),
+          role: r, name: name.value.trim(), credential: cred.value.trim(), body: text,
+          articleId: art.value || null, publish,
+        }, publish ? 'Odpověď zveřejněná' : 'Koncept uložený');
+      };
+      wrap.append(
+        el('div', { class: 'radios' },
+          el('label', {}, roleTeam, 'Tým Trypupu'),
+          el('label', {}, roleExpert, 'Ověřený odborník')),
+        el('div', { class: 'grid' },
+          el('div', {}, el('label', { class: 'f' }, 'Jméno'), name),
+          el('div', {}, el('label', { class: 'f' }, 'Odbornost (jen odborník)'), cred)),
+        el('label', { class: 'f' }, 'Odpověď'), body,
+        el('label', { class: 'f' }, 'Odkaz na článek v aplikaci'), art,
+        health, msg,
+        el('div', { class: 'actions' },
+          el('button', { onclick: () => send(true) }, 'Zveřejnit'),
+          el('button', { class: 'ghost', onclick: () => send(false) }, 'Uložit koncept'),
+          el('button', { class: 'ghost', onclick: () => { openForm = null; render(); } }, 'Zrušit')),
+      );
+      return wrap;
+    }
+
+    function answerView(q, a) {
+      const isOpen = openForm && openForm.qid === q.id && openForm.aid === a.id;
+      const chips = el('div', { class: 'chips' },
+        chip(a.role === 'expert' ? 'Odborník' : 'Tým'),
+        a.status === 'published' ? chip('zveřejněná', 'ok') : chip(a.draftBy === 'task' ? 'koncept z úlohy' : 'koncept', 'warn'),
+        a.best ? chip('nejlepší', 'ok') : null,
+        a.helpedCount ? chip(`Pomohlo ${a.helpedCount}`) : null,
+        a.reportCount ? chip(`nahlášeno ${a.reportCount}× (${reasonsText(a.reportReasons)})`, 'err') : null,
+        a.hiddenReason ? chip('skrytá po nahlášení', 'err') : null,
+        el('span', { class: 'muted' }, fmt(a.updatedAt || a.createdAt)));
+      const who = [a.name, a.credential].filter(Boolean).join(', ');
+      const art = a.articleId ? (ARTICLES.find(([id]) => id === a.articleId)?.[1] || a.articleId) : null;
+      return el('div', { class: 'answer' },
+        chips,
+        who ? el('div', { class: 'muted' }, who) : null,
+        isOpen ? answerForm(q, a) : el('div', { class: 'abody' }, a.body),
+        art && !isOpen ? el('div', { class: 'muted' }, 'Článek: ' + art) : null,
+        isOpen ? null : el('div', { class: 'actions' },
+          a.status === 'published'
+            ? el('button', { class: 'ghost sm', onclick: () => act({ action: 'publishAnswer', id: q.id, answerId: a.id, on: false }, 'Staženo do konceptu') }, 'Stáhnout do konceptu')
+            : el('button', { class: 'sm', onclick: () => act({ action: 'publishAnswer', id: q.id, answerId: a.id, on: true }, 'Odpověď zveřejněná') }, 'Zveřejnit'),
+          el('button', { class: 'ghost sm', onclick: () => { openForm = { qid: q.id, aid: a.id }; render(); } }, 'Upravit'),
+          a.status === 'published'
+            ? el('button', { class: 'ghost sm', onclick: () => act({ action: 'setBest', id: q.id, answerId: a.best ? null : a.id }, a.best ? 'Bez nejlepší odpovědi' : 'Označeno jako nejlepší') }, a.best ? 'Zrušit nejlepší' : 'Nejlepší odpověď')
+            : null,
+          el('button', { class: 'danger sm', onclick: () => { if (confirm('Smazat odpověď? Nejde to vrátit.')) act({ action: 'deleteAnswer', id: q.id, answerId: a.id }, 'Odpověď smazaná'); } }, 'Smazat')),
+      );
+    }
+
+    function questionView(q) {
+      const waitingDays = published(q).length === 0 && q.status !== 'hidden' ? ageDays(q.createdAt) : null;
+      const status = { published: chip('zveřejněná', 'ok'), pending: chip('čeká na kontrolu (pod 16)', 'warn'), hidden: chip(q.hiddenReason === 'reports' ? 'skrytá po nahlášení' : 'skrytá', 'err') }[q.status] || chip(q.status);
+      const head = el('div', { class: 'chips' },
+        chip(TOPICS[q.topic] || q.topic, q.topic === 'health' ? 'warn' : ''),
+        status,
+        q.under16 ? chip('pod 16', 'warn') : null,
+        chip(q.mode === 'owner' ? 'Pes doma' : 'na zkoušku'),
+        waitingDays != null ? chip(`čeká ${waitingDays} d`, waitingDays >= 5 ? 'err' : waitingDays >= 2 ? 'warn' : '') : null,
+        q.reportCount ? chip(`nahlášeno ${q.reportCount}× (${reasonsText(q.reportReasons)})`, 'err') : null);
+      const isNew = openForm && openForm.qid === q.id && openForm.aid == null;
+      return el('section', { class: 'card' },
+        head,
+        el('div', { class: 'qtitle' }, q.title),
+        q.body ? el('div', { class: 'qbody' }, q.body) : null,
+        el('div', { class: 'muted', style: 'margin-top:6px' }, `${q.nick || 'bez jména'} · ${fmt(q.createdAt)} · `, el('span', { class: 'uid' }, q.uid)),
+        el('div', { class: 'actions' },
+          isNew ? null : el('button', { class: 'sm', onclick: () => { openForm = { qid: q.id, aid: null }; render(); } }, 'Odpovědět'),
+          q.status !== 'published'
+            ? el('button', { class: 'ghost sm', onclick: () => act({ action: 'publish', id: q.id }, 'Otázka zveřejněná') }, 'Zveřejnit otázku')
+            : el('button', { class: 'ghost sm', onclick: () => act({ action: 'hide', id: q.id }, 'Otázka skrytá') }, 'Skrýt otázku'),
+          el('button', { class: 'danger sm', onclick: () => { if (confirm('Smazat otázku i s odpověďmi? Nejde to vrátit.')) act({ action: 'delete', id: q.id }, 'Otázka smazaná'); } }, 'Smazat otázku')),
+        isNew ? answerForm(q, null) : null,
+        ...q.answers.map((a) => answerView(q, a)),
+      );
+    }
+
+    function render() {
+      renderTabs();
+      const list = questions.filter(FILTERS[tab].fn);
+      // Fronta „čeká na odpověď“: nejstarší nahoře (nic nesmí čekat přes týden), jinde nejnovější.
+      if (tab === 'waiting') list.sort((a, b) => a.createdAt - b.createdAt);
+      $('list').replaceChildren(...(list.length ? list.map(questionView) : [el('p', { class: 'muted' }, 'Nic tu není.')]));
+    }
+
+    $('signin').onclick = async () => { try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { $('login-err').textContent = e.message; } };
+    $('signout').onclick = () => signOut(auth);
+    $('reload').onclick = () => load();
+    onAuthStateChanged(auth, (user) => {
+      if (user && user.email === ADMIN_EMAIL) {
+        $('login').classList.add('hidden'); $('app').classList.remove('hidden'); $('who').textContent = '· ' + user.email; load();
+      } else {
+        $('app').classList.add('hidden'); $('login').classList.remove('hidden');
+        if (user) $('login-err').textContent = 'Tenhle účet není admin.';
+      }
+    });
+  </script>
+</body>
+</html>
