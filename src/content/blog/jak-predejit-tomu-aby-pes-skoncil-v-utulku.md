@@ -39,7 +39,7 @@ Trypup je simulátor, který vás nechá zažít rutinu péče **nanečisto**:
 9. Berete psa jako závazek, ne jako věc?
 10. Proč ho vlastně chcete – doopravdy?
 
-Pokud jste si na všechny odpověděli upřímně a pořád psa chcete – skvělé. Jste připraveni. A pokud si nejste jistí, **vyzkoušejte si péči o psa napřed v Trypupu.**
+Pokud jste si na všechny odpověděli upřímně a pořád psa chcete – skvělé. Jste připraveni. A pokud si nejste jistí, **vyzkoušejte si péči o psa napřed v Trypup.**
 
 ## Zdroje
 

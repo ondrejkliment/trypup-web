@@ -20,7 +20,7 @@ type JoinStrings = {
   inAppIos: string; inAppAndroid: string;
 };
 
-// [as]…[/as] = odkaz do App Storu, [gp]…[/gp] = Google Play, [code] = kód z URL, [first] = odkaz na
+// [as]…[/as] = odkaz do App Store, [gp]…[/gp] = Google Play, [code] = kód z URL, [first] = odkaz na
 // úvodní obrazovce aplikace (onboarding.intro.haveCode — nováček nemá Profil), [path] = cesta
 // v aplikaci. `path` musí sedět s aplikací: nav.profile → nav.friends → friends.join v pawprint-mobile/src/locales
 // („Společná péče" je řádek v Profilu, ne záložka v liště; dřív „Spolu", 18. 11. 2026 sjednoceno s aplikací).
@@ -33,8 +33,8 @@ const T: Record<Lang, JoinStrings> = {
     meta: 'Někdo vás zve, abyste se spolu starali o psa v Trypup.',
     codeLabel: 'Váš kód', copy: '📋 Zkopírovat kód', copied: '✓ Zkopírováno',
     openApp: 'Otevřít v aplikaci Trypup',
-    noApp: 'Nemáte aplikaci? Stáhněte si ji z [as]App Storu[/as] nebo [gp]Google Play[/gp]. Pak se vraťte sem, nebo kód [code] zadejte v aplikaci ručně. Poprvé v Trypup? Hned na úvodní obrazovce klepněte na „[first]“. Už v aplikaci psa máte? [path]. V režimu Pes doma nejdřív v Nastavení přepněte na Pes na zkoušku.',
-    fallback: 'Vypadá to, že Trypup ještě nemáte nainstalovaný. Zkopírujte si kód výše, stáhněte si aplikaci z [as]App Storu[/as] nebo [gp]Google Play[/gp] a hned na úvodní obrazovce klepněte na „[first]“.',
+    noApp: 'Nemáte aplikaci? Stáhněte si ji z [as]App Store[/as] nebo [gp]Google Play[/gp]. Pak se vraťte sem, nebo kód [code] zadejte v aplikaci ručně. Poprvé v Trypup? Hned na úvodní obrazovce klepněte na „[first]“. Už v aplikaci psa máte? [path]. V režimu Pes doma nejdřív v Nastavení přepněte na Pes na zkoušku.',
+    fallback: 'Vypadá to, že Trypup ještě nemáte nainstalovaný. Zkopírujte si kód výše, stáhněte si aplikaci z [as]App Store[/as] nebo [gp]Google Play[/gp] a hned na úvodní obrazovce klepněte na „[first]“.',
     noCode: 'Odkaz nemá platný kód – požádejte o nové pozvání.',
     path: 'Profil → Společná péče → Připojit se',
     first: 'Mám kód pro společnou péči',
@@ -163,12 +163,12 @@ const T: Record<Lang, JoinStrings> = {
   },
   sk: {
     title: 'trypup 🐾 pozvánka',
-    description: 'Pripojte sa k spoločnej starostlivosti o psa v Trypupe.',
+    description: 'Pripojte sa k spoločnej starostlivosti o psa v Trypup.',
     h1: '🐾 Pozvánka na spoločnú starostlivosť',
-    meta: 'Niekto vás pozýva, aby ste sa spolu starali o psa v Trypupe.',
+    meta: 'Niekto vás pozýva, aby ste sa spolu starali o psa v Trypup.',
     codeLabel: 'Váš kód', copy: '📋 Skopírovať kód', copied: '✓ Skopírované',
     openApp: 'Otvoriť v aplikácii Trypup',
-    noApp: 'Nemáte aplikáciu? Stiahnite si ju z [as]App Store[/as] alebo [gp]Google Play[/gp]. Potom sa vráťte sem alebo kód [code] zadajte v aplikácii ručne. Prvýkrát v Trypupe? Hneď na úvodnej obrazovke ťuknite na „[first]“. Už máte v aplikácii psa? [path]. V režime Pes doma najprv v Nastaveniach prepnite na Pes na skúšku.',
+    noApp: 'Nemáte aplikáciu? Stiahnite si ju z [as]App Store[/as] alebo [gp]Google Play[/gp]. Potom sa vráťte sem alebo kód [code] zadajte v aplikácii ručne. Prvýkrát v Trypup? Hneď na úvodnej obrazovke ťuknite na „[first]“. Už máte v aplikácii psa? [path]. V režime Pes doma najprv v Nastaveniach prepnite na Pes na skúšku.',
     fallback: 'Vyzerá to, že Trypup ešte nemáte nainštalovaný. Skopírujte si kód vyššie, stiahnite si aplikáciu z [as]App Store[/as] alebo [gp]Google Play[/gp] a hneď na úvodnej obrazovke ťuknite na „[first]“.',
     noCode: 'Odkaz nemá platný kód – požiadajte o nové pozvanie.',
     path: 'Profil → Spoločná starostlivosť → Pripojiť sa',

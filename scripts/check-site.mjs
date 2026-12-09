@@ -3,7 +3,8 @@
 //    (jinak by editor /admin/content nabízel jiný text, než je na webu).
 // 2) Každá <loc> v sitemap.xml existuje v dist/.
 // 3) hreflang je oboustranný (stránka A odkazuje na B ⇒ B odkazuje na A).
-import { readFileSync, existsSync } from 'node:fs';
+// 4) Název aplikace a obchodů se neskloňuje (zakladatel 9. 12. 2026): „v Trypup“, „z App Store“.
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 
 const SITE = 'https://trypup.life';
 const unescape = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
@@ -42,5 +43,12 @@ for (const l of locs) {
     if (!hl(fileFor(a.href)).some((b) => b.href === l)) fail(`hreflang: ${a.href} neodkazuje zpět na ${l}`);
   }
 }
+// 4) neskloňovaný název (text stránek po buildu; texty z CMS za běhu tu vidět nejsou)
+const htmls = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? htmls(`${d}/${e.name}`) : e.name.endsWith('.html') ? [`${d}/${e.name}`] : []);
+for (const f of htmls('dist')) {
+  const text = readFileSync(f, 'utf8').replace(/<[^>]+>/g, ' ');
+  for (const m of text.matchAll(/\bTrypup(?:u|em|e|om|ie|owi|a|ovi)\b|\bApp Stor(?:u|em|ze)\b/g)) fail(`název se neskloňuje: „${m[0]}“ v ${f}`);
+}
+
 console.log(errors ? `\n${errors} chyb` : `OK — CMS ${seen.size} polí, sitemap ${locs.length} URL, hreflang oboustranný`);
 process.exit(errors ? 1 : 0);
