@@ -7,11 +7,27 @@
     {
       "source": "/join/:code([A-Za-z0-9]{6})",
       "destination": "/join/"
+    },
+    {
+      "source": "/join/p/:code([A-Za-z0-9]{6}){/}?",
+      "destination": "/pozvanka-do-party/"
+    },
+    {
+      "source": "/sk/join/p/:code([A-Za-z0-9]{6}){/}?",
+      "destination": "/sk/pozvanka-do-partie/"
+    },
+    {
+      "source": "/:lang(en|de|fr|pl|es|it|nl|pt|bg|uk)/join/p/:code([A-Za-z0-9]{6}){/}?",
+      "destination": "/en/crew-invite/"
     }
   ],
   "headers": [
     {
       "source": "/:lang([a-z]{2})?/join{/}?",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+    },
+    {
+      "source": "/:lang([a-z]{2})?/join/p/:path*",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
     },
     {

@@ -370,15 +370,21 @@ const jsonLd = pageKey === 'home' ? {
       });
       gtag('js', new Date());
       gtag('config', 'G-8MWP5X5RPR', (function () {
-        // Kód pozvánky (/join?c=…) je přístupový token ke psovi → nesmí do Google ani
-        // v cookieless pingu (ani jako referrer další stránky). utm_* zůstávají — z nich
-        // GA4 čte kampaň sdílení z aplikace.
+        // Kód pozvánky (/join?c=…, /join/KÓD) je přístupový token ke psovi, kód party
+        // (/join/p/KÓD, ?p=…) přístup do party → nesmí do Google ani v cookieless pingu
+        // (ani jako referrer další stránky). utm_* zůstávají — z nich GA4 čte kampaň sdílení z aplikace.
         function strip(href) {
           try {
             var u = new URL(href);
-            if (u.origin !== location.origin || !(u.searchParams.has('c') || u.searchParams.has('code'))) return null;
+            if (u.origin !== location.origin) return null;
+            var path = u.pathname.replace(/\/join\/(p\/)?[A-Za-z0-9]{6}\/?$/, '/join/$1');
+            var join = /\/join(\/|$)/.test(u.pathname);
+            var q = u.searchParams.has('c') || u.searchParams.has('code') || (join && u.searchParams.has('p'));
+            if (!q && path === u.pathname) return null;
+            u.pathname = path;
             u.searchParams.delete('c');
             u.searchParams.delete('code');
+            if (join) u.searchParams.delete('p');
             return u.href;
           } catch (e) { return null; }
         }

@@ -1,0 +1,150 @@
+---
+// Cíl odkazu z pozvánky do party (Parta, v aplikaci interně Smečka; 9. 12. 2026):
+// https://trypup.life/[sk/|en/]join/p/KÓD. vercel.json ho přepisuje sem (pozvanka-do-party,
+// sk/pozvanka-do-partie, en/crew-invite), adresa v prohlížeči zůstává. Vlastní stránka kvůli náhledu
+// odkazu v Messengeru a WhatsAppu: /join má titulek pozvánky ke společné péči a party by se s ní pletla.
+// Cesta /join/p/… je Universal Link (AASA /join/*, /*/join/*) i Android App Link (prefix /join), takže
+// s nainstalovanou aplikací (od OTA s pozvánkou do party) se otevře rovnou aplikace.
+// Texty jen cs, sk, en (Parta v aplikaci jinde není); ostatní jazyky přesměruje vercel.json na en.
+import Base from '../layouts/Base.astro';
+
+type PartaLang = 'cs' | 'sk' | 'en';
+interface Props { lang: PartaLang }
+const { lang } = Astro.props;
+
+const APP_STORE = 'https://apps.apple.com/app/trypup-try-a-dog-first/id6775990135';
+const PLAY = 'https://play.google.com/store/apps/details?id=app.trypup.mobile&pcampaignid=web_trypup_parta';
+
+type Strings = {
+  title: string; description: string; h1: string; meta: string; codeLabel: string;
+  openApp: string; noApp: string; fallback: string; noCode: string; age: string;
+  inAppIos: string; inAppAndroid: string;
+};
+
+// [as]…[/as] = App Store, [gp]…[/gp] = Google Play, [open] = text tlačítka openApp.
+const T: Record<PartaLang, Strings> = {
+  cs: {
+    title: 'trypup 🐾 pozvánka do party',
+    description: 'Přidejte se do party v Trypupu: ukazujte si procházky se psem a plňte společný týdenní cíl.',
+    h1: '🐾 Pozvánka do party',
+    meta: 'Někdo vás zve do své party v Trypupu. Ukazujete si v ní procházky se psem, fandíte si tlapkami a plníte společný týdenní cíl.',
+    codeLabel: 'Kód party',
+    openApp: 'Otevřít v aplikaci Trypup',
+    noApp: 'Nemáte aplikaci? Stáhněte si ji z [as]App Storu[/as] nebo [gp]Google Play[/gp] a nastavte ji. Pak se vraťte sem a klepněte na „[open]“ znovu.',
+    fallback: 'Vypadá to, že Trypup ještě nemáte nainstalovaný. Stáhněte si ho z [as]App Storu[/as] nebo [gp]Google Play[/gp], nastavte ho a pak se vraťte sem a klepněte na „[open]“ znovu.',
+    noCode: 'Odkaz nemá platný kód party – požádejte o nový odkaz.',
+    age: 'Parta je pro lidi od 16 let a potřebuje účet v Trypupu.',
+    inAppIos: 'Aplikace se neotevřela? Některé prohlížeče (třeba ten v Messengeru) otevírání aplikací blokují. Klepněte vpravo nahoře na ⋯ nebo ↗, zvolte „Otevřít v Safari“ nebo „Otevřít v prohlížeči“ a tam klepněte na „[open]“.',
+    inAppAndroid: 'Aplikace se neotevřela? Některé prohlížeče (třeba ten v Messengeru) otevírání aplikací blokují. Klepněte vpravo nahoře na ⋮, zvolte „Otevřít v Chrome“ nebo „Otevřít v prohlížeči“ a tam klepněte na „[open]“.',
+  },
+  sk: {
+    title: 'trypup 🐾 pozvánka do partie',
+    description: 'Pridajte sa do partie v Trypupe: ukazujte si prechádzky so psom a plňte spoločný týždenný cieľ.',
+    h1: '🐾 Pozvánka do partie',
+    meta: 'Niekto vás pozýva do svojej partie v Trypupe. Ukazujete si v nej prechádzky so psom, fandíte si labkami a plníte spoločný týždenný cieľ.',
+    codeLabel: 'Kód partie',
+    openApp: 'Otvoriť v aplikácii Trypup',
+    noApp: 'Nemáte aplikáciu? Stiahnite si ju z [as]App Store[/as] alebo [gp]Google Play[/gp] a nastavte ju. Potom sa vráťte sem a ťuknite na „[open]“ znova.',
+    fallback: 'Vyzerá to, že Trypup ešte nemáte nainštalovaný. Stiahnite si ho z [as]App Store[/as] alebo [gp]Google Play[/gp], nastavte ho a potom sa vráťte sem a ťuknite na „[open]“ znova.',
+    noCode: 'Odkaz nemá platný kód partie – požiadajte o nový odkaz.',
+    age: 'Partia je pre ľudí od 16 rokov a potrebuje účet v Trypupe.',
+    inAppIos: 'Aplikácia sa neotvorila? Niektoré prehliadače (napríklad ten v Messengeri) otváranie aplikácií blokujú. Ťuknite vpravo hore na ⋯ alebo ↗, zvoľte „Otvoriť v Safari“ alebo „Otvoriť v prehliadači“ a tam ťuknite na „[open]“.',
+    inAppAndroid: 'Aplikácia sa neotvorila? Niektoré prehliadače (napríklad ten v Messengeri) otváranie aplikácií blokujú. Ťuknite vpravo hore na ⋮, zvoľte „Otvoriť v Chrome“ alebo „Otvoriť v prehliadači“ a tam ťuknite na „[open]“.',
+  },
+  en: {
+    title: 'trypup 🐾 crew invitation',
+    description: 'Join a crew in Trypup: show each other your dog walks and work towards a shared weekly goal.',
+    h1: '🐾 Crew invitation',
+    meta: 'Someone is inviting you to their crew in Trypup. Crew members show each other their dog walks, cheer each other on with paws and work towards a shared weekly goal.',
+    codeLabel: 'Crew code',
+    openApp: 'Open in the Trypup app',
+    noApp: "Don't have the app? Get it from the [as]App Store[/as] or [gp]Google Play[/gp] and set it up. Then come back here and tap “[open]” again.",
+    fallback: "It looks like Trypup isn't installed yet. Get it from the [as]App Store[/as] or [gp]Google Play[/gp], set it up, then come back here and tap “[open]” again.",
+    noCode: 'This link has no valid crew code — ask for a new link.',
+    age: 'The crew is for people aged 16 and over and needs a Trypup account.',
+    inAppIos: 'The app didn’t open? Some browsers (like the one in Messenger) block opening apps. Tap ⋯ or ↗ in the top corner, choose “Open in Safari” or “Open in browser” and tap “[open]” there.',
+    inAppAndroid: 'The app didn’t open? Some browsers (like the one in Messenger) block opening apps. Tap ⋮ in the top corner, choose “Open in Chrome” or “Open in browser” and tap “[open]” there.',
+  },
+};
+
+const t = T[lang];
+const link = (href: string, text: string) => `<a href="${href.replace(/&/g, '&amp;')}" style="color:#F2784B;font-weight:600;">${text}</a>`;
+const fill = (s: string) => s
+  .replace(/\[as\](.*?)\[\/as\]/g, (_m, x) => link(APP_STORE, x))
+  .replace(/\[gp\](.*?)\[\/gp\]/g, (_m, x) => link(PLAY, x))
+  .replace(/\[open\]/g, t.openApp);
+// Přepínač jazyka (bez plného menu): cs/sk → en, en → cs. Skript doplní kód do cesty.
+const alt = lang === 'en' ? '/join/p/' : '/en/join/p/';
+---
+<Base title={t.title} description={t.description} lang={lang} alt={alt} noindex>
+  <section class="section wrap" style="text-align:center; max-width: 560px; margin-inline: auto;">
+    <h1 style="margin-bottom: 0.4rem;">{t.h1}</h1>
+    <p class="meta" style="margin-bottom: 2rem;">{t.meta}</p>
+    <p id="no-code" hidden style="color: #B91C1C; font-weight: 600; margin-bottom: 1.5rem;">{t.noCode}</p>
+
+    <div id="code-card" style="background: #FDF4EF; border: 2px solid #F2784B; border-radius: 16px; padding: 1.5rem; margin-bottom: 1.5rem;">
+      <div style="font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: #4A2B45; opacity: .7; margin-bottom: .4rem;">{t.codeLabel}</div>
+      <div id="code" style="font-size: 2.6rem; font-weight: 800; letter-spacing: .35em; color: #4A2B45;">······</div>
+    </div>
+
+    <p id="in-app-ios" hidden style="background:#FDF4EF; border:2px solid #F2784B; border-radius:12px; padding:.9rem 1.1rem; font-size:.95rem; color:#4A2B45; line-height:1.5; margin-bottom:1rem;">{fill(t.inAppIos)}</p>
+    <p id="in-app-android" hidden style="background:#FDF4EF; border:2px solid #F2784B; border-radius:12px; padding:.9rem 1.1rem; font-size:.95rem; color:#4A2B45; line-height:1.5; margin-bottom:1rem;">{fill(t.inAppAndroid)}</p>
+
+    <a id="open-app" href="#" data-play={PLAY} style="display: inline-block; background: #F2784B; color: #fff; border-radius: 999px; padding: .9rem 2rem; font-weight: 700; text-decoration: none; margin-bottom: 1rem;">{t.openApp}</a>
+
+    <p id="join-help" style="font-size: .9rem; opacity: .75; line-height: 1.5;" set:html={fill(t.noApp)} />
+    <p id="install-fallback" hidden style="background:#FDF4EF; border:1px solid #F2784B; border-radius:12px; padding:.9rem 1.1rem; font-size:.9rem; color:#4A2B45; line-height:1.5;" set:html={fill(t.fallback)} />
+    <p id="age-note" style="font-size: .8rem; opacity: .6; line-height: 1.5; margin-top: 1rem;">{t.age}</p>
+  </section>
+</Base>
+
+<script>
+  // Kód z cesty (/[jazyk/]join/p/KÓD; vercel.json stránku podstrčí, adresa zůstává) nebo z dotazu ?p=KÓD.
+  // Znaky kódu party: functions/smeckaPack.js CODE_ALPHABET (bez I, L, O, 0, 1).
+  const pathCode = location.pathname.match(/\/join\/p\/([A-Za-z0-9]{6})\/?$/)?.[1] ?? '';
+  const raw = (pathCode || new URLSearchParams(location.search).get('p') || '').trim().toUpperCase();
+  const valid = /^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{6}$/.test(raw);
+  const codeEl = document.getElementById('code');
+  const openEl = document.getElementById('open-app') as HTMLAnchorElement | null;
+  if (valid && codeEl && openEl) {
+    codeEl.textContent = raw;
+    // Stejný postup jako JoinPage.astro (pozvánka ke společné péči): obyčejný odkaz z klepnutí;
+    // iPhone → Universal Link na jiné subdoméně (stejná doména aplikaci neotevře), na go.trypup.life
+    // trypup://, Android → intent:// s návratem do Google Play.
+    const ua = navigator.userAgent || '';
+    const isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    const isAndroid = /Android/i.test(ua);
+    const inApp = /FBAN|FBAV|FB_IAB|FBIOS|FBSS|Messenger|Instagram|Line\/|MicroMessenger|BytedanceWebview|musical_ly|TikTok|Snapchat|Pinterest|LinkedInApp/i.test(ua);
+    const appUrl = `trypup://join/p/${raw}`;
+    const play = openEl.dataset.play ?? '';
+    const intentUrl = `intent://join/p/${raw}#Intent;scheme=trypup;package=app.trypup.mobile;S.browser_fallback_url=${encodeURIComponent(play)};end`;
+    const onGo = location.hostname === 'go.trypup.life';
+    const langPrefix = location.pathname.match(/^\/[a-z]{2}(?=\/join)/)?.[0] ?? '';
+    const goUrl = `https://go.trypup.life${langPrefix}/join/p/${raw}`;
+    openEl.href = isAndroid ? intentUrl : isIOS && !onGo ? goUrl : appUrl;
+    const inAppBox = inApp ? document.getElementById(isIOS ? 'in-app-ios' : isAndroid ? 'in-app-android' : '') : null;
+    // Přepínač jazyka si kód nechá.
+    document.querySelectorAll<HTMLAnchorElement>('a.lang-switch').forEach((a) => {
+      const href = a.getAttribute('href') ?? '';
+      if (/\/join\/p\/$/.test(href)) a.setAttribute('href', href + raw);
+    });
+    openEl.addEventListener('click', () => {
+      let opened = false;
+      const onHide = () => { opened = true; };
+      document.addEventListener('visibilitychange', onHide, { once: true });
+      window.addEventListener('pagehide', onHide, { once: true });
+      setTimeout(() => {
+        if (opened || document.hidden) return;
+        if (inAppBox) {
+          inAppBox.removeAttribute('hidden');
+          inAppBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else document.getElementById('install-fallback')?.removeAttribute('hidden');
+      }, 1400);
+    });
+  } else {
+    document.getElementById('code-card')?.setAttribute('hidden', '');
+    document.getElementById('join-help')?.setAttribute('hidden', '');
+    if (openEl) openEl.style.display = 'none';
+    document.getElementById('no-code')?.removeAttribute('hidden');
+  }
+</script>
