@@ -132,9 +132,12 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
 
     const TOPICS = { getting:'Pořízení psa', puppy:'Štěně', training:'Výchova a výcvik', health:'Zdraví', adoption:'Útulky a adopce', city:'Pes ve městě' };
     const REASONS = { spam:'spam', rude:'hrubé', danger:'nebezpečná rada', other:'jiný důvod' };
+    const WALK_REASONS = { rude:'nevhodné jméno', fake:'není skutečná', other:'jiný důvod' };
+    const BREEDS = {"small": "Jezevčík", "medium": "Bígl", "large": "Labradorský retrívr", "rescue": "Voříšek z útulku", "border_collie": "Border kolie", "husky": "Sibiřský husky", "chihuahua": "Čivava", "german_shepherd": "Německý ovčák", "golden_retriever": "Zlatý retrívr", "frenchie": "Francouzský buldoček", "jack_russell": "Jack Russell teriér", "yorkshire": "Jorkšírský teriér", "bernese": "Bernský salašnický pes", "pitbull": "Americký pitbulteriér", "australian_shepherd": "Australský ovčák", "poodle": "Pudl", "cavalier": "Kavalír king charles španěl", "pug": "Mops", "rottweiler": "Rotvajler", "corgi": "Velškorgi pembroke", "schnauzer": "Knírač", "pomeranian": "Pomeranian", "dalmatian": "Dalmatin", "shiba": "Šiba inu"};
     const DAY = 24 * 60 * 60 * 1000;
 
     let questions = [];
+    let walks = null; // veřejné procházky (null = server je neumí nebo se nenačetly)
     let tab = 'waiting';
     let openForm = null; // { qid, aid|null }
 
@@ -184,7 +187,8 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
 
     async function load() {
       try {
-        const r = await call({ action: 'list' });
+        const [r, w] = await Promise.all([call({ action: 'list' }), call({ action: 'publicList' }).catch(() => null)]);
+        walks = Array.isArray(w?.walks) ? w.walks : null;
         questions = Array.isArray(r?.questions) ? r.questions : [];
         render();
       } catch (e) {
@@ -196,7 +200,10 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
       $('tabs').replaceChildren(...Object.entries(FILTERS).map(([key, f]) => el('button', {
         class: 'tab' + (key === tab ? ' on' : ''),
         onclick: () => { tab = key; render(); },
-      }, f.label, el('b', {}, String(questions.filter(f.fn).length)))));
+      }, f.label, el('b', {}, String(questions.filter(f.fn).length)))),
+      el('button', { class: 'tab' + (tab === 'walks' ? ' on' : ''), onclick: () => { tab = 'walks'; render(); } },
+        'Veřejné procházky', el('b', {}, walks ? String(walks.length) : '–'),
+        walks && walks.some(walkWaits) ? el('b', {}, '⚠ ' + walks.filter(walkWaits).length) : null));
     }
 
     function answerForm(q, a) {
@@ -314,8 +321,34 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
       );
     }
 
+    /** Nahlášená a ještě neskrytá, nebo skrytá po nahlášení: čeká na rozhodnutí. */
+    const walkWaits = (w) => (w.reportCount > 0 && w.hiddenReason !== 'admin');
+
+    function walkView(w) {
+      const reasons = Object.entries(w.reportReasons || {}).filter(([, n]) => n > 0).map(([k, n]) => `${WALK_REASONS[k] || k} ${n}×`).join(', ');
+      const km = (w.distanceM / 1000).toLocaleString('cs-CZ', { maximumFractionDigits: 1 });
+      return el('section', { class: 'card' },
+        el('div', { class: 'chips' },
+          w.hidden ? chip(w.hiddenReason === 'admin' ? 'skrytá v administraci' : 'skrytá po nahlášení', 'err') : chip('vidí ji všichni', 'ok'),
+          chip(w.mode === 'owner' ? 'Pes doma' : 'na zkoušku'),
+          w.reportCount ? chip(`nahlášeno ${w.reportCount}×${reasons ? ` (${reasons})` : ''}`, 'err') : null),
+        el('div', { class: 'qtitle' }, w.dog || 'pes bez jména'),
+        el('div', {}, [BREEDS[w.breed], `${km} km`, `${Math.round(w.durationSec / 60)} min`, `tlapky: ${w.pawCount}`].filter(Boolean).join(' · ')),
+        el('div', { class: 'muted', style: 'margin-top:6px' }, `${fmt(w.startedAt)} · `, el('span', { class: 'uid' }, w.uid)),
+        el('div', { class: 'actions' }, w.hidden
+          ? el('button', { class: 'sm', onclick: () => act({ action: 'publicShow', id: w.id }, 'Procházku zase vidí všichni') }, 'Zase ukázat')
+          : el('button', { class: 'danger sm', onclick: () => act({ action: 'publicHide', id: w.id }, 'Procházka skrytá') }, 'Skrýt')));
+    }
+
+    function renderWalks() {
+      if (!walks) return [el('p', { class: 'msg warn' }, 'Veřejné procházky se nenačetly. Nejspíš ještě nejsou nasazené na serveru.')];
+      if (!walks.length) return [el('p', { class: 'muted' }, 'Zatím nikdo neukázal procházku všem.')];
+      return [...walks].sort((a, b) => walkWaits(b) - walkWaits(a) || b.createdAt - a.createdAt).map(walkView);
+    }
+
     function render() {
       renderTabs();
+      if (tab === 'walks') { $('list').replaceChildren(...renderWalks()); return; }
       const list = questions.filter(FILTERS[tab].fn);
       // Fronta „čeká na odpověď“: nejstarší nahoře (nic nesmí čekat přes týden), jinde nejnovější.
       if (tab === 'waiting') list.sort((a, b) => a.createdAt - b.createdAt);
