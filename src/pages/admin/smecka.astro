@@ -137,6 +137,7 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
     const DAY = 24 * 60 * 60 * 1000;
 
     let questions = [];
+    let packs = []; // veřejné party
     let walks = null; // veřejné procházky (null = server je neumí nebo se nenačetly)
     let tab = 'waiting';
     let openForm = null; // { qid, aid|null }
@@ -189,6 +190,7 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
       try {
         const [r, w] = await Promise.all([call({ action: 'list' }), call({ action: 'publicList' }).catch(() => null)]);
         walks = Array.isArray(w?.walks) ? w.walks : null;
+        packs = Array.isArray(w?.packs) ? w.packs : [];
         questions = Array.isArray(r?.questions) ? r.questions : [];
         render();
       } catch (e) {
@@ -322,14 +324,15 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
     }
 
     /** Nahlášená a ještě neskrytá, nebo skrytá po nahlášení: čeká na rozhodnutí. */
-    const walkWaits = (w) => (w.reportCount > 0 && w.hiddenReason !== 'admin');
+    const walkWaits = (w) => (w.newReports > 0 && w.hiddenReason !== 'admin' && !w.withdrawn);
 
     function walkView(w) {
       const reasons = Object.entries(w.reportReasons || {}).filter(([, n]) => n > 0).map(([k, n]) => `${WALK_REASONS[k] || k} ${n}×`).join(', ');
       const km = (w.distanceM / 1000).toLocaleString('cs-CZ', { maximumFractionDigits: 1 });
       return el('section', { class: 'card' },
         el('div', { class: 'chips' },
-          w.hidden ? chip(w.hiddenReason === 'admin' ? 'skrytá v administraci' : 'skrytá po nahlášení', 'err') : chip('vidí ji všichni', 'ok'),
+          w.hidden ? chip(w.hiddenReason === 'admin' ? 'skrytá v administraci' : 'skrytá po nahlášení', 'err') : w.withdrawn ? null : chip('vidí ji všichni', 'ok'),
+          w.withdrawn ? chip('autor ji stáhl, nikdo ji nevidí') : null,
           chip(w.mode === 'owner' ? 'Pes doma' : 'na zkoušku'),
           w.reportCount ? chip(`nahlášeno ${w.reportCount}×${reasons ? ` (${reasons})` : ''}`, 'err') : null),
         el('div', { class: 'qtitle' }, w.dog || 'pes bez jména'),
@@ -340,10 +343,20 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
           : el('button', { class: 'danger sm', onclick: () => act({ action: 'publicHide', id: w.id }, 'Procházka skrytá') }, 'Skrýt')));
     }
 
+    function packView(p) {
+      return el('section', { class: 'card' },
+        el('div', { class: 'chips' }, p.hidden ? chip('název skrytý v administraci', 'err') : chip('název vidí všichni', 'ok'), chip('veřejná parta')),
+        el('div', { class: 'qtitle' }, p.name || 'bez názvu'),
+        el('div', {}, `členové: ${p.members} · psi s procházkou tento týden: ${p.dogs} · splněné dny na psa: ${p.avg.toLocaleString('cs-CZ')}`),
+        el('div', { class: 'actions' }, p.hidden
+          ? el('button', { class: 'sm', onclick: () => act({ action: 'publicShow', id: p.id }, 'Název party zase vidí všichni') }, 'Zase ukázat')
+          : el('button', { class: 'danger sm', onclick: () => act({ action: 'publicHide', id: p.id }, 'Název party skrytý') }, 'Skrýt název')));
+    }
+
     function renderWalks() {
       if (!walks) return [el('p', { class: 'msg warn' }, 'Veřejné procházky se nenačetly. Nejspíš ještě nejsou nasazené na serveru.')];
-      if (!walks.length) return [el('p', { class: 'muted' }, 'Zatím nikdo neukázal procházku všem.')];
-      return [...walks].sort((a, b) => walkWaits(b) - walkWaits(a) || b.createdAt - a.createdAt).map(walkView);
+      const list = [...walks].sort((a, b) => walkWaits(b) - walkWaits(a) || b.createdAt - a.createdAt).map(walkView);
+      return [...(list.length ? list : [el('p', { class: 'muted' }, 'Zatím nikdo neukázal procházku všem.')]), ...packs.map(packView)];
     }
 
     function render() {
