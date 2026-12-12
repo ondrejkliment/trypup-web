@@ -26,41 +26,19 @@ export interface CmsField {
 
 export const CMS_FIELDS: CmsField[] = [
   // ─────────────────────────── Domů (CZ) ───────────────────────────
-  { key: 'home.cs.hero.badge', group: 'Domů CZ · Hero', type: 'text', label: 'Štítek nad nadpisem', default: 'Od přípravy na psa až po každodenní péči' },
-  { key: 'home.cs.hero.title', group: 'Domů CZ · Hero', type: 'text', label: 'Hlavní nadpis', default: 'Pes na zkoušku' },
-  { key: 'home.cs.hero.lead', group: 'Domů CZ · Hero', type: 'textarea', label: 'Podnadpis (lead)', default: 'Virtuální pes v telefonu na 30 dní. Venčení podle GPS, krmení, výcvik i náklady – zjistíte, jestli na psa máte, dřív než si pořídíte skutečného.' },
+  { key: 'home.cs.hero.badge', group: 'Domů CZ · Hero', type: 'text', label: 'Štítek nad nadpisem', default: 'Pes na zkoušku na 30 dní' },
+  { key: 'home.cs.hero.title', group: 'Domů CZ · Hero', type: 'text', label: 'Hlavní nadpis', default: 'Méně psů v útulcích' },
+  { key: 'home.cs.hero.lead', group: 'Domů CZ · Hero', type: 'textarea', label: 'Podnadpis (lead)', default: 'Kvůli tomu Trypup vznikl. Měsíc se staráte o psa nanečisto: chodíte s ním ven, krmíte ho, cvičíte a počítáte, kolik stojí. O skutečném psovi pak rozhodujete s vlastní zkušeností.' },
   { key: 'home.cs.hero.ctaPrimary', group: 'Domů CZ · Hero', type: 'text', label: 'Tlačítko 1 (text)', default: 'Stáhnout zdarma' },
   { key: 'home.cs.hero.ctaGhost', group: 'Domů CZ · Hero', type: 'text', label: 'Tlačítko 2 (text)', default: 'Jak to funguje' },
 
-  { key: 'home.cs.stat.big', group: 'Domů CZ · Statistika', type: 'textarea', label: 'Velký výrok', default: 'Psi většinou nekončí v útulku kvůli své povaze, ale kvůli okolnostem na straně lidí.' },
-  { key: 'home.cs.stat.sub', group: 'Domů CZ · Statistika', type: 'textarea', label: 'Doplněk pod výrokem', default: 'Trypup vám ukáže, co pes obnáší, ještě před rozhodnutím – ne po něm.' },
+  { key: 'home.cs.story.quote', group: 'Domů CZ · Proč Trypup vznikl', type: 'textarea', label: 'Citát autora (ČT24)', default: '„Dlouho jsem přemýšlel, zda domů pořídit psa. Máme dvě malé děti a to rozhodování je složité, protože chodíte do práce, nemáte úplně plno času a pes by neměl být sám déle než čtyři hodiny. Tak mě napadlo vyzkoušet si to nejdřív na sobě. Říkal jsem si, že by to mohlo pomoci i dalším lidem rozhodnout se dřív, než si psa pořídí, aby zbytečně neskončil v útulku, když zjistí, že na něj nemají čas.“' },
 
-  { key: 'home.cs.how.title', group: 'Domů CZ · Jak to funguje', type: 'text', label: 'Nadpis sekce', default: 'Jak to funguje' },
-  { key: 'home.cs.how.sub', group: 'Domů CZ · Jak to funguje', type: 'text', label: 'Podnadpis sekce', default: 'Tři kroky, jako byste se starali doopravdy.' },
-  { key: 'home.cs.how.step1title', group: 'Domů CZ · Jak to funguje', type: 'text', label: 'Krok 1 – tučně', default: 'Vyberte plemeno a pojmenujte psa.' },
-  { key: 'home.cs.how.step1text', group: 'Domů CZ · Jak to funguje', type: 'text', label: 'Krok 1 – text', default: 'Dotazník vám doporučí, co k vám sedí.' },
-  { key: 'home.cs.how.step2title', group: 'Domů CZ · Jak to funguje', type: 'text', label: 'Krok 2 – tučně', default: 'Starejte se každý den.' },
-  { key: 'home.cs.how.step2text', group: 'Domů CZ · Jak to funguje', type: 'text', label: 'Krok 2 – text', default: 'Procházky, krmení, výcvik, veterina. Nic se nedá odbýt.' },
-  { key: 'home.cs.how.step3title', group: 'Domů CZ · Jak to funguje', type: 'text', label: 'Krok 3 – tučně', default: 'Zjistěte pravdu o sobě.' },
-  { key: 'home.cs.how.step3text', group: 'Domů CZ · Jak to funguje', type: 'textarea', label: 'Krok 3 – text', default: 'Po 30 dnech dostanete vyhodnocení a krátký závěrečný test. Zvládnete rutinu i ve dnech, kdy se vám nechce? Pokud psa zanedbáte, odejde do útulku – bez následků pro živé zvíře.' },
-
-  { key: 'home.cs.feat.title', group: 'Domů CZ · Co aplikace umí', type: 'text', label: 'Nadpis sekce', default: 'Co si vyzkoušíte' },
-  { key: 'home.cs.feat.sub', group: 'Domů CZ · Co aplikace umí', type: 'text', label: 'Podnadpis sekce', default: 'Realistická simulace péče – od procházek po náklady.' },
-  { key: 'home.cs.feat1.title', group: 'Domů CZ · Co aplikace umí', type: 'text', label: 'Karta 1 – nadpis', default: 'GPS procházky' },
-  { key: 'home.cs.feat1.text', group: 'Domů CZ · Co aplikace umí', type: 'textarea', label: 'Karta 1 – text', default: 'Reálné trasy s časem, vzdáleností a anti-cheat kontrolou, že fakt jdete ven.' },
-  { key: 'home.cs.feat2.title', group: 'Domů CZ · Co aplikace umí', type: 'text', label: 'Karta 2 – nadpis', default: 'Denní péče' },
-  { key: 'home.cs.feat2.text', group: 'Domů CZ · Co aplikace umí', type: 'textarea', label: 'Karta 2 – text', default: 'Krmení, hra, čištění, odpočinek. Statistiky reagují na to, jak se staráte.' },
-  { key: 'home.cs.feat3.title', group: 'Domů CZ · Co aplikace umí', type: 'text', label: 'Karta 3 – nadpis', default: 'Výcvik' },
-  { key: 'home.cs.feat3.text', group: 'Domů CZ · Co aplikace umí', type: 'textarea', label: 'Karta 3 – text', default: '9 povelů s postupným odemykáním. Každé plemeno se učí jinak rychle.' },
-  { key: 'home.cs.feat4.title', group: 'Domů CZ · Co aplikace umí', type: 'text', label: 'Karta 4 – nadpis', default: 'Zdraví & náklady' },
-  { key: 'home.cs.feat4.text', group: 'Domů CZ · Co aplikace umí', type: 'textarea', label: 'Karta 4 – text', default: 'Očkovací kalendář a realistické měsíční i roční náklady na psa podle českých cen.' },
-  { key: 'home.cs.feat5.title', group: 'Domů CZ · Co aplikace umí', type: 'text', label: 'Karta 5 – nadpis', default: 'Vzdělávání' },
-  { key: 'home.cs.feat5.text', group: 'Domů CZ · Co aplikace umí', type: 'textarea', label: 'Karta 5 – text', default: 'Články o adopci, výběru útulku a otázkách, které si položíte předem.' },
-  { key: 'home.cs.feat6.title', group: 'Domů CZ · Co aplikace umí', type: 'text', label: 'Karta 6 – nadpis', default: 'Spoluvlastnictví' },
-  { key: 'home.cs.feat6.text', group: 'Domů CZ · Co aplikace umí', type: 'textarea', label: 'Karta 6 – text', default: 'Psa na zkoušku můžete sdílet s rodinou a každý vidí, co udělal ten druhý. Založení je v Premium, připojit se můžete zdarma.' },
+  { key: 'home.cs.how.title', group: 'Domů CZ · Jak Trypup přispívá', type: 'text', label: 'Nadpis sekce', default: 'Jak k tomu Trypup přispívá' },
+  { key: 'home.cs.how.sub', group: 'Domů CZ · Jak Trypup přispívá', type: 'textarea', label: 'Podnadpis sekce', default: 'Psi většinou nekončí v útulku kvůli své povaze, ale kvůli okolnostem na straně lidí. Proto Trypup ukazuje, co pes obnáší, ještě před rozhodnutím.' },
 
   { key: 'home.cs.dl.title', group: 'Domů CZ · Stažení', type: 'text', label: 'Nadpis sekce', default: 'Stáhnout Trypup' },
-  { key: 'home.cs.dl.sub', group: 'Domů CZ · Stažení', type: 'textarea', label: 'Podnadpis sekce', default: 'Trypup je pro Android i iPhone. Vyzkoušejte si péči o psa nanečisto, nebo si v režimu Pes doma hlídejte očkování, odčervení a další termíny svého psa.' },
+  { key: 'home.cs.dl.sub', group: 'Domů CZ · Stažení', type: 'textarea', label: 'Podnadpis sekce', default: 'Zdarma pro iPhone i Android. Vyzkoušejte si péči o psa dřív, než si ho pořídíte. A když už psa máte, Pes doma vám pohlídá jeho termíny.' },
 
   // ─────────────────────────── Domů (EN) ───────────────────────────
   { key: 'home.en.hero.badge', group: 'Domů EN · Hero', type: 'text', label: 'Badge', default: 'From getting ready for a dog to everyday care' },
