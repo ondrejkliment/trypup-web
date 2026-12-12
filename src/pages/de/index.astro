@@ -1,38 +1,20 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { featureIcons } from '../../lib/featureIcons';
 
-// Ikony per oblast → `featureIcons` (sdílené, 1:1 z aplikace). Pořadí musí sedět.
-const features = [
-  { title: 'GPS-Spaziergänge', text: 'Echte Strecken mit Zeit, Distanz und einer Anti-Cheat-Prüfung, ob Sie wirklich draußen sind.' },
-  { title: 'Tägliche Pflege', text: 'Füttern, Spielen, Bürsten, Ruhe. Die Werte reagieren darauf, wie Sie sich kümmern.' },
-  { title: 'Training', text: '9 Kommandos, die nach und nach freigeschaltet werden. Jede Rasse lernt unterschiedlich schnell.' },
-  { title: 'Gesundheit & Kosten', text: 'Impfkalender und geschätzte monatliche und jährliche Kosten für einen Hund, berechnet nach tschechischen Preisen und in Ihre Währung umgerechnet.' },
-  { title: 'Wissen', text: 'Artikel über Adoption, die Wahl eines Tierheims und die Fragen, die Sie sich vorher stellen sollten.' },
-  { title: 'Gemeinsame Pflege', text: 'Den Hund auf Probe können Sie mit der Familie teilen, und alle sehen, was die anderen erledigt haben. Das Erstellen gehört zu Premium, beitreten können Sie kostenlos.' },
-];
-
-// Pes doma (2.0.0) – jen funkce, které ve 2.0.0 opravdu jsou (bez fotek, dokumentů, PDF
-// a sdílení skutečného psa s rodinou). První pomoc má zatím jedno téma (otrava).
-const ownerFeatures = [
-  { title: 'Pflegeplan und Erinnerungen', text: 'Impfung, Entwurmung, Zecken- und Flohschutz, Vorsorgeuntersuchung und auch die Hundesteuer. Die App erinnert Sie daran, was ansteht, und den Termin können Sie in Ihren Kalender übernehmen.' },
-  { title: 'Tagebuch', text: 'Tierarzt, Impfungen, Medikamente, Gewicht, Symptome, Spaziergänge und Training. Alle Einträge zu Ihrem Hund an einem Ort.' },
-  { title: 'Hundepass', text: 'Chip, Angaben zum Hund und Kontakte für die Betreuung. Eine digitale Abschrift auf dem Handy, die den amtlichen Heimtierausweis nicht ersetzt.' },
-  { title: 'Tierarzt und Erste Hilfe', text: 'Ihren Stammtierarzt rufen Sie mit einem Fingertipp an, den nächsten Tierarzt oder den Notdienst rund um die Uhr finden Sie auf der Karte. Und in der Ersten Hilfe steht, was sofort zu tun ist, wenn Ihr Hund etwas Giftiges gefressen hat.' },
-  { title: 'Als Text teilen', text: 'Eine Übersicht für die Betreuung, für den Tierarzt oder die vollständige Abschrift schicken Sie, an wen Sie möchten.' },
-  { title: 'Namen und Namenstage', text: 'Hilfe bei der Namenswahl und Erinnerungen an Hunde-Namenstag, Geburtstag und den Jahrestag des Einzugs.' },
-];
+// Úvod s misí „Méně psů v útulcích“ (zakladatel 11.–12. 12. 2026), stejná struktura jako cs (src/pages/index.astro).
+// Citát autora = přeložená slova z reportáže ČT24; recenze = přeložené české recenze z App Store, bez jmen.
+// Zmínka o ČT24 v úvodu jen cs/sk (reportáž je česky); tady jen odkaz u citátu.
 ---
 <Base
   title="Trypup – ein Hund auf Probe"
-  description="Hund auf Probe: Testen Sie die Pflege eines virtuellen Hundes, bevor ein echter einzieht. Schon einen Hund? „Hund zu Hause“ erinnert an Impfung und Entwurmung."
+  description="Weniger Hunde im Tierheim. Mit Trypup üben Sie 30 Tage lang die Pflege eines Hundes, bevor ein echter bei Ihnen einzieht. Schon einen Hund? Der Modus „Hund zu Hause“ behält Impfungen, Entwurmung und Vorsorgeuntersuchungen im Blick."
   lang="de"
   alt="/en/"
   pageKey="home">
   <section class="hero wrap">
-    <span class="badge">Von der Vorbereitung bis zum Hundealltag</span>
-    <h1>Hund auf Probe</h1>
-    <p class="lead"><strong>Ein virtueller Hund auf Ihrem Handy, 30 Tage lang.</strong> Gassigehen mit GPS, Füttern, Training und Kosten – finden Sie heraus, ob ein Hund zu Ihnen passt, bevor Sie sich einen echten anschaffen.</p>
+    <span class="badge">30 Tage Hund auf Probe</span>
+    <h1>Weniger Hunde im Tierheim</h1>
+    <p class="lead">Deshalb gibt es Trypup. Einen Monat lang kümmern Sie sich probeweise um einen Hund: Sie gehen mit ihm raus, füttern ihn, trainieren mit ihm und rechnen nach, was er kostet. Über einen echten Hund entscheiden Sie dann aus eigener Erfahrung.</p>
     <div class="cta-row">
       <a class="btn btn-primary" href="#get">Kostenlos herunterladen</a>
       <a class="btn btn-ghost" href="#how-it-works">Wie es funktioniert</a>
@@ -41,101 +23,93 @@ const ownerFeatures = [
     <p class="hero-owner">Sie haben schon einen Hund? Der Modus „<a href="#dog-at-home">Hund zu Hause</a>“ behält Impfungen, Entwurmung und Vorsorgeuntersuchungen für Sie im Blick.</p>
   </section>
 
-  <section class="stat section">
+  {/* Slova autora z reportáže ČT24 (přeloženo z češtiny). */}
+  <section class="story section">
     <div class="wrap">
-      <p class="big">Hunde landen meist nicht wegen ihres Wesens im Tierheim, sondern wegen der <span>Lebensumstände ihrer Menschen</span>.</p>
-      <p style="opacity:.8;margin-top:10px">Mit Trypup finden Sie vor der Entscheidung heraus, was ein Hund wirklich bedeutet – nicht danach.</p>
-    </div>
-  </section>
-
-  {/* Rozcestí jako v aplikaci (2.0.0): mise první, majitelé psů druzí. Názvy režimů 1:1 z aplikace. */}
-  <section id="two-ways" class="section wrap">
-    <h2 class="section-title">Trypup kann beides</h2>
-    <p class="section-sub">Sie entscheiden, womit Sie beginnen. Wechseln können Sie jederzeit in den Einstellungen.</p>
-    <div class="paths">
-      <a class="card path" href="#how-it-works">
-        <span class="path-kicker">Sie denken über einen Hund nach?</span>
-        <h3>Hund auf Probe</h3>
-        <p>Kümmern Sie sich 30 Tage lang um einen virtuellen Hund und finden Sie heraus, ob ein Hund zu Ihnen passt. Ohne Konsequenzen für ein lebendes Tier.</p>
-        <span class="path-more">Wie es funktioniert</span>
-      </a>
-      <a class="card path" href="#dog-at-home">
-        <span class="path-kicker">Sie haben schon einen Hund?</span>
-        <h3>Hund zu Hause</h3>
-        <p>Impfungen, Pflege, Erinnerungen und Erste Hilfe für Ihren Hund an einem Ort.</p>
-        <span class="path-more">Was „Hund zu Hause“ kann</span>
-      </a>
+      <p class="story-kicker">Warum es Trypup gibt</p>
+      <blockquote class="story-quote">
+        <p>„Ich habe lange überlegt, ob wir uns einen Hund anschaffen sollen. Wir haben zwei kleine Kinder, und die Entscheidung ist schwierig, weil man arbeiten geht, nicht gerade viel Zeit hat und ein Hund nicht länger als vier Stunden allein sein sollte. Da kam mir die Idee, es erst einmal an mir selbst auszuprobieren. Ich dachte mir, das könnte auch anderen Menschen helfen, sich zu entscheiden, bevor sie sich einen Hund holen, damit er nicht unnötig im Tierheim landet, wenn sie merken, dass sie keine Zeit für ihn haben.“</p>
+        <footer>Ondřej Kliment, Entwickler von Trypup, in einem <a href="https://www.ceskatelevize.cz/porady/10441287766-studio-6-vikend/226411010121017/cast/1214781/" target="_blank" rel="noopener">Beitrag des Tschechischen Fernsehens ČT24</a> (Studio 6 víkend, 17. Oktober 2026, auf Tschechisch). Aus dem Tschechischen übersetzt.</footer>
+      </blockquote>
     </div>
   </section>
 
   <section id="how-it-works" class="section wrap">
-    <p class="section-kicker">Hund auf Probe</p>
-    <h2 class="section-title">Wie es funktioniert</h2>
-    <p class="section-sub">Drei Schritte – so, als würden Sie sich wirklich um einen Hund kümmern.</p>
-    <div class="steps" style="max-width:680px;margin:0 auto">
-      <div class="step"><div class="num"></div><div><strong>Wählen Sie eine Rasse und geben Sie Ihrem Hund einen Namen.</strong> <span>Ein Fragebogen empfiehlt Ihnen, was zu Ihnen passt.</span></div></div>
-      <div class="step"><div class="num"></div><div><strong>Kümmern Sie sich jeden Tag um ihn.</strong> <span>Spaziergänge, Füttern, Training, Tierarzt. Nichts lässt sich überspringen.</span></div></div>
-      <div class="step"><div class="num"></div><div><strong>Erfahren Sie die Wahrheit über sich selbst.</strong> <span>Nach 30 Tagen erhalten Sie Ihr Ergebnis und einen kurzen Abschlusstest. Schaffen Sie die Routine auch an Tagen, an denen Sie keine Lust haben? Vernachlässigen Sie den Hund, kommt er ins Tierheim – ohne Konsequenzen für ein lebendes Tier.</span></div></div>
+    <h2 class="section-title">Wie Trypup dazu beiträgt</h2>
+    <p class="section-sub">Hunde landen meist nicht wegen ihres Wesens im Tierheim, sondern wegen der Lebensumstände ihrer Menschen. Darum zeigt Trypup, was ein Hund bedeutet, noch bevor Sie sich entscheiden.</p>
+    <ol class="mission-list">
+      <li>
+        <h3>Eine Probe, die sich nicht abkürzen lässt</h3>
+        <p>Die Spaziergänge misst das GPS, Sie müssen also wirklich raus. Der Hund will jeden Tag fressen, trainieren und ruhen, und ab und zu muss er zum Tierarzt. Sie sehen auch, was ein Hund im Monat und im Jahr kostet. Nach 30 Tagen bekommen Sie Ihr Ergebnis und einen kurzen Abschlusstest.</p>
+      </li>
+      <li>
+        <h3>Ein vernachlässigter Hund kommt ins Tierheim. Nur in der App</h3>
+        <p>Wenn Sie sich mehrere Tage nicht um den Hund kümmern, geht er, und die App erklärt Ihnen, was ihm gefehlt hat. Dann können Sie neu anfangen. Kein lebendes Tier muss dafür büßen.</p>
+      </li>
+      <li>
+        <h3>Der Tierheim-Mischling ist kostenlos</h3>
+        <p>Er gehört zu den vier Rassen, die Sie sofort wählen können. Ein Fragebogen empfiehlt Ihnen eine Rasse, die zu Ihrem Leben passt, und schlägt immer auch eine Adoption vor. In den Artikeln lesen Sie, wie Sie ein Tierheim auswählen und was Sie vorher fragen sollten.</p>
+      </li>
+      <li>
+        <h3>Ein Hund bleibt viele Jahre. „Hund zu Hause“ hilft auch danach</h3>
+        <p>Wenn Sie einen Hund haben, behält die App seine Impfungen, die Entwurmung, den Zeckenschutz und die Vorsorgeuntersuchungen im Blick, und alle Einträge zu ihm haben Sie an einem Ort.</p>
+      </li>
+    </ol>
+  </section>
+
+  {/* Oba režimy vedle sebe: Hund auf Probe první, Hund zu Hause druhý. „Trypup ersetzt keinen Tierarzt“ povinně u zdravotního obsahu. */}
+  <section id="in-the-app" class="section wrap modes-section">
+    <h2 class="section-title">Was Sie in der App finden</h2>
+    <p class="section-sub">Beim ersten Start wählen Sie, womit Sie beginnen. Wechseln können Sie jederzeit in den Einstellungen.</p>
+    <div class="modes">
+      <div class="mode">
+        <p class="mode-kicker">Sie denken über einen Hund nach?</p>
+        <h3>Hund auf Probe</h3>
+        <figure class="screen">
+          <img class="phone" src="/screens/de-trial-home-300.webp" srcset="/screens/de-trial-home-300.webp 300w, /screens/de-trial-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Bildschirm „Hund auf Probe“: Hund Rex, Challenge Tag 4 von 30, Training für heute und die Liste der täglichen Aufgaben" />
+        </figure>
+        <ul class="mode-list">
+          <li>24 Rassen, davon 4 kostenlos, darunter der Tierheim-Mischling</li>
+          <li>Spaziergänge per GPS gemessen, die Strecke bleibt auf Ihrem Handy</li>
+          <li>Füttern, Spielen, Fellpflege und Ruhe</li>
+          <li>Training mit 9 Kommandos, jede Rasse lernt unterschiedlich schnell</li>
+          <li>Impfkalender und Kosten für einen Hund nach tschechischen Preisen, in Ihre Währung umgerechnet</li>
+          <li>Quizze, „Wahr oder Mythos?“ zu den Rassen und Artikel über Adoption</li>
+          <li>Gemeinsame Pflege: ein Hund für bis zu 4 Personen (Erstellen mit Premium)</li>
+        </ul>
+      </div>
+      <div class="mode" id="dog-at-home">
+        <p class="mode-kicker">Sie haben schon einen Hund?</p>
+        <h3>Hund zu Hause</h3>
+        <figure class="screen">
+          <img class="phone" src="/screens/de-owner-home-300.webp" srcset="/screens/de-owner-home-300.webp 300w, /screens/de-owner-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Bildschirm „Hund zu Hause“: Hündin Frieda, was heute und demnächst ansteht (Zecken- und Flohschutz, Impfung, Entwurmung, Vorsorgeuntersuchung), Tagebuch, Hundepass, Pflegeplan und Erste Hilfe" />
+        </figure>
+        <ul class="mode-list">
+          <li>Pflegeplan mit Erinnerungen: Impfung, Entwurmung, Zecken, Vorsorgeuntersuchung</li>
+          <li>Den Impfausweis lesen Sie per Foto ein</li>
+          <li>Tagebuch: Tierarzt, Medikamente, Gewicht, Symptome und Spaziergänge</li>
+          <li>Hundepass mit Chip und Kontakten für die Betreuung</li>
+          <li>Ihr Tierarzt mit einem Fingertipp, der Notdienst auf der Karte und Erste Hilfe</li>
+          <li>Namen, Namenstage und der Jahrestag des Einzugs</li>
+        </ul>
+        <p class="mode-note"><strong>Einträge für einen Hund sind kostenlos.</strong> Die Daten Ihrer Hunde werden nie gesperrt, auch nicht nach dem Ende von Premium.</p>
+        <p class="mode-note vet-note">Trypup ersetzt keinen Tierarzt. Rufen Sie bei jedem Zweifel an der Gesundheit Ihres Hundes Ihren Tierarzt an.</p>
+      </div>
     </div>
   </section>
 
-  <section class="section wrap">
-    <h2 class="section-title">So sieht es in der App aus</h2>
-    <p class="section-sub">Echte Bildschirme aus der Trypup-App.</p>
-    <div class="screens">
-      <figure class="screen">
-        <img class="phone" src="/screens/de-trial-home-300.webp" srcset="/screens/de-trial-home-300.webp 300w, /screens/de-trial-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Bildschirm „Hund auf Probe“: Hund Rex, Challenge Tag 4 von 30, Training für heute und die Liste der täglichen Aufgaben" />
-        <figcaption>Hund auf Probe: tägliche Aufgaben und Fortschritt der 30-Tage-Challenge</figcaption>
+  {/* Skutečné recenze z českého App Store (5★), přeložené, bez jmen autorů. */}
+  <section class="section wrap voices-section">
+    <h2 class="section-title">Was andere über Trypup schreiben</h2>
+    <div class="voices">
+      <figure class="voice">
+        <blockquote>„…wir haben lange überlegt, uns einen Hund zu holen, und diese App hat uns dabei wahnsinnig geholfen.“</blockquote>
+        <figcaption>Bewertung im App Store, 5 Sterne, aus dem Tschechischen übersetzt</figcaption>
       </figure>
-      <figure class="screen">
-        <img class="phone" src="/screens/de-trial-walk-300.webp" srcset="/screens/de-trial-walk-300.webp 300w, /screens/de-trial-walk-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Spaziergang in der Trypup-App: Zeit, zurückgelegte Strecke und erreichtes Ziel" />
-        <figcaption>Spaziergang: eine echte Strecke, per GPS gemessen</figcaption>
+      <figure class="voice">
+        <blockquote>„Ich empfehle sie allen, die sich für einen Hund interessieren!“</blockquote>
+        <figcaption>Bewertung im App Store, 5 Sterne, aus dem Tschechischen übersetzt</figcaption>
       </figure>
-    </div>
-  </section>
-
-  <section class="section wrap">
-    <p class="section-kicker">Hund auf Probe</p>
-    <h2 class="section-title">Was Sie ausprobieren</h2>
-    <p class="section-sub">Eine realistische Simulation der Pflege – von Spaziergängen bis zu den Kosten.</p>
-    <div class="grid">
-      {features.map((f, i) => (
-        <div class="card">
-          <div class="feat-icon" set:html={featureIcons[i]} />
-          <h3>{f.title}</h3>
-          <p>{f.text}</p>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  {/* Pes doma (2.0.0). „Trypup ersetzt keinen Tierarzt“ povinně u zdravotního obsahu; „Einträge für einen Hund sind kostenlos.“ = schválená věta ze store popisku. */}
-  <section id="dog-at-home" class="section wrap owner">
-    <p class="section-kicker">Neu in Version 2.0</p>
-    <h2 class="section-title">Schon einen Hund? Hund zu Hause</h2>
-    <p class="section-sub">Die Pflege Ihres echten Hundes an einem Ort: Impfungen, Entwurmung, Vorsorgeuntersuchungen und Erinnerungen, damit Ihnen nichts entgeht.</p>
-    <div class="screens">
-      <figure class="screen">
-        <img class="phone" src="/screens/de-owner-home-300.webp" srcset="/screens/de-owner-home-300.webp 300w, /screens/de-owner-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Bildschirm „Hund zu Hause“: Hündin Frieda, was heute und demnächst ansteht (Zecken- und Flohschutz, Impfung, Entwurmung, Vorsorgeuntersuchung), Tagebuch, Hundepass, Pflegeplan und Erste Hilfe" />
-        <figcaption>Heute und demnächst: was bei Ihrem Hund ansteht</figcaption>
-      </figure>
-      <figure class="screen">
-        <img class="phone" src="/screens/de-owner-diary-300.webp" srcset="/screens/de-owner-diary-300.webp 300w, /screens/de-owner-diary-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Tagebuch im Modus „Hund zu Hause“: Einträge zu Tierarzt, Impfung, Medikament, Gewicht und Spaziergang" />
-        <figcaption>Tagebuch: Tierarzt, Impfungen, Medikamente, Gewicht und Spaziergänge</figcaption>
-      </figure>
-    </div>
-    <div class="grid owner-grid">
-      {ownerFeatures.map((f) => (
-        <div class="card">
-          <h3>{f.title}</h3>
-          <p>{f.text}</p>
-        </div>
-      ))}
-    </div>
-    <div class="owner-note">
-      <p><strong>Einträge für einen Hund sind kostenlos.</strong> Für mehrere Hunde gibt es Premium. Die Daten Ihrer Hunde werden nie gesperrt, auch nicht nach dem Ende von Premium, und mit einem Konto werden sie automatisch gesichert.</p>
-      <p>Den Modus „Hund zu Hause“ schalten Sie in den Einstellungen unter „Wie du Trypup nutzt“ ein. Bei einer neuen Installation können Sie zu Beginn auch „Ich habe schon einen Hund“ wählen.</p>
-      <p class="vet-note">Trypup ersetzt keinen Tierarzt. Rufen Sie bei jedem Zweifel an der Gesundheit Ihres Hundes Ihren Tierarzt an.</p>
     </div>
   </section>
 
@@ -215,7 +189,7 @@ const ownerFeatures = [
 
   <section id="get" class="section wrap center">
     <h2 class="section-title">Trypup herunterladen</h2>
-    <p class="section-sub">Trypup gibt es für Android und iPhone. Probieren Sie die Pflege eines Hundes zur Übung aus, oder behalten Sie im Modus „Hund zu Hause“ Impfungen, Entwurmung und weitere Termine Ihres Hundes im Blick.</p>
+    <p class="section-sub">Kostenlos für iPhone und Android. Probieren Sie die Pflege eines Hundes aus, bevor Sie sich einen anschaffen. Und wenn Sie schon einen Hund haben, behält „Hund zu Hause“ seine Termine für Sie im Blick.</p>
     <div class="store-btns">
       <a class="store-badge gp" href="https://play.google.com/store/apps/details?id=app.trypup.mobile&amp;pcampaignid=web_trypup" target="_blank" rel="noopener">
         <img src="/badges/google-play-en.png" alt="Get it on Google Play" width="478" height="142" />

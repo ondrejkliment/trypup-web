@@ -1,141 +1,114 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { featureIcons } from '../../lib/featureIcons';
 
-// Ikony per oblast → `featureIcons` (sdílené, 1:1 z aplikace). Pořadí musí sedět.
-const features = [
-  { title: 'GPS разходки', text: 'Истински маршрути с време, разстояние и проверка срещу измама, че наистина излизате навън.' },
-  { title: 'Ежедневна грижа', text: 'Хранене, игра, разресване, почивка. Показателите реагират на това как се грижите.' },
-  { title: 'Дресировка', text: '9 команди, които се отключват постепенно. Всяка порода учи със собствено темпо.' },
-  { title: 'Здраве и разходи', text: 'Ваксинационен календар и ориентировъчни месечни и годишни разходи за куче, изчислени по чешки цени и превалутирани.' },
-  { title: 'Обучение', text: 'Статии за осиновяването, избора на приют и въпросите, които да си зададете предварително.' },
-  { title: 'Споделена грижа', text: 'Кучето на проба можете да споделите със семейството си и всеки вижда какво е направил другият. Създаването е в Premium, а присъединяването е безплатно.' },
-];
-
-// Куче вкъщи (2.0.0) – jen funkce, které ve 2.0.0 opravdu jsou (bez fotek, dokumentů, PDF
-// a sdílení skutečného psa s rodinou). První pomoc má zatím jedno téma (otrava).
-const ownerFeatures = [
-  { title: 'План за грижи и напомняния', text: 'Ваксинации, обезпаразитяване, защита от кърлежи и бълхи, профилактичен преглед и такса за куче. Приложението ви напомня какво предстои, а датата можете да добавите и в календара.' },
-  { title: 'Дневник', text: 'Ветеринар, ваксинации, лекарства, тегло, симптоми, разходки и дресировка. Записите за кучето на едно място.' },
-  { title: 'Кучешки паспорт', text: 'Чип, данни за кучето и контакти за гледача. Цифрово копие в телефона, което не замества официалния паспорт.' },
-  { title: 'Ветеринар и първа помощ', text: 'На личния си ветеринар се обаждате с едно докосване, а най-близкия ветеринар или денонощна ветеринарна помощ намирате на картата. В раздела „Първа помощ“ е описано какво да направите веднага, ако кучето изяде нещо отровно.' },
-  { title: 'Споделяне като текст', text: 'Обобщение за гледача, за ветеринаря или пълно копие изпращате на когото пожелаете.' },
-  { title: 'Имена и имени дни', text: 'Помощник при избора на име и напомняне за имен ден, рожден ден и годишнина от идването вкъщи.' },
-];
+// Úvod s misí „Méně psů v útulcích“, překlad české stránky (zakladatel 11. 12. 2026).
+// Bez blogu, bez Party a bez zmínky o ČT24 v hero. Recenze = skutečné z App Store (CZ, 5★), přeložené.
 ---
 <Base
   title="Trypup — куче на проба"
-  description="Куче на проба: изпробвайте грижата за виртуално куче, преди да си вземете истинско. Имате куче? „Куче вкъщи“ ще следи ваксинации, обезпаразитяване и прегледи."
+  description="По-малко кучета в приютите. В приложението Trypup 30 дни се грижите за куче на проба, преди да си вземете истинско. Вече имате куче? Режимът „Куче вкъщи“ ще следи ваксинациите, обезпаразитяването и прегледите."
   lang="bg"
   alt="/en/"
   pageKey="home">
   <section class="hero wrap">
-    <span class="badge">От подготовката до ежедневната грижа</span>
-    <h1>Куче на проба</h1>
-    <p class="lead"><strong>Виртуално куче в телефона ви за 30 дни.</strong> Разходки с GPS, хранене, дресировка и разходи — разберете дали сте готови за куче, преди да си вземете истинско.</p>
+    <span class="badge">Куче на проба за 30 дни</span>
+    <h1>По-малко кучета в&nbsp;приютите</h1>
+    <p class="lead">Затова е създаден Trypup. Един месец се грижите за куче на проба: извеждате го навън, храните го, дресирате го и&nbsp;смятате колко струва. После решавате дали да си вземете истинско куче, вече със собствен опит.</p>
     <div class="cta-row">
       <a class="btn btn-primary" href="#get">Изтеглете безплатно</a>
       <a class="btn btn-ghost" href="#how-it-works">Как работи</a>
     </div>
     <p class="hero-micro">iPhone и Android · работи без акаунт</p>
-    <p class="hero-owner">Вече имате куче? Режимът <a href="#dog-at-home">„Куче вкъщи“</a> ще следи ваксинациите, обезпаразитяването и прегледите му.</p>
+    <p class="hero-owner">Вече имате куче? Режимът <a href="#dog-at-home">„Куче вкъщи“</a> ще следи ваксинациите, обезпаразитяването и&nbsp;прегледите му.</p>
   </section>
 
-  <section class="stat section">
+  {/* Slova autora z reportáže ČT24, přeložená z češtiny. */}
+  <section class="story section">
     <div class="wrap">
-      <p class="big">Най-често кучетата попадат в приют не заради характера си, а заради <span>обстоятелствата при хората</span>.</p>
-      <p style="opacity:.8;margin-top:10px">Trypup ви показва какво изисква едно куче още преди решението — не след него.</p>
-    </div>
-  </section>
-
-  {/* Rozcestí jako v aplikaci (2.0.0): mise první, majitelé psů druzí. Názvy režimů 1:1 z aplikace. */}
-  <section id="two-ways" class="section wrap">
-    <h2 class="section-title">Trypup може и двете</h2>
-    <p class="section-sub">Изберете с какво да започнете. Можете да промените избора по всяко време в Настройки.</p>
-    <div class="paths">
-      <a class="card path" href="#how-it-works">
-        <span class="path-kicker">Тепърва обмисляте да си вземете куче?</span>
-        <h3>Куче на проба</h3>
-        <p>Грижете се 30 дни за виртуално куче и разберете дали куче е за вас. Без последствия за живо животно.</p>
-        <span class="path-more">Как работи</span>
-      </a>
-      <a class="card path" href="#dog-at-home">
-        <span class="path-kicker">Вече имате куче?</span>
-        <h3>Куче вкъщи</h3>
-        <p>Ваксинации, грижи, напомняния и първа помощ за вашето куче на едно място.</p>
-        <span class="path-more">Какво може „Куче вкъщи“</span>
-      </a>
+      <p class="story-kicker">Защо е създаден Trypup</p>
+      <blockquote class="story-quote">
+        <p>„Дълго мислех дали да си взема куче вкъщи. Имаме две малки деца и&nbsp;решението е трудно, защото ходиш на работа, нямаш чак толкова време, а&nbsp;кучето не бива да стои само повече от четири часа. Затова ми хрумна първо да го изпробвам върху себе си. Казах си, че това може да помогне и&nbsp;на други хора да решат, преди да си вземат куче, за да не попадне то напразно в&nbsp;приют, когато разберат, че нямат време за него.“</p>
+        <footer>Ondřej Kliment, създател на Trypup, в&nbsp;<a href="https://www.ceskatelevize.cz/porady/10441287766-studio-6-vikend/226411010121017/cast/1214781/" target="_blank" rel="noopener">репортаж на Чешката телевизия ČT24</a>, Studio 6 víkend, 17 октомври 2026&nbsp;г. (на чешки). Цитатът е преведен от чешки.</footer>
+      </blockquote>
     </div>
   </section>
 
   <section id="how-it-works" class="section wrap">
-    <p class="section-kicker">Куче на проба</p>
-    <h2 class="section-title">Как работи</h2>
-    <p class="section-sub">Три стъпки, сякаш се грижите наистина.</p>
-    <div class="steps" style="max-width:680px;margin:0 auto">
-      <div class="step"><div class="num"></div><div><strong>Изберете порода и кръстете кучето.</strong> <span>Въпросник ще ви препоръча какво ви подхожда.</span></div></div>
-      <div class="step"><div class="num"></div><div><strong>Грижете се всеки ден.</strong> <span>Разходки, хранене, дресировка, ветеринар. Нищо не може да бъде пропуснато.</span></div></div>
-      <div class="step"><div class="num"></div><div><strong>Научете истината за себе си.</strong> <span>След 30 дни получавате оценка и кратък финален тест. Ще спазвате ли рутината и в дните, когато не ви се иска? Ако пренебрегнете кучето, то отива в приют — без последствия за живо животно.</span></div></div>
+    <h2 class="section-title">Как Trypup помага за това</h2>
+    <p class="section-sub">Най-често кучетата попадат в&nbsp;приют не заради характера си, а&nbsp;заради обстоятелствата при хората. Затова Trypup показва какво изисква едно куче още преди решението.</p>
+    <ol class="mission-list">
+      <li>
+        <h3>Изпитание, което не можете да излъжете</h3>
+        <p>Разходките се измерват с&nbsp;GPS, така че наистина трябва да излезете навън. Кучето всеки ден иска да яде, да тренира и&nbsp;да почива, а&nbsp;понякога трябва и&nbsp;на ветеринар. Ще видите и&nbsp;колко струва кучето на месец и&nbsp;на година. След 30 дни получавате оценка и&nbsp;кратък тест.</p>
+      </li>
+      <li>
+        <h3>Пренебрегнатото куче отива в&nbsp;приют. Само в&nbsp;приложението</h3>
+        <p>Ако няколко дни не се грижите за кучето, то си тръгва, а&nbsp;приложението ви обяснява какво му е липсвало. После можете да започнете отначало. Нито едно живо животно не страда от това.</p>
+      </li>
+      <li>
+        <h3>Мелезът от приют е безплатен</h3>
+        <p>Той е сред четирите породи, които имате на разположение веднага. Въпросникът ще ви препоръча порода според начина ви на живот и&nbsp;винаги ще предложи и&nbsp;осиновяване. В&nbsp;статиите ще прочетете как да изберете приют и&nbsp;какво да попитате предварително.</p>
+      </li>
+      <li>
+        <h3>Кучето е за години. „Куче вкъщи“ помага и&nbsp;след това</h3>
+        <p>Когато вече имате куче, приложението ще следи ваксинациите, обезпаразитяването, защитата от кърлежи и&nbsp;прегледите му, а&nbsp;всички записи за него ще са на едно място.</p>
+      </li>
+    </ol>
+  </section>
+
+  {/* Oba režimy vedle sebe: Куче на проба první, Куче вкъщи druhý. „Trypup не замества ветеринаря.“ povinně u zdravotního obsahu. */}
+  <section id="in-the-app" class="section wrap modes-section">
+    <h2 class="section-title">Какво ще намерите в&nbsp;приложението</h2>
+    <p class="section-sub">При първото стартиране избирате с&nbsp;какво да започнете. Можете да превключите по всяко време в&nbsp;Настройки.</p>
+    <div class="modes">
+      <div class="mode">
+        <p class="mode-kicker">Тепърва обмисляте да си вземете куче?</p>
+        <h3>Куче на проба</h3>
+        <figure class="screen">
+          <img class="phone" src="/screens/bg-trial-home-300.webp" srcset="/screens/bg-trial-home-300.webp 300w, /screens/bg-trial-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Екран на кучето на проба: кучето Rex, предизвикателство ден 4 от 30, дресировка за днес и списък с ежедневните задачи" />
+        </figure>
+        <ul class="mode-list">
+          <li>24 породи, от тях 4 безплатни, включително мелез от приют</li>
+          <li>Разходки, измервани с&nbsp;GPS, а&nbsp;маршрутът остава във вашия телефон</li>
+          <li>Хранене, игра, грижа за козината и&nbsp;почивка</li>
+          <li>Дресировка с&nbsp;9 команди, всяка порода учи със собствено темпо</li>
+          <li>Ваксинационен календар и&nbsp;разходи за куче, изчислени по чешки цени и&nbsp;превалутирани</li>
+          <li>Викторини, „Истина или мит?“ за породите и&nbsp;статии за осиновяването</li>
+          <li>Споделена грижа: едно куче за до 4 души (създаването е в&nbsp;Premium)</li>
+        </ul>
+      </div>
+      <div class="mode" id="dog-at-home">
+        <p class="mode-kicker">Вече имате куче?</p>
+        <h3>Куче вкъщи</h3>
+        <figure class="screen">
+          <img class="phone" src="/screens/bg-owner-home-300.webp" srcset="/screens/bg-owner-home-300.webp 300w, /screens/bg-owner-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Екран „Куче вкъщи“: кучето Джина, какво я очаква днес и скоро (защита от кърлежи и бълхи, ваксинация, обезпаразитяване, профилактичен преглед), дневник, кучешки паспорт, план за грижи и първа помощ" />
+        </figure>
+        <ul class="mode-list">
+          <li>План за грижи с&nbsp;напомняния: ваксинации, обезпаразитяване, кърлежи, преглед</li>
+          <li>Ваксинационната книжка можете да прочетете от снимка</li>
+          <li>Дневник: ветеринар, лекарства, тегло, симптоми и&nbsp;разходки</li>
+          <li>Кучешки паспорт с&nbsp;чип и&nbsp;контакти за гледача</li>
+          <li>Ветеринар с&nbsp;едно докосване, денонощна ветеринарна помощ на картата и&nbsp;първа помощ</li>
+          <li>Имена, имени дни и&nbsp;годишнина от идването вкъщи</li>
+        </ul>
+        <p class="mode-note"><strong>Записите за едно куче са безплатни.</strong> Данните на кучетата ви никога не се заключват, дори след края на Premium.</p>
+        <p class="mode-note vet-note">Trypup не замества ветеринаря. При всяко съмнение за здравето на кучето се обадете на своя ветеринар.</p>
+      </div>
     </div>
   </section>
 
-  <section class="section wrap">
-    <h2 class="section-title">Как изглежда в приложението</h2>
-    <p class="section-sub">Истински екрани от приложението Trypup.</p>
-    <div class="screens">
-      <figure class="screen">
-        <img class="phone" src="/screens/bg-trial-home-300.webp" srcset="/screens/bg-trial-home-300.webp 300w, /screens/bg-trial-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Екран на кучето на проба: кучето Rex, предизвикателство ден 4 от 30, дресировка за днес и списък с ежедневните задачи" />
-        <figcaption>Куче на проба: ежедневни задачи и напредък в 30-дневното предизвикателство</figcaption>
+  {/* Skutečné recenze z App Store (CZ, 5★), přeložené, bez přezdívek autorů. */}
+  <section class="section wrap voices-section">
+    <h2 class="section-title">Какво пишат хората за Trypup</h2>
+    <div class="voices">
+      <figure class="voice">
+        <blockquote>„…дълго мислехме дали да си вземем куче и&nbsp;това приложение страшно много ни помогна.“</blockquote>
+        <figcaption>Отзив в&nbsp;App Store, 5 звезди, преведен от чешки</figcaption>
       </figure>
-      <figure class="screen">
-        <img class="phone" src="/screens/bg-trial-walk-300.webp" srcset="/screens/bg-trial-walk-300.webp 300w, /screens/bg-trial-walk-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Екран на разходка в приложението Trypup: време, изминато разстояние и постигната цел" />
-        <figcaption>Разходка: истински маршрут, измерен с GPS</figcaption>
+      <figure class="voice">
+        <blockquote>„Препоръчвам го на всички, които искат куче!“</blockquote>
+        <figcaption>Отзив в&nbsp;App Store, 5 звезди, преведен от чешки</figcaption>
       </figure>
-    </div>
-  </section>
-
-  <section class="section wrap">
-    <p class="section-kicker">Куче на проба</p>
-    <h2 class="section-title">Какво ще изпробвате</h2>
-    <p class="section-sub">Реалистична симулация на грижата — от разходките до разходите.</p>
-    <div class="grid">
-      {features.map((f, i) => (
-        <div class="card">
-          <div class="feat-icon" set:html={featureIcons[i]} />
-          <h3>{f.title}</h3>
-          <p>{f.text}</p>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  {/* Куче вкъщи (2.0.0). „Trypup не замества ветеринаря.“ povinně u zdravotního obsahu; „Записите за едно куче са безплатни.“ = schválená věta ze store (bg.md). */}
-  <section id="dog-at-home" class="section wrap owner">
-    <p class="section-kicker">Ново във версия 2.0</p>
-    <h2 class="section-title">Вече имате куче? Режим „Куче вкъщи“</h2>
-    <p class="section-sub">Грижата за вашето истинско куче на едно място: ваксинации, обезпаразитяване, прегледи и напомняния, за да не пропуснете нищо.</p>
-    <div class="screens">
-      <figure class="screen">
-        <img class="phone" src="/screens/bg-owner-home-300.webp" srcset="/screens/bg-owner-home-300.webp 300w, /screens/bg-owner-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Екран „Куче вкъщи“: кучето Джина, какво я очаква днес и скоро (защита от кърлежи и бълхи, ваксинация, обезпаразитяване, профилактичен преглед), дневник, кучешки паспорт, план за грижи и първа помощ" />
-        <figcaption>Днес и скоро: какво предстои на вашето куче</figcaption>
-      </figure>
-      <figure class="screen">
-        <img class="phone" src="/screens/bg-owner-diary-300.webp" srcset="/screens/bg-owner-diary-300.webp 300w, /screens/bg-owner-diary-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Дневник на кучето в режим „Куче вкъщи“: записи за ветеринар, ваксинация, лекарство, тегло и разходка" />
-        <figcaption>Дневник: ветеринар, ваксинации, лекарства, тегло и разходки</figcaption>
-      </figure>
-    </div>
-    <div class="grid owner-grid">
-      {ownerFeatures.map((f) => (
-        <div class="card">
-          <h3>{f.title}</h3>
-          <p>{f.text}</p>
-        </div>
-      ))}
-    </div>
-    <div class="owner-note">
-      <p><strong>Записите за едно куче са безплатни.</strong> За повече кучета има Premium. Данните на кучетата ви никога не се заключват, дори след края на Premium, а ако имате акаунт, автоматично се запазват в резервно копие.</p>
-      <p>Режимът „Куче вкъщи“ се включва по всяко време в Настройки, в раздела „Как използваш Trypup“. Ако на първия екран се покаже изборът „Вече имам куче“, можете да го изберете и там.</p>
-      <p class="vet-note">Trypup не замества ветеринаря. При всяко съмнение за здравето на кучето се обадете на своя ветеринар.</p>
     </div>
   </section>
 
@@ -215,7 +188,7 @@ const ownerFeatures = [
 
   <section id="get" class="section wrap center">
     <h2 class="section-title">Изтеглете Trypup</h2>
-    <p class="section-sub">Trypup е за Android и iPhone. Изпробвайте грижата за куче като репетиция или следете в режим „Куче вкъщи“ ваксинациите, обезпаразитяването и другите срокове на своето куче.</p>
+    <p class="section-sub">Безплатно за iPhone и&nbsp;Android. Изпробвайте грижата за куче, преди да си вземете истинско. А&nbsp;ако вече имате куче, „Куче вкъщи“ ще следи сроковете му.</p>
     <div class="store-btns">
       <a class="store-badge gp" href="https://play.google.com/store/apps/details?id=app.trypup.mobile&amp;pcampaignid=web_trypup" target="_blank" rel="noopener">
         <img src="/badges/google-play-en.png" alt="Get it on Google Play" width="478" height="142" />

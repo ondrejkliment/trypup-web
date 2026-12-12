@@ -1,38 +1,20 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { featureIcons } from '../../lib/featureIcons';
 
-// Ikony per oblast → `featureIcons` (sdílené, 1:1 z aplikace). Pořadí musí sedět.
-const features = [
-  { title: 'Paseos con GPS', text: 'Rutas reales con tiempo, distancia y una comprobación antitrampas de que de verdad ha salido de casa.' },
-  { title: 'Cuidado diario', text: 'Comida, juego, aseo, descanso. Las estadísticas reaccionan a cómo cuida al perro.' },
-  { title: 'Adiestramiento', text: '9 órdenes que se desbloquean poco a poco. Cada raza aprende a su propio ritmo.' },
-  { title: 'Salud y gastos', text: 'Calendario de vacunas y una estimación de los gastos mensuales y anuales de un perro, basada en precios checos (convertidos).' },
-  { title: 'Aprender', text: 'Artículos sobre adopción, cómo elegir un refugio y las preguntas que conviene hacerse antes.' },
-  { title: 'Cuidado compartido', text: 'Puede compartir el perro a prueba con su familia, y todo el mundo ve quién ha hecho qué. Crear el cuidado compartido es parte de Premium; unirse es gratis.' },
-];
-
-// Perro en casa (2.0.0) – jen funkce, které ve 2.0.0 opravdu jsou (bez fotek, dokumentů, PDF
-// a sdílení skutečného psa s rodinou). První pomoc má zatím jedno téma (otrava).
-const ownerFeatures = [
-  { title: 'Plan de cuidados y recordatorios', text: 'Vacunas, desparasitación, protección contra garrapatas y pulgas, revisión preventiva e incluso la tasa municipal por perro. La aplicación le recuerda lo que toca, y puede añadir la fecha a su calendario.' },
-  { title: 'Diario', text: 'Veterinario, vacunas, medicamentos, peso, síntomas, paseos y adiestramiento. Todo lo de su perro, en un solo lugar.' },
-  { title: 'Pasaporte canino', text: 'Microchip, datos del perro y contactos para el cuidador. Una copia digital en su teléfono, que no sustituye al pasaporte oficial.' },
-  { title: 'Veterinario y primeros auxilios', text: 'Llame a su veterinario de cabecera con un toque y encuentre en el mapa el veterinario más cercano o las urgencias 24 h. Y en primeros auxilios se explica qué hacer enseguida si su perro ha comido algo tóxico.' },
-  { title: 'Compartir como texto', text: 'Envíe a quien quiera un resumen para el cuidador, un resumen para el veterinario o la copia completa.' },
-  { title: 'Nombres y onomásticas', text: 'Ayuda para elegir nombre y un recordatorio de la onomástica perruna, el cumpleaños y el aniversario de la llegada a casa de su perro.' },
-];
+// Úvod s misí „Méně psů v útulcích“ podle schváleného českého originálu (src/pages/index.astro, 12/2026).
+// Struktura: mise → slova autora z ČT24 → jak Trypup přispívá → oba režimy → recenze → zdarma/Premium → otázky.
+// Citát i recenze přeložené z češtiny (uvedeno u nich). O darech útulkům nic, Parta tu není.
 ---
 <Base
   title="Trypup — un perro a prueba"
-  description="Perro a prueba: pruebe a cuidar de un perro virtual antes de tener uno real. ¿Ya tiene perro? Perro en casa le recuerda vacunas, desparasitación y revisiones."
+  description="Menos perros en los refugios. Con Trypup prueba durante 30 días a cuidar de un perro antes de tener uno de verdad. ¿Ya tiene perro? El modo Perro en casa está pendiente de vacunas, desparasitación y revisiones."
   lang="es"
   alt="/en/"
   pageKey="home">
   <section class="hero wrap">
-    <span class="badge">De la preparación al cuidado diario de su perro</span>
-    <h1>Un perro a prueba</h1>
-    <p class="lead"><strong>Un perro virtual en su móvil durante 30 días.</strong> Paseos con GPS, comida, adiestramiento y gastos — descubra si un perro es para usted antes de tener uno real.</p>
+    <span class="badge">Perro a prueba durante 30 días</span>
+    <h1>Menos perros en los refugios</h1>
+    <p class="lead">Para eso nació Trypup. Durante un mes cuida de un perro a prueba: lo saca a pasear, le da de comer, lo adiestra y echa cuentas de lo que cuesta. Así, cuando decida sobre un perro de verdad, lo hará con experiencia propia.</p>
     <div class="cta-row">
       <a class="btn btn-primary" href="#get">Descargar gratis</a>
       <a class="btn btn-ghost" href="#how-it-works">Cómo funciona</a>
@@ -41,101 +23,94 @@ const ownerFeatures = [
     <p class="hero-owner">¿Ya tiene perro? El modo <a href="#dog-at-home">Perro en casa</a> está pendiente de las vacunas, la desparasitación y las revisiones de su perro.</p>
   </section>
 
-  <section class="stat section">
+  {/* Slova autora z reportáže ČT24 (přepis vysílání), přeloženo z češtiny. */}
+  <section class="story section">
     <div class="wrap">
-      <p class="big">La mayoría de las veces, un perro no acaba en un refugio por su carácter, sino por <span>las circunstancias de sus dueños</span>.</p>
-      <p style="opacity:.8;margin-top:10px">Trypup le permite descubrir lo que de verdad exige un perro antes de decidir — no después.</p>
-    </div>
-  </section>
-
-  {/* Rozcestí jako v aplikaci (2.0.0): mise první, majitelé psů druzí. Názvy režimů 1:1 z aplikace (pesdoma mode.*). V es se volba na úvodu ukazuje až od 2. spuštění → hlavní cesta = Ajustes. */}
-  <section id="two-ways" class="section wrap">
-    <h2 class="section-title">Trypup sirve para las dos cosas</h2>
-    <p class="section-sub">Elija por dónde empezar. Puede cambiarlo cuando quiera en Ajustes.</p>
-    <div class="paths">
-      <a class="card path" href="#how-it-works">
-        <span class="path-kicker">¿Aún se está planteando tener perro?</span>
-        <h3>Perro a prueba</h3>
-        <p>Cuide de un perro virtual durante 30 días y descubra si un perro es para usted. Sin consecuencias para un animal real.</p>
-        <span class="path-more">Cómo funciona</span>
-      </a>
-      <a class="card path" href="#dog-at-home">
-        <span class="path-kicker">¿Ya tiene perro?</span>
-        <h3>Perro en casa</h3>
-        <p>Vacunas, cuidados, recordatorios y primeros auxilios para su perro, en un solo lugar.</p>
-        <span class="path-more">Qué ofrece Perro en casa</span>
-      </a>
+      <p class="story-kicker">Por qué nació Trypup</p>
+      <blockquote class="story-quote">
+        <p>«Estuve mucho tiempo pensando si tener un perro en casa. Tenemos dos hijos pequeños y es una decisión complicada, porque vas a trabajar, no te sobra el tiempo y un perro no debería quedarse solo más de cuatro horas. Así que se me ocurrió probarlo primero conmigo mismo. Pensé que también podría ayudar a otras personas a decidirse antes de tener un perro, para que no acabe en un refugio sin necesidad cuando se den cuenta de que no tienen tiempo para él.»</p>
+        <footer>Ondřej Kliment, creador de Trypup, en un <a href="https://www.ceskatelevize.cz/porady/10441287766-studio-6-vikend/226411010121017/cast/1214781/" target="_blank" rel="noopener">reportaje de la Televisión Checa ČT24</a>, Studio 6 víkend, 17 de octubre de 2026 (en checo, cita traducida)</footer>
+      </blockquote>
     </div>
   </section>
 
   <section id="how-it-works" class="section wrap">
-    <p class="section-kicker">Perro a prueba</p>
-    <h2 class="section-title">Cómo funciona</h2>
-    <p class="section-sub">Tres pasos, como si cuidara de un perro de verdad.</p>
-    <div class="steps" style="max-width:680px;margin:0 auto">
-      <div class="step"><div class="num"></div><div><strong>Elija una raza y póngale nombre a su perro.</strong> <span>Un cuestionario le recomienda lo que mejor encaja con usted.</span></div></div>
-      <div class="step"><div class="num"></div><div><strong>Cuídelo cada día.</strong> <span>Paseos, comida, adiestramiento, veterinario. Nada se puede saltar.</span></div></div>
-      <div class="step"><div class="num"></div><div><strong>Descubra la verdad sobre usted.</strong> <span>Al cabo de 30 días recibe su resultado y hace un breve test final. ¿Puede mantener la rutina incluso los días en que no le apetece? Si descuida al perro, acaba en un refugio — sin consecuencias para un animal real.</span></div></div>
+    <h2 class="section-title">Cómo ayuda Trypup a conseguirlo</h2>
+    <p class="section-sub">La mayoría de los perros no acaba en un refugio por su carácter, sino por circunstancias que dependen de las personas. Por eso Trypup le muestra lo que implica tener un perro antes de decidir.</p>
+    <ol class="mission-list">
+      <li>
+        <h3>Una prueba sin atajos</h3>
+        <p>Los paseos se miden por GPS, así que tiene que salir de verdad. El perro necesita comer, entrenar y descansar cada día, y de vez en cuando ir al veterinario. También verá cuánto cuesta un perro al mes y al año. Al cabo de 30 días recibe su resultado y hace un breve test.</p>
+      </li>
+      <li>
+        <h3>El perro descuidado se va a un refugio. Solo en la aplicación</h3>
+        <p>Si no cuida del perro durante varios días, se va, y la aplicación le explica qué le faltó. Después puede empezar de nuevo. Ningún animal de verdad paga las consecuencias.</p>
+      </li>
+      <li>
+        <h3>El mestizo de protectora es gratis</h3>
+        <p>Es una de las cuatro razas que tiene disponibles desde el principio. Un cuestionario le recomienda una raza según su forma de vida y siempre le propone también la adopción. En los artículos encontrará cómo elegir un refugio y qué preguntar antes.</p>
+      </li>
+      <li>
+        <h3>Un perro es para muchos años. Perro en casa le ayuda también después</h3>
+        <p>Cuando ya tenga perro, la aplicación está pendiente de sus vacunas, la desparasitación, la protección contra garrapatas y las revisiones, y tendrá todos sus registros en un solo lugar.</p>
+      </li>
+    </ol>
+  </section>
+
+  {/* Oba režimy vedle sebe: mise (Perro a prueba) první, majitelé psů (Perro en casa) druzí.
+      „Trypup no sustituye al veterinario“ povinně u zdravotního obsahu. */}
+  <section id="in-the-app" class="section wrap modes-section">
+    <h2 class="section-title">Qué encontrará en la aplicación</h2>
+    <p class="section-sub">La primera vez que abre la aplicación, elige por dónde empezar. Puede cambiarlo cuando quiera en Ajustes.</p>
+    <div class="modes">
+      <div class="mode">
+        <p class="mode-kicker">¿Aún se está planteando tener perro?</p>
+        <h3>Perro a prueba</h3>
+        <figure class="screen">
+          <img class="phone" src="/screens/es-trial-home-300.webp" srcset="/screens/es-trial-home-300.webp 300w, /screens/es-trial-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Pantalla de Perro a prueba: el perro Rex, reto día 4 de 30, adiestramiento de hoy y lista de tareas diarias" />
+        </figure>
+        <ul class="mode-list">
+          <li>24 razas, 4 de ellas gratis, incluido el mestizo de protectora</li>
+          <li>Paseos medidos por GPS; la ruta se queda en su teléfono</li>
+          <li>Comida, juego, aseo y descanso</li>
+          <li>Adiestramiento de 9 órdenes; cada raza aprende a su ritmo</li>
+          <li>Calendario de vacunas y gastos de un perro según precios checos (convertidos)</li>
+          <li>Cuestionarios, «¿Verdad o mito?» sobre razas y artículos sobre adopción</li>
+          <li>Cuidado compartido: un perro para hasta 4 personas (crearlo es parte de Premium)</li>
+        </ul>
+      </div>
+      <div class="mode" id="dog-at-home">
+        <p class="mode-kicker">¿Ya tiene perro?</p>
+        <h3>Perro en casa</h3>
+        <figure class="screen">
+          <img class="phone" src="/screens/es-owner-home-300.webp" srcset="/screens/es-owner-home-300.webp 300w, /screens/es-owner-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Pantalla de Perro en casa: la perra Lola, lo que le toca hoy y próximamente (protección contra garrapatas y pulgas, vacunación, desparasitación, revisión preventiva), diario, Pasaporte canino, plan de cuidados y primeros auxilios" />
+        </figure>
+        <ul class="mode-list">
+          <li>Plan de cuidados con recordatorios: vacunas, desparasitación, garrapatas, revisión</li>
+          <li>Puede leer la cartilla de vacunación de una foto</li>
+          <li>Diario: veterinario, medicamentos, peso, síntomas y paseos</li>
+          <li>Pasaporte canino con microchip y contactos para el cuidador</li>
+          <li>Su veterinario a un toque, urgencias en el mapa y primeros auxilios</li>
+          <li>Nombres, onomástica y aniversario de la llegada a casa</li>
+        </ul>
+        <p class="mode-note"><strong>Los registros de un perro son gratis.</strong> Los datos de sus perros nunca se bloquean, ni siquiera cuando termina Premium.</p>
+        <p class="mode-note vet-note">Trypup no sustituye al veterinario. Ante cualquier duda sobre la salud de su perro, llame a su veterinario.</p>
+      </div>
     </div>
   </section>
 
-  <section class="section wrap">
-    <h2 class="section-title">Así se ve la aplicación</h2>
-    <p class="section-sub">Pantallas reales de la aplicación Trypup.</p>
-    <div class="screens">
-      <figure class="screen">
-        <img class="phone" src="/screens/es-trial-home-300.webp" srcset="/screens/es-trial-home-300.webp 300w, /screens/es-trial-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Pantalla de Perro a prueba: el perro Rex, reto día 4 de 30, adiestramiento de hoy y lista de tareas diarias" />
-        <figcaption>Perro a prueba: tareas diarias y progreso del reto de 30 días</figcaption>
+  {/* Skutečné recenze z App Store (CZ, 5★), přeložené z češtiny, bez přezdívek autorů. */}
+  <section class="section wrap voices-section">
+    <h2 class="section-title">Qué dice la gente sobre Trypup</h2>
+    <div class="voices">
+      <figure class="voice">
+        <blockquote>«…llevábamos mucho tiempo pensando en tener un perro y esta aplicación nos ha ayudado muchísimo.»</blockquote>
+        <figcaption>Reseña en el App Store, 5 estrellas, traducida del checo</figcaption>
       </figure>
-      <figure class="screen">
-        <img class="phone" src="/screens/es-trial-walk-300.webp" srcset="/screens/es-trial-walk-300.webp 300w, /screens/es-trial-walk-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Pantalla de paseo en la aplicación Trypup: tiempo, distancia recorrida y meta alcanzada" />
-        <figcaption>Paseo: una ruta real medida por GPS</figcaption>
+      <figure class="voice">
+        <blockquote>«¡La recomiendo a todos los que quieran tener perro!»</blockquote>
+        <figcaption>Reseña en el App Store, 5 estrellas, traducida del checo</figcaption>
       </figure>
-    </div>
-  </section>
-
-  <section class="section wrap">
-    <p class="section-kicker">Perro a prueba</p>
-    <h2 class="section-title">Qué va a probar</h2>
-    <p class="section-sub">Una simulación realista del cuidado — desde los paseos hasta los gastos.</p>
-    <div class="grid">
-      {features.map((f, i) => (
-        <div class="card">
-          <div class="feat-icon" set:html={featureIcons[i]} />
-          <h3>{f.title}</h3>
-          <p>{f.text}</p>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  {/* Perro en casa (2.0.0). „Trypup no sustituye al veterinario“ povinně u zdravotního obsahu; „Los registros de un perro son gratis.“ = schválená věta ze store (es.md). */}
-  <section id="dog-at-home" class="section wrap owner">
-    <p class="section-kicker">Novedad de la versión 2.0</p>
-    <h2 class="section-title">¿Ya tiene perro? Perro en casa</h2>
-    <p class="section-sub">El cuidado de su perro de verdad en un solo lugar: vacunas, desparasitación, revisiones y recordatorios, para que no se le pase nada.</p>
-    <div class="screens">
-      <figure class="screen">
-        <img class="phone" src="/screens/es-owner-home-300.webp" srcset="/screens/es-owner-home-300.webp 300w, /screens/es-owner-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Pantalla de Perro en casa: la perra Lola, lo que le toca hoy y próximamente (protección contra garrapatas y pulgas, vacunación, desparasitación, revisión preventiva), diario, Pasaporte canino, plan de cuidados y primeros auxilios" />
-        <figcaption>Hoy y próximamente: lo que le toca a su perro</figcaption>
-      </figure>
-      <figure class="screen">
-        <img class="phone" src="/screens/es-owner-diary-300.webp" srcset="/screens/es-owner-diary-300.webp 300w, /screens/es-owner-diary-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Diario del perro en el modo Perro en casa: entradas de veterinario, vacuna, medicamento, peso y paseo" />
-        <figcaption>Diario: veterinario, vacunas, medicamentos, peso y paseos</figcaption>
-      </figure>
-    </div>
-    <div class="grid owner-grid">
-      {ownerFeatures.map((f) => (
-        <div class="card">
-          <h3>{f.title}</h3>
-          <p>{f.text}</p>
-        </div>
-      ))}
-    </div>
-    <div class="owner-note">
-      <p><strong>Los registros de un perro son gratis.</strong> Para más perros está Premium. Los datos de sus perros nunca se bloquean, ni siquiera cuando termina Premium, y con una cuenta se guarda una copia automáticamente.</p>
-      <p>Active el modo Perro en casa cuando quiera en Ajustes, en «Cómo usas Trypup». En una instalación nueva también puede elegir «Ya tengo perro» al abrir la aplicación.</p>
-      <p class="vet-note">Trypup no sustituye al veterinario. Ante cualquier duda sobre la salud de su perro, llame a su veterinario.</p>
     </div>
   </section>
 
@@ -215,7 +190,7 @@ const ownerFeatures = [
 
   <section id="get" class="section wrap center">
     <h2 class="section-title">Descargue Trypup</h2>
-    <p class="section-sub">Trypup está disponible para Android y iPhone. Pruebe a cuidar de un perro antes de tener uno, o lleve en el modo Perro en casa el control de las vacunas, la desparasitación y otras fechas de su perro.</p>
+    <p class="section-sub">Gratis para iPhone y Android. Pruebe a cuidar de un perro antes de tener uno. Y si ya tiene uno, Perro en casa no deja que se le pase ninguna fecha.</p>
     <div class="store-btns">
       <a class="store-badge gp" href="https://play.google.com/store/apps/details?id=app.trypup.mobile&amp;pcampaignid=web_trypup" target="_blank" rel="noopener">
         <img src="/badges/google-play-en.png" alt="Get it on Google Play" width="478" height="142" />

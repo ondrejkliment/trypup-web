@@ -1,141 +1,114 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { featureIcons } from '../../lib/featureIcons';
 
-// Ikony per oblast → `featureIcons` (sdílené, 1:1 z aplikace). Pořadí musí sedět.
-const features = [
-  { title: 'Spacery GPS', text: 'Prawdziwe trasy z czasem, dystansem i kontrolą, czy spacer naprawdę odbył się na dworze.' },
-  { title: 'Codzienna opieka', text: 'Karmienie, zabawa, pielęgnacja, odpoczynek. Statystyki reagują na to, jak się opiekujesz.' },
-  { title: 'Trening', text: '9 komend z progresywnym odblokowywaniem. Każda rasa uczy się we własnym tempie.' },
-  { title: 'Zdrowie i koszty', text: 'Kalendarz szczepień oraz orientacyjne miesięczne i roczne koszty utrzymania psa według cen w Czechach, przeliczone na Twoją walutę.' },
-  { title: 'Edukacja', text: 'Artykuły o adopcji, wyborze schroniska i pytaniach, które warto zadać sobie najpierw.' },
-  { title: 'Wspólna opieka', text: 'Psem na próbę możesz opiekować się razem z rodziną, a każdy widzi, co zrobiła druga osoba. Założenie wspólnej opieki jest w Premium, dołączyć możesz za darmo.' },
-];
-
-// Pies w domu (2.0.0) – jen funkce, které ve 2.0.0 opravdu jsou (bez fotek, dokumentů, PDF
-// a sdílení skutečného psa s rodinou). První pomoc má zatím jedno téma (otrava).
-const ownerFeatures = [
-  { title: 'Plan opieki i przypomnienia', text: 'Szczepienia, odrobaczanie, ochrona przed kleszczami, badanie profilaktyczne, a nawet opłata od psa. Aplikacja przypomni Ci, co jest do zrobienia, a termin możesz dodać do kalendarza.' },
-  { title: 'Dziennik', text: 'Weterynarz, szczepienia, leki, waga, objawy, spacery i trening. Wszystkie wpisy o psie w jednym miejscu.' },
-  { title: 'Paszport psa', text: 'Czip, dane psa i kontakty dla opiekuna. Cyfrowa kopia w telefonie, nie zastępuje urzędowego paszportu.' },
-  { title: 'Lecznica i pierwsza pomoc', text: 'Do stałej lecznicy zadzwonisz jednym dotknięciem, a najbliższą lecznicę albo całodobowe pogotowie znajdziesz na mapie. W pierwszej pomocy opisaliśmy, co robić od razu, gdy pies zje coś trującego.' },
-  { title: 'Udostępnianie jako tekst', text: 'Podsumowanie dla opiekuna, dla weterynarza albo pełną kopię wyślesz, komu chcesz.' },
-  { title: 'Imiona i imieniny', text: 'Pomoc w wyborze imienia i przypomnienie o imieninach, urodzinach i rocznicy przybycia do domu.' },
-];
+// Úvod s misí „Méně psů v útulcích“, překlad české stránky (zakladatel 11. 12. 2026).
+// Bez blogu, bez Party a bez zmínky o ČT24 v hero. Recenze = skutečné z App Store (CZ, 5★), přeložené.
 ---
 <Base
   title="Trypup – pies na próbę"
-  description="Pies na próbę: wypróbuj opiekę nad wirtualnym psem, zanim weźmiesz prawdziwego. Masz już psa? Tryb Pies w domu przypilnuje szczepień, odrobaczania i badań."
+  description="Mniej psów w schroniskach. W aplikacji Trypup przez 30 dni opiekujesz się psem na próbę, zanim weźmiesz prawdziwego. Masz już psa? Tryb Pies w domu przypilnuje szczepień, odrobaczania i badań."
   lang="pl"
   alt="/en/"
   pageKey="home">
   <section class="hero wrap">
-    <span class="badge">Od decyzji o psie po codzienną opiekę</span>
-    <h1>Pies na próbę</h1>
-    <p class="lead"><strong>Wirtualny pies w telefonie przez 30 dni.</strong> Spacery z GPS, karmienie, szkolenie i koszty – sprawdź, czy pies jest dla ciebie, zanim weźmiesz prawdziwego.</p>
+    <span class="badge">Pies na próbę przez 30 dni</span>
+    <h1>Mniej psów w&nbsp;schroniskach</h1>
+    <p class="lead">Właśnie po to powstał Trypup. Przez miesiąc opiekujesz się psem na próbę: wychodzisz z&nbsp;nim na dwór, karmisz go, szkolisz i&nbsp;liczysz, ile kosztuje. O&nbsp;prawdziwym psie decydujesz potem na podstawie własnego doświadczenia.</p>
     <div class="cta-row">
       <a class="btn btn-primary" href="#get">Pobierz za darmo</a>
       <a class="btn btn-ghost" href="#how-it-works">Jak to działa</a>
     </div>
     <p class="hero-micro">iPhone i Android · działa bez konta</p>
-    <p class="hero-owner">Masz już psa? Tryb <a href="#dog-at-home">Pies w domu</a> przypilnuje jego szczepień, odrobaczania i wizyt u weterynarza.</p>
+    <p class="hero-owner">Masz już psa? Tryb <a href="#dog-at-home">Pies w&nbsp;domu</a> przypilnuje jego szczepień, odrobaczania i&nbsp;wizyt u&nbsp;weterynarza.</p>
   </section>
 
-  <section class="stat section">
+  {/* Slova autora z reportáže ČT24, přeložená z češtiny. */}
+  <section class="story section">
     <div class="wrap">
-      <p class="big">Psy najczęściej trafiają do schroniska nie przez swój charakter, lecz przez <span>okoliczności po stronie ludzi</span>.</p>
-      <p style="opacity:.8;margin-top:10px">Trypup pozwala sprawdzić, czego naprawdę wymaga pies, przed podjęciem decyzji – a nie po.</p>
-    </div>
-  </section>
-
-  {/* Rozcestí jako v aplikaci (2.0.0): mise první, majitelé psů druzí. Názvy režimů 1:1 z aplikace (pl). */}
-  <section id="two-ways" class="section wrap">
-    <h2 class="section-title">Trypup potrafi jedno i drugie</h2>
-    <p class="section-sub">Wybierz, od czego zaczniesz. Tryb możesz w każdej chwili zmienić w Ustawieniach.</p>
-    <div class="paths">
-      <a class="card path" href="#how-it-works">
-        <span class="path-kicker">Dopiero myślisz o psie?</span>
-        <h3>Pies na próbę</h3>
-        <p>Opiekuj się przez 30 dni wirtualnym psem i sprawdź, czy pies jest dla Ciebie. Bez konsekwencji dla żywego zwierzęcia.</p>
-        <span class="path-more">Jak to działa</span>
-      </a>
-      <a class="card path" href="#dog-at-home">
-        <span class="path-kicker">Masz już psa?</span>
-        <h3>Pies w domu</h3>
-        <p>Szczepienia, opieka, przypomnienia i pierwsza pomoc dla Twojego psa w jednym miejscu.</p>
-        <span class="path-more">Co potrafi Pies w domu</span>
-      </a>
+      <p class="story-kicker">Dlaczego powstał Trypup</p>
+      <blockquote class="story-quote">
+        <p>„Długo zastanawiałem się, czy wziąć psa do domu. Mamy dwoje małych dzieci i&nbsp;ta decyzja jest trudna, bo chodzisz do pracy, nie masz za dużo czasu, a&nbsp;pies nie powinien zostawać sam dłużej niż cztery godziny. Wpadłem więc na pomysł, żeby najpierw wypróbować to na sobie. Pomyślałem, że mogłoby to pomóc też innym ludziom podjąć decyzję, zanim wezmą psa, żeby niepotrzebnie nie trafił do schroniska, kiedy okaże się, że nie mają dla niego czasu.”</p>
+        <footer>Ondřej Kliment, twórca aplikacji Trypup, w&nbsp;<a href="https://www.ceskatelevize.cz/porady/10441287766-studio-6-vikend/226411010121017/cast/1214781/" target="_blank" rel="noopener">reportażu Telewizji Czeskiej ČT24</a>, Studio 6 víkend, 17 października 2026 (po czesku). Cytat przetłumaczony z&nbsp;czeskiego.</footer>
+      </blockquote>
     </div>
   </section>
 
   <section id="how-it-works" class="section wrap">
-    <p class="section-kicker">Pies na próbę</p>
-    <h2 class="section-title">Jak to działa</h2>
-    <p class="section-sub">Trzy kroki, tak jak przy opiece nad prawdziwym psem.</p>
-    <div class="steps" style="max-width:680px;margin:0 auto">
-      <div class="step"><div class="num"></div><div><strong>Wybierz rasę i nadaj psu imię.</strong> <span>Kwestionariusz podpowie, co do Ciebie pasuje.</span></div></div>
-      <div class="step"><div class="num"></div><div><strong>Opiekuj się nim każdego dnia.</strong> <span>Spacery, karmienie, trening, weterynarz. Niczego nie da się pominąć.</span></div></div>
-      <div class="step"><div class="num"></div><div><strong>Poznaj prawdę o sobie.</strong> <span>Po 30 dniach dostaniesz ocenę i krótki test końcowy. Czy utrzymasz rutynę nawet w dni, gdy Ci się nie chce? Jeśli zaniedbasz psa, trafi do schroniska – bez konsekwencji dla żywego zwierzęcia.</span></div></div>
+    <h2 class="section-title">Jak Trypup w&nbsp;tym pomaga</h2>
+    <p class="section-sub">Psy najczęściej trafiają do schroniska nie przez swój charakter, lecz przez okoliczności po stronie ludzi. Dlatego Trypup pokazuje, czego wymaga pies, jeszcze przed podjęciem decyzji.</p>
+    <ol class="mission-list">
+      <li>
+        <h3>Próba, której nie da się oszukać</h3>
+        <p>Spacery mierzy GPS, więc naprawdę musisz wyjść na dwór. Pies codziennie chce jeść, ćwiczyć i&nbsp;odpoczywać, a&nbsp;od czasu do czasu musi iść do weterynarza. Zobaczysz też, ile pies kosztuje miesięcznie i&nbsp;rocznie. Po 30 dniach dostaniesz ocenę i&nbsp;krótki test.</p>
+      </li>
+      <li>
+        <h3>Zaniedbany pies trafi do schroniska. Tylko w&nbsp;aplikacji</h3>
+        <p>Jeśli przez kilka dni nie będziesz się opiekować psem, odejdzie, a&nbsp;aplikacja wyjaśni Ci, czego mu brakowało. Potem możesz zacząć od nowa. Żadne prawdziwe zwierzę na tym nie ucierpi.</p>
+      </li>
+      <li>
+        <h3>Kundelek ze schroniska jest za darmo</h3>
+        <p>To jedna z&nbsp;czterech ras, które masz od razu do dyspozycji. Kwestionariusz poleci Ci rasę dopasowaną do tego, jak żyjesz, i&nbsp;zawsze zaproponuje też adopcję. W&nbsp;artykułach przeczytasz, jak wybrać schronisko i&nbsp;o&nbsp;co warto zapytać wcześniej.</p>
+      </li>
+      <li>
+        <h3>Pies jest na lata. Pies w&nbsp;domu pomoże też później</h3>
+        <p>Kiedy masz już psa, aplikacja przypilnuje jego szczepień, odrobaczania, ochrony przed kleszczami i&nbsp;badań, a&nbsp;wszystkie wpisy o&nbsp;nim będziesz mieć w&nbsp;jednym miejscu.</p>
+      </li>
+    </ol>
+  </section>
+
+  {/* Oba režimy vedle sebe: Pies na próbę první, Pies w domu druhý. „Trypup nie zastępuje weterynarza” povinně u zdravotního obsahu. */}
+  <section id="in-the-app" class="section wrap modes-section">
+    <h2 class="section-title">Co znajdziesz w&nbsp;aplikacji</h2>
+    <p class="section-sub">Przy pierwszym uruchomieniu wybierzesz, od czego zaczniesz. Tryb możesz zmienić w&nbsp;każdej chwili w&nbsp;Ustawieniach.</p>
+    <div class="modes">
+      <div class="mode">
+        <p class="mode-kicker">Dopiero myślisz o&nbsp;psie?</p>
+        <h3>Pies na próbę</h3>
+        <figure class="screen">
+          <img class="phone" src="/screens/pl-trial-home-300.webp" srcset="/screens/pl-trial-home-300.webp 300w, /screens/pl-trial-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Ekran psa na próbę: pies Rex, wyzwanie dzień 4 z 30, trening na dziś i lista codziennych zadań" />
+        </figure>
+        <ul class="mode-list">
+          <li>24 rasy, z&nbsp;czego 4 za darmo, w&nbsp;tym kundelek ze schroniska</li>
+          <li>Spacery mierzone przez GPS, trasa zostaje w&nbsp;Twoim telefonie</li>
+          <li>Karmienie, zabawa, pielęgnacja sierści i&nbsp;odpoczynek</li>
+          <li>Trening 9 komend, każda rasa uczy się we własnym tempie</li>
+          <li>Kalendarz szczepień i&nbsp;koszty utrzymania psa według cen w&nbsp;Czechach, przeliczone na Twoją walutę</li>
+          <li>Quizy, „Prawda czy mit?” o&nbsp;rasach i&nbsp;artykuły o&nbsp;adopcji</li>
+          <li>Wspólna opieka: jeden pies dla maksymalnie 4 osób (założenie w&nbsp;Premium)</li>
+        </ul>
+      </div>
+      <div class="mode" id="dog-at-home">
+        <p class="mode-kicker">Masz już psa?</p>
+        <h3>Pies w&nbsp;domu</h3>
+        <figure class="screen">
+          <img class="phone" src="/screens/pl-owner-home-300.webp" srcset="/screens/pl-owner-home-300.webp 300w, /screens/pl-owner-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Ekran Pies w domu: Kora i to, co ją czeka dziś i wkrótce (ochrona przed kleszczami i pchłami, szczepienie, odrobaczanie, badanie profilaktyczne), dziennik, paszport psa, plan opieki i pierwsza pomoc" />
+        </figure>
+        <ul class="mode-list">
+          <li>Plan opieki z&nbsp;przypomnieniami: szczepienia, odrobaczanie, kleszcze, badanie</li>
+          <li>Książeczkę szczepień odczytasz ze zdjęcia</li>
+          <li>Dziennik: weterynarz, leki, waga, objawy i&nbsp;spacery</li>
+          <li>Paszport psa z&nbsp;czipem i&nbsp;kontaktami dla opiekuna</li>
+          <li>Lecznica na jedno dotknięcie, całodobowe pogotowie na mapie i&nbsp;pierwsza pomoc</li>
+          <li>Imiona, imieniny i&nbsp;rocznica przybycia do domu</li>
+        </ul>
+        <p class="mode-note"><strong>Wpisy o&nbsp;jednym psie za darmo.</strong> Dane Twoich psów nigdy nie zostaną zablokowane, nawet po zakończeniu Premium.</p>
+        <p class="mode-note vet-note">Trypup nie zastępuje weterynarza. W&nbsp;razie jakichkolwiek wątpliwości co do zdrowia psa zadzwoń do swojego weterynarza.</p>
+      </div>
     </div>
   </section>
 
-  <section class="section wrap">
-    <h2 class="section-title">Jak to wygląda w aplikacji</h2>
-    <p class="section-sub">Prawdziwe ekrany z aplikacji Trypup.</p>
-    <div class="screens">
-      <figure class="screen">
-        <img class="phone" src="/screens/pl-trial-home-300.webp" srcset="/screens/pl-trial-home-300.webp 300w, /screens/pl-trial-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Ekran psa na próbę: pies Rex, wyzwanie dzień 4 z 30, trening na dziś i lista codziennych zadań" />
-        <figcaption>Pies na próbę: codzienne zadania i postęp 30-dniowego wyzwania</figcaption>
+  {/* Skutečné recenze z App Store (CZ, 5★), přeložené, bez přezdívek autorů. */}
+  <section class="section wrap voices-section">
+    <h2 class="section-title">Co ludzie piszą o&nbsp;aplikacji Trypup</h2>
+    <div class="voices">
+      <figure class="voice">
+        <blockquote>„…długo zastanawialiśmy się, czy wziąć psa, i&nbsp;ta aplikacja ogromnie nam w&nbsp;tym pomogła.”</blockquote>
+        <figcaption>Recenzja w&nbsp;App Store, 5 gwiazdek, przetłumaczona z&nbsp;czeskiego</figcaption>
       </figure>
-      <figure class="screen">
-        <img class="phone" src="/screens/pl-trial-walk-300.webp" srcset="/screens/pl-trial-walk-300.webp 300w, /screens/pl-trial-walk-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Ekran spaceru w aplikacji Trypup: czas, przebyty dystans i osiągnięty cel" />
-        <figcaption>Spacer: prawdziwa trasa mierzona przez GPS</figcaption>
+      <figure class="voice">
+        <blockquote>„Polecam wszystkim, którzy myślą o&nbsp;psie!”</blockquote>
+        <figcaption>Recenzja w&nbsp;App Store, 5 gwiazdek, przetłumaczona z&nbsp;czeskiego</figcaption>
       </figure>
-    </div>
-  </section>
-
-  <section class="section wrap">
-    <p class="section-kicker">Pies na próbę</p>
-    <h2 class="section-title">Co wypróbujesz</h2>
-    <p class="section-sub">Realistyczna symulacja opieki – od spacerów po koszty.</p>
-    <div class="grid">
-      {features.map((f, i) => (
-        <div class="card">
-          <div class="feat-icon" set:html={featureIcons[i]} />
-          <h3>{f.title}</h3>
-          <p>{f.text}</p>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  {/* Pies w domu (2.0.0). „Trypup nie zastępuje weterynarza” povinně u zdravotního obsahu; „Wpisy o jednym psie za darmo.” = schválená věta (store pl). */}
-  <section id="dog-at-home" class="section wrap owner">
-    <p class="section-kicker">Nowość w wersji 2.0</p>
-    <h2 class="section-title">Masz już psa? Pies w domu</h2>
-    <p class="section-sub">Opieka nad Twoim prawdziwym psem w jednym miejscu: szczepienia, odrobaczanie, badania profilaktyczne i przypomnienia, żeby nic Ci nie umknęło.</p>
-    <div class="screens">
-      <figure class="screen">
-        <img class="phone" src="/screens/pl-owner-home-300.webp" srcset="/screens/pl-owner-home-300.webp 300w, /screens/pl-owner-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Ekran Pies w domu: Kora i to, co ją czeka dziś i wkrótce (ochrona przed kleszczami i pchłami, szczepienie, odrobaczanie, badanie profilaktyczne), dziennik, paszport psa, plan opieki i pierwsza pomoc" />
-        <figcaption>Dziś i wkrótce: co czeka Twojego psa</figcaption>
-      </figure>
-      <figure class="screen">
-        <img class="phone" src="/screens/pl-owner-diary-300.webp" srcset="/screens/pl-owner-diary-300.webp 300w, /screens/pl-owner-diary-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Dziennik psa w trybie Pies w domu: wpisy o wizycie u weterynarza, szczepieniu, leku, wadze i spacerze" />
-        <figcaption>Dziennik: weterynarz, szczepienia, leki, waga i spacery</figcaption>
-      </figure>
-    </div>
-    <div class="grid owner-grid">
-      {ownerFeatures.map((f) => (
-        <div class="card">
-          <h3>{f.title}</h3>
-          <p>{f.text}</p>
-        </div>
-      ))}
-    </div>
-    <div class="owner-note">
-      <p><strong>Wpisy o jednym psie za darmo.</strong> Dla większej liczby psów jest Premium. Dane Twoich psów nigdy nie zostaną zablokowane, nawet po zakończeniu Premium, a gdy masz konto, automatycznie trafiają do kopii zapasowej.</p>
-      <p>Tryb Pies w domu włączysz w Ustawieniach, w sekcji „Jak używasz Trypup”. Przy nowej instalacji możesz też na początku wybrać „Mam już psa”.</p>
-      <p class="vet-note">Trypup nie zastępuje weterynarza. W razie jakichkolwiek wątpliwości co do zdrowia psa zadzwoń do swojego weterynarza.</p>
     </div>
   </section>
 
@@ -215,7 +188,7 @@ const ownerFeatures = [
 
   <section id="get" class="section wrap center">
     <h2 class="section-title">Pobierz Trypup</h2>
-    <p class="section-sub">Trypup jest dostępny na Androida i iPhone'a. Przećwicz opiekę nad psem na próbę albo pilnuj w trybie Pies w domu szczepień, odrobaczania i innych terminów swojego psa.</p>
+    <p class="section-sub">Za darmo na iPhone’a i&nbsp;Androida. Wypróbuj opiekę nad psem, zanim go weźmiesz. A&nbsp;jeśli masz już psa, Pies w&nbsp;domu przypilnuje jego terminów.</p>
     <div class="store-btns">
       <a class="store-badge gp" href="https://play.google.com/store/apps/details?id=app.trypup.mobile&amp;pcampaignid=web_trypup" target="_blank" rel="noopener">
         <img src="/badges/google-play-en.png" alt="Get it on Google Play" width="478" height="142" />

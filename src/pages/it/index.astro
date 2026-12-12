@@ -1,38 +1,20 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { featureIcons } from '../../lib/featureIcons';
 
-// Ikony per oblast → `featureIcons` (sdílené, 1:1 z aplikace). Pořadí musí sedět.
-const features = [
-  { title: 'Passeggiate GPS', text: "Percorsi reali con tempo, distanza e un controllo anti-cheat che verifica che la passeggiata avvenga davvero all'aperto." },
-  { title: 'Cura quotidiana', text: 'Pappa, gioco, toelettatura, riposo. Le statistiche reagiscono a come ti prendi cura del cane.' },
-  { title: 'Addestramento', text: '9 comandi che si sbloccano gradualmente. Ogni razza impara al proprio ritmo.' },
-  { title: 'Salute e costi', text: 'Calendario vaccinale e costi mensili e annuali stimati del cane, calcolati sui prezzi cechi (convertiti).' },
-  { title: 'Imparare', text: "Articoli sull'adozione, su come scegliere un canile e sulle domande da porsi prima." },
-  { title: 'Cura condivisa', text: "Puoi condividere il cane alla prova con la famiglia e ognuno vede cosa ha fatto l'altro. Avviare la cura condivisa fa parte di Premium, partecipare è gratis." },
-];
-
-// Cane a casa (2.0.0) – jen funkce, které ve 2.0.0 opravdu jsou (bez fotek, dokumentů, PDF
-// a sdílení skutečného psa s rodinou). První pomoc má zatím jedno téma (otrava).
-const ownerFeatures = [
-  { title: 'Piano di cura e promemoria', text: "Vaccinazioni, sverminazione, protezione da zecche e pulci, visita di controllo e promemoria personali, ad esempio per la tassa sul cane, dove è prevista. L'app ti ricorda cosa c'è da fare e puoi aggiungere la scadenza al calendario." },
-  { title: 'Diario', text: 'Veterinario, vaccinazioni, farmaci, peso, sintomi, passeggiate e addestramento. Le informazioni sul tuo cane tutte insieme.' },
-  { title: 'Passaporto del cane', text: 'Microchip, dati del cane e contatti per il dog sitter. Una copia digitale nel telefono, che non sostituisce il passaporto ufficiale.' },
-  { title: 'Veterinario e primo soccorso', text: 'Chiami il veterinario di fiducia con un tocco e trovi sulla mappa il veterinario più vicino o il pronto soccorso veterinario 24h. E nel primo soccorso trovi cosa fare subito se il cane mangia qualcosa di velenoso.' },
-  { title: 'Condivisione come testo', text: 'Invia a chiunque un riepilogo per il dog sitter, per il veterinario o la copia completa.' },
-  { title: 'Nomi e onomastici', text: "Un aiuto per scegliere il nome e un promemoria per onomastico, compleanno e anniversario dell'arrivo a casa." },
-];
+// Úvod s misí „Méně psů v útulcích“ podle schváleného českého originálu (src/pages/index.astro, 12/2026).
+// Struktura: mise → slova autora z ČT24 → jak Trypup přispívá → oba režimy → recenze → zdarma/Premium → otázky.
+// Citát i recenze přeložené z češtiny (uvedeno u nich). O darech útulkům nic, Parta tu není.
 ---
 <Base
   title="Trypup – un cane alla prova"
-  description="Cane alla prova: prenditi cura di un cane virtuale prima di prenderne uno vero. Hai già un cane? Cane a casa tiene d'occhio vaccini, sverminazione e visite."
+  description="Meno cani nei canili. Con Trypup per 30 giorni ti occupi di un cane alla prova, prima di prenderne uno vero. Hai già un cane? La modalità Cane a casa tiene d'occhio vaccinazioni, sverminazione e visite."
   lang="it"
   alt="/en/"
   pageKey="home">
   <section class="hero wrap">
-    <span class="badge">Dalla scelta del cane alla cura di ogni giorno</span>
-    <h1>Un cane alla prova</h1>
-    <p class="lead"><strong>Un cane virtuale nel telefono per 30 giorni.</strong> Passeggiate con GPS, pappa, addestramento e costi – scopri se un cane fa per te prima di prenderne uno vero.</p>
+    <span class="badge">Cane alla prova per 30 giorni</span>
+    <h1>Meno cani nei canili</h1>
+    <p class="lead">Per questo è nato Trypup. Per un mese ti prendi cura di un cane alla prova: lo porti fuori, gli dai da mangiare, lo addestri e fai i conti di quanto costa. Così, quando dovrai decidere su un cane vero, avrai già un'esperienza tua.</p>
     <div class="cta-row">
       <a class="btn btn-primary" href="#get">Scarica gratis</a>
       <a class="btn btn-ghost" href="#how-it-works">Come funziona</a>
@@ -41,101 +23,94 @@ const ownerFeatures = [
     <p class="hero-owner">Hai già un cane? La modalità <a href="#dog-at-home">Cane a casa</a> tiene d'occhio vaccinazioni, sverminazione e visite di controllo.</p>
   </section>
 
-  <section class="stat section">
+  {/* Slova autora z reportáže ČT24 (přepis vysílání), přeloženo z češtiny. */}
+  <section class="story section">
     <div class="wrap">
-      <p class="big">Il più delle volte un cane non finisce in canile per il suo carattere, ma per <span>circostanze che dipendono dalle persone</span>.</p>
-      <p style="opacity:.8;margin-top:10px">Trypup ti mostra cosa richiede un cane prima della decisione – non dopo.</p>
-    </div>
-  </section>
-
-  {/* Rozcestí jako v aplikaci (2.0.0): mise první, majitelé psů druzí. Názvy režimů 1:1 z aplikace. */}
-  <section id="two-ways" class="section wrap">
-    <h2 class="section-title">Trypup fa entrambe le cose</h2>
-    <p class="section-sub">Scegli tu da dove iniziare. Puoi cambiare scelta quando vuoi in Impostazioni.</p>
-    <div class="paths">
-      <a class="card path" href="#how-it-works">
-        <span class="path-kicker">Stai ancora pensando a un cane?</span>
-        <h3>Cane alla prova</h3>
-        <p>Prenditi cura di un cane virtuale per 30 giorni e scopri se un cane fa per te. Senza conseguenze per un animale vero.</p>
-        <span class="path-more">Come funziona</span>
-      </a>
-      <a class="card path" href="#dog-at-home">
-        <span class="path-kicker">Hai già un cane?</span>
-        <h3>Cane a casa</h3>
-        <p>Vaccinazioni, cure, promemoria e primo soccorso per il tuo cane in un unico posto.</p>
-        <span class="path-more">Cosa fa Cane a casa</span>
-      </a>
+      <p class="story-kicker">Perché è nato Trypup</p>
+      <blockquote class="story-quote">
+        <p>«Ho pensato a lungo se prendere un cane. Abbiamo due bambini piccoli ed è una decisione difficile, perché vai al lavoro, non hai poi così tanto tempo e un cane non dovrebbe restare da solo più di quattro ore. Così mi è venuta l'idea di provarlo prima su me stesso. Ho pensato che potesse aiutare anche altre persone a decidere prima di prendere un cane, perché non finisca in canile inutilmente quando si accorgono di non avere tempo per lui.»</p>
+        <footer>Ondřej Kliment, creatore di Trypup, in un <a href="https://www.ceskatelevize.cz/porady/10441287766-studio-6-vikend/226411010121017/cast/1214781/" target="_blank" rel="noopener">servizio della Televisione Ceca ČT24</a>, Studio 6 víkend, 17 ottobre 2026 (in ceco, citazione tradotta)</footer>
+      </blockquote>
     </div>
   </section>
 
   <section id="how-it-works" class="section wrap">
-    <p class="section-kicker">Cane alla prova</p>
-    <h2 class="section-title">Come funziona</h2>
-    <p class="section-sub">Tre passi, come se ti prendessi cura di un cane vero.</p>
-    <div class="steps" style="max-width:680px;margin:0 auto">
-      <div class="step"><div class="num"></div><div><strong>Scegli una razza e dai un nome al tuo cane.</strong> <span>Un questionario ti consiglia quella più adatta a te.</span></div></div>
-      <div class="step"><div class="num"></div><div><strong>Prenditene cura ogni giorno.</strong> <span>Passeggiate, pappa, addestramento, veterinario. Niente può essere saltato.</span></div></div>
-      <div class="step"><div class="num"></div><div><strong>Scopri la verità su di te.</strong> <span>Dopo 30 giorni ricevi una valutazione e un breve test finale. Riesci a mantenere la routine anche nei giorni in cui non ne hai voglia? Se trascuri il cane, se ne va in canile – senza conseguenze per un animale vero.</span></div></div>
+    <h2 class="section-title">Come contribuisce Trypup</h2>
+    <p class="section-sub">Il più delle volte un cane non finisce in canile per il suo carattere, ma per circostanze che dipendono dalle persone. Per questo Trypup ti fa vedere cosa comporta un cane prima che tu decida.</p>
+    <ol class="mission-list">
+      <li>
+        <h3>Una prova senza scorciatoie</h3>
+        <p>Le passeggiate sono misurate con il GPS, quindi devi uscire davvero. Ogni giorno il cane deve mangiare, fare addestramento e riposare, e ogni tanto andare dal veterinario. Vedrai anche quanto costa un cane al mese e all'anno. Dopo 30 giorni ricevi una valutazione e fai un breve test.</p>
+      </li>
+      <li>
+        <h3>Il cane trascurato va in canile. Solo nell'app</h3>
+        <p>Se per alcuni giorni non te ne prendi cura, se ne va e l'app ti spiega cosa gli è mancato. Poi puoi ricominciare. Nessun animale vero ne paga le conseguenze.</p>
+      </li>
+      <li>
+        <h3>Il meticcio del canile è gratis</h3>
+        <p>È una delle quattro razze che hai subito a disposizione. Un questionario ti consiglia la razza in base a come vivi e ti propone sempre anche l'adozione. Negli articoli trovi come scegliere un canile e cosa chiedere prima.</p>
+      </li>
+      <li>
+        <h3>Un cane è per anni. Cane a casa ti aiuta anche dopo</h3>
+        <p>Quando hai già un cane, l'app tiene d'occhio vaccinazioni, sverminazione, protezione dalle zecche e visite di controllo, e hai tutte le sue informazioni in un unico posto.</p>
+      </li>
+    </ol>
+  </section>
+
+  {/* Oba režimy vedle sebe: mise (Cane alla prova) první, majitelé psů (Cane a casa) druzí.
+      „Trypup non sostituisce il veterinario“ povinně u zdravotního obsahu. */}
+  <section id="in-the-app" class="section wrap modes-section">
+    <h2 class="section-title">Cosa trovi nell'app</h2>
+    <p class="section-sub">Al primo avvio scegli da dove iniziare. Puoi cambiare quando vuoi in Impostazioni.</p>
+    <div class="modes">
+      <div class="mode">
+        <p class="mode-kicker">Stai ancora pensando a un cane?</p>
+        <h3>Cane alla prova</h3>
+        <figure class="screen">
+          <img class="phone" src="/screens/it-trial-home-300.webp" srcset="/screens/it-trial-home-300.webp 300w, /screens/it-trial-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Schermata del cane alla prova: il cane Rex, sfida giorno 4 di 30, addestramento di oggi ed elenco dei compiti quotidiani" />
+        </figure>
+        <ul class="mode-list">
+          <li>24 razze, di cui 4 gratis, compreso il meticcio del canile</li>
+          <li>Passeggiate misurate con il GPS, il percorso resta nel tuo telefono</li>
+          <li>Pappa, gioco, toelettatura e riposo</li>
+          <li>Addestramento con 9 comandi, ogni razza impara al suo ritmo</li>
+          <li>Calendario vaccinale e costi del cane calcolati sui prezzi cechi (convertiti)</li>
+          <li>Quiz, «Vero o mito?» sulle razze e articoli sull'adozione</li>
+          <li>Cura condivisa: un cane per un massimo di 4 persone (avviarla fa parte di Premium)</li>
+        </ul>
+      </div>
+      <div class="mode" id="dog-at-home">
+        <p class="mode-kicker">Hai già un cane?</p>
+        <h3>Cane a casa</h3>
+        <figure class="screen">
+          <img class="phone" src="/screens/it-owner-home-300.webp" srcset="/screens/it-owner-home-300.webp 300w, /screens/it-owner-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Schermata di Cane a casa: Birba, cosa c'è in programma oggi e a breve (protezione da zecche e pulci, vaccinazione, sverminazione, visita di controllo), diario, passaporto, piano di cura e primo soccorso" />
+        </figure>
+        <ul class="mode-list">
+          <li>Piano di cura con promemoria: vaccinazioni, sverminazione, zecche, visita di controllo</li>
+          <li>Il libretto delle vaccinazioni lo leggi da una foto</li>
+          <li>Diario: veterinario, farmaci, peso, sintomi e passeggiate</li>
+          <li>Passaporto del cane con microchip e contatti per il dog sitter</li>
+          <li>Il veterinario a un tocco, le urgenze sulla mappa e il primo soccorso</li>
+          <li>Nomi, onomastico e anniversario dell'arrivo a casa</li>
+        </ul>
+        <p class="mode-note"><strong>Tenere i dati di un cane è gratis.</strong> I dati dei tuoi cani non vengono mai bloccati, nemmeno dopo la fine di Premium.</p>
+        <p class="mode-note vet-note">Trypup non sostituisce il veterinario. Per qualsiasi dubbio sulla salute del tuo cane, chiama il tuo veterinario.</p>
+      </div>
     </div>
   </section>
 
-  <section class="section wrap">
-    <h2 class="section-title">Com'è nell'app</h2>
-    <p class="section-sub">Schermate reali dell'app Trypup.</p>
-    <div class="screens">
-      <figure class="screen">
-        <img class="phone" src="/screens/it-trial-home-300.webp" srcset="/screens/it-trial-home-300.webp 300w, /screens/it-trial-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Schermata del cane alla prova: il cane Rex, sfida giorno 4 di 30, addestramento di oggi ed elenco dei compiti quotidiani" />
-        <figcaption>Cane alla prova: compiti quotidiani e andamento della sfida di 30 giorni</figcaption>
+  {/* Skutečné recenze z App Store (CZ, 5★), přeložené z češtiny, bez přezdívek autorů. */}
+  <section class="section wrap voices-section">
+    <h2 class="section-title">Cosa dice la gente di Trypup</h2>
+    <div class="voices">
+      <figure class="voice">
+        <blockquote>«…pensavamo da tanto tempo di prendere un cane e quest'app ci ha aiutato tantissimo.»</blockquote>
+        <figcaption>Recensione nell'App Store, 5 stelle, tradotta dal ceco</figcaption>
       </figure>
-      <figure class="screen">
-        <img class="phone" src="/screens/it-trial-walk-300.webp" srcset="/screens/it-trial-walk-300.webp 300w, /screens/it-trial-walk-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Schermata della passeggiata nell'app Trypup: tempo, distanza percorsa e obiettivo raggiunto" />
-        <figcaption>Passeggiata: un percorso reale misurato con il GPS</figcaption>
+      <figure class="voice">
+        <blockquote>«La consiglio a chiunque voglia un cane!»</blockquote>
+        <figcaption>Recensione nell'App Store, 5 stelle, tradotta dal ceco</figcaption>
       </figure>
-    </div>
-  </section>
-
-  <section class="section wrap">
-    <p class="section-kicker">Cane alla prova</p>
-    <h2 class="section-title">Cosa proverai</h2>
-    <p class="section-sub">Una simulazione realistica della cura – dalle passeggiate ai costi.</p>
-    <div class="grid">
-      {features.map((f, i) => (
-        <div class="card">
-          <div class="feat-icon" set:html={featureIcons[i]} />
-          <h3>{f.title}</h3>
-          <p>{f.text}</p>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  {/* Cane a casa (2.0.0). „Trypup non sostituisce il veterinario“ povinně u zdravotního obsahu; „Tenere i dati di un cane è gratis.“ = schválená věta z obchodu. */}
-  <section id="dog-at-home" class="section wrap owner">
-    <p class="section-kicker">Novità della versione 2.0</p>
-    <h2 class="section-title">Hai già un cane? Cane a casa</h2>
-    <p class="section-sub">La cura del tuo cane vero in un unico posto: vaccinazioni, sverminazione, visite di controllo e promemoria, così non ti sfugge niente.</p>
-    <div class="screens">
-      <figure class="screen">
-        <img class="phone" src="/screens/it-owner-home-300.webp" srcset="/screens/it-owner-home-300.webp 300w, /screens/it-owner-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Schermata di Cane a casa: Birba, cosa c'è in programma oggi e a breve (protezione da zecche e pulci, vaccinazione, sverminazione, visita di controllo), diario, passaporto, piano di cura e primo soccorso" />
-        <figcaption>Oggi e a breve: cosa aspetta il tuo cane</figcaption>
-      </figure>
-      <figure class="screen">
-        <img class="phone" src="/screens/it-owner-diary-300.webp" srcset="/screens/it-owner-diary-300.webp 300w, /screens/it-owner-diary-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Diario del cane nella modalità Cane a casa: voci su veterinario, vaccinazione, farmaco, peso e passeggiata" />
-        <figcaption>Diario: veterinario, vaccinazioni, farmaci, peso e passeggiate</figcaption>
-      </figure>
-    </div>
-    <div class="grid owner-grid">
-      {ownerFeatures.map((f) => (
-        <div class="card">
-          <h3>{f.title}</h3>
-          <p>{f.text}</p>
-        </div>
-      ))}
-    </div>
-    <div class="owner-note">
-      <p><strong>Tenere i dati di un cane è gratis.</strong> Per più cani c'è Premium. I dati dei tuoi cani non vengono mai bloccati, nemmeno dopo la fine di Premium, e con un account vengono salvati automaticamente nel backup.</p>
-      <p>Attiva la modalità Cane a casa in Impostazioni, nella sezione «Come usi Trypup».</p>
-      <p class="vet-note">Trypup non sostituisce il veterinario. Per qualsiasi dubbio sulla salute del tuo cane, chiama il tuo veterinario.</p>
     </div>
   </section>
 
@@ -215,7 +190,7 @@ const ownerFeatures = [
 
   <section id="get" class="section wrap center">
     <h2 class="section-title">Scarica Trypup</h2>
-    <p class="section-sub">Trypup è disponibile per Android e iPhone. Prova a prenderti cura di un cane senza conseguenze, oppure, nella modalità Cane a casa, tieni d'occhio vaccinazioni, sverminazione e altre scadenze del tuo cane.</p>
+    <p class="section-sub">Gratis per iPhone e Android. Prova a occuparti di un cane prima di prenderne uno. E se un cane ce l'hai già, Cane a casa tiene d'occhio le sue scadenze.</p>
     <div class="store-btns">
       <a class="store-badge gp" href="https://play.google.com/store/apps/details?id=app.trypup.mobile&amp;pcampaignid=web_trypup" target="_blank" rel="noopener">
         <img src="/badges/google-play-en.png" alt="Get it on Google Play" width="478" height="142" />

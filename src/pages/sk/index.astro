@@ -1,46 +1,31 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { featureIcons } from '../../lib/featureIcons';
 
-// Ikony per oblasť → `featureIcons` (zdieľané, 1:1 z aplikácie). Poradie musí sedieť.
-const features = [
-  { title: 'GPS prechádzky', text: 'Skutočné trasy s časom, vzdialenosťou a kontrolou, že naozaj idete von.' },
-  { title: 'Denná starostlivosť', text: 'Kŕmenie, hra, čistenie, odpočinok. Štatistiky reagujú na to, ako sa staráte.' },
-  { title: 'Výcvik', text: '9 povelov s postupným odomykaním. Každé plemeno sa učí inak rýchlo.' },
-  { title: 'Zdravie a náklady', text: 'Očkovací kalendár a orientačné mesačné aj ročné náklady na psa podľa českých cien, prepočítané na vašu menu.' },
-  { title: 'Vzdelávanie', text: 'Články o adopcii, výbere útulku a otázkach, ktoré si položíte vopred.' },
-  { title: 'Spoločná starostlivosť', text: 'Psa na skúšku môžete zdieľať s rodinou a každý vidí, čo urobil ten druhý. Založenie je v Premium, pripojiť sa môžete zadarmo.' },
-];
-
-// Pes doma (2.0.0) – len funkcie, ktoré v 2.0.0 naozaj sú (bez fotiek, dokumentov, PDF
-// a zdieľania skutočného psa s rodinou). Prvá pomoc má zatiaľ jednu tému (otrava).
-const ownerFeatures = [
-  { title: 'Plán starostlivosti a pripomienky', text: 'Očkovanie, odčervenie, ochrana proti kliešťom, preventívna prehliadka aj daň za psa. Aplikácia vám pripomenie, čo je na rade, a termín si môžete pridať do kalendára.' },
-  { title: 'Denník', text: 'Veterina, očkovanie, lieky, hmotnosť, príznaky, prechádzky aj výcvik. Záznamy o psovi pokope.' },
-  { title: 'Psí pas', text: 'Čip, údaje o psovi a kontakty na opatrovanie. Digitálny opis v telefóne, úradný pas nenahrádza.' },
-  { title: 'Veterina a prvá pomoc', text: 'Domovskú veterinu zavoláte jedným ťuknutím, najbližšiu veterinu alebo pohotovosť nonstop nájdete na mape. A v prvej pomoci je opísané, čo robiť hneď, keď pes zje niečo jedovaté.' },
-  { title: 'Zdieľanie ako text', text: 'Prehľad na opatrovanie, pre veterinára alebo celý opis pošlete komukoľvek.' },
-  { title: 'Mená a meniny', text: 'Pomoc s výberom mena a pripomienka menín, narodenín aj výročia príchodu domov.' },
-];
+// Úvod s misí „Méně psů v útulcích“, překlad české stránky (zakladatel 11. 12. 2026).
+// Bez blogu a bez Party. Recenze = skutečné z App Store (CZ, 5★), přeložené.
 ---
 <Base
   title="Trypup – pes na skúšku"
-  description="Pes na skúšku: vyskúšajte si starostlivosť o virtuálneho psa ešte pred skutočným. Psa už máte? Režim Pes doma vám postráži očkovanie, odčervenie aj prehliadky."
+  description="Menej psov v útulkoch. V aplikácii Trypup si 30 dní vyskúšate starostlivosť o psa nanečisto, skôr než si zaobstaráte skutočného. Psa už máte? Režim Pes doma postráži očkovanie, odčervenie aj prehliadky."
   lang="sk"
   alt="/en/"
   pageKey="home">
   <section class="hero wrap">
-    <span class="badge">Od prípravy na psa po každodennú starostlivosť</span>
-    <h1>Pes na skúšku</h1>
-    <p class="lead"><strong>Virtuálny pes v telefóne na 30 dní.</strong> Venčenie podľa GPS, kŕmenie, výcvik aj náklady – zistíte, či na psa máte, skôr než si zaobstaráte skutočného.</p>
+    <span class="badge">Pes na skúšku na 30 dní</span>
+    <h1>Menej psov v&nbsp;útulkoch</h1>
+    <p class="lead">Preto vznikol Trypup. Mesiac sa staráte o&nbsp;psa nanečisto: chodíte s&nbsp;ním von, kŕmite ho, cvičíte ho a&nbsp;rátate, koľko stojí. O&nbsp;skutočnom psovi potom rozhodujete s&nbsp;vlastnou skúsenosťou.</p>
     <div class="cta-row">
       <a class="btn btn-primary" href="#get">Stiahnuť zadarmo</a>
       <a class="btn btn-ghost" href="#how-it-works">Ako to funguje</a>
     </div>
     <p class="hero-micro">iPhone aj Android · funguje bez účtu</p>
     <p class="hero-owner">Psa už máte? Režim <a href="#dog-at-home">Pes doma</a> vám postráži očkovanie, odčervenie aj prehliadky.</p>
+    <!-- Zmínka o reportáži ČT24 (17. 10. 2026), jen pro sk (česky rozumí). Mimo .cta-row (mobilní skript přepisuje odkazy tlačítek). -->
+    <a class="tv-mention" href="https://www.ceskatelevize.cz/porady/10441287766-studio-6-vikend/226411010121017/cast/1214781/" target="_blank" rel="noopener" title="ČT24, Studio 6 víkend, 17. 10. 2026: Ľudia môžu mať psa na skúšku vďaka aplikácii (reportáž po česky)">
+      <span class="tv-play" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M5 3.2v9.6L12.6 8z" fill="currentColor"/></svg></span>
+      <span>Natáčala o&nbsp;nás ČT24<span class="tv-sep"> · </span><strong>Pustiť reportáž (10 min, po česky)</strong></span>
+    </a>
   </section>
-
 
   {/* Vánoční kampaň 2026 (Claude Docs „Promo kampaň Trypup“). Ukáže se až s platnou cenou a po 24. 12. sama zmizí; bez JS skrytá. */}
   <section class="xmas wrap" data-xmas hidden>
@@ -51,101 +36,93 @@ const ownerFeatures = [
     </div>
   </section>
 
-  <section class="stat section">
+  {/* Slova autora z reportáže ČT24, přeložená z češtiny. */}
+  <section class="story section">
     <div class="wrap">
-      <p class="big">Psy väčšinou nekončia v útulku pre svoju povahu, ale pre <span>okolnosti na strane ľudí</span>.</p>
-      <p style="opacity:.8;margin-top:10px">Trypup vám ukáže, čo pes obnáša, ešte pred rozhodnutím – nie až po ňom.</p>
-    </div>
-  </section>
-
-  {/* Rozcestie ako v aplikácii (2.0.0): misia prvá, majitelia psov druhí. Názvy režimov 1:1 z aplikácie (sk). */}
-  <section id="two-ways" class="section wrap">
-    <h2 class="section-title">Trypup zvládne oboje</h2>
-    <p class="section-sub">Pri prvom spustení si vyberiete, čím začnete. Voľbu môžete kedykoľvek zmeniť v Nastaveniach.</p>
-    <div class="paths">
-      <a class="card path" href="#how-it-works">
-        <span class="path-kicker">O psovi ešte len premýšľate?</span>
-        <h3>Pes na skúšku</h3>
-        <p>Starajte sa 30 dní o virtuálneho psa a zistite, či je pes pre vás. Bez dôsledkov pre živé zviera.</p>
-        <span class="path-more">Ako to funguje</span>
-      </a>
-      <a class="card path" href="#dog-at-home">
-        <span class="path-kicker">Psa už máte?</span>
-        <h3>Pes doma</h3>
-        <p>Očkovanie, starostlivosť, pripomienky a prvá pomoc pre vášho psa na jednom mieste.</p>
-        <span class="path-more">Čo Pes doma dokáže</span>
-      </a>
+      <p class="story-kicker">Prečo Trypup vznikol</p>
+      <blockquote class="story-quote">
+        <p>„Dlho som premýšľal, či si domov zaobstarať psa. Máme dve malé deti a&nbsp;to rozhodovanie je zložité, lebo chodíte do práce, nemáte úplne veľa času a&nbsp;pes by nemal byť sám dlhšie ako štyri hodiny. Tak ma napadlo vyskúšať si to najprv na sebe. Hovoril som si, že by to mohlo pomôcť aj ďalším ľuďom rozhodnúť sa skôr, než si psa zaobstarajú, aby zbytočne neskončil v&nbsp;útulku, keď zistia, že naňho nemajú čas.“</p>
+        <footer>Ondřej Kliment, autor aplikácie Trypup, v&nbsp;<a href="https://www.ceskatelevize.cz/porady/10441287766-studio-6-vikend/226411010121017/cast/1214781/" target="_blank" rel="noopener">reportáži Českej televízie ČT24</a>, Studio 6 víkend, 17. 10. 2026 (po česky). Citát je preložený z&nbsp;češtiny.</footer>
+      </blockquote>
     </div>
   </section>
 
   <section id="how-it-works" class="section wrap">
-    <p class="section-kicker">Pes na skúšku</p>
-    <h2 class="section-title">Ako to funguje</h2>
-    <p class="section-sub">Tri kroky, ako keby ste sa starali naozaj.</p>
-    <div class="steps" style="max-width:680px;margin:0 auto">
-      <div class="step"><div class="num"></div><div><strong>Vyberte plemeno a pomenujte psa.</strong> <span>Dotazník vám odporučí, čo sa k vám hodí.</span></div></div>
-      <div class="step"><div class="num"></div><div><strong>Starajte sa oň každý deň.</strong> <span>Prechádzky, kŕmenie, výcvik, veterina. Nič sa nedá preskočiť.</span></div></div>
-      <div class="step"><div class="num"></div><div><strong>Zistite o sebe pravdu.</strong> <span>Po 30 dňoch dostanete vyhodnotenie a krátky záverečný test. Zvládnete rutinu aj v dňoch, keď sa vám nechce? Ak psa zanedbáte, odíde do útulku – bez dôsledkov pre živé zviera.</span></div></div>
+    <h2 class="section-title">Ako k&nbsp;tomu Trypup prispieva</h2>
+    <p class="section-sub">Psy väčšinou nekončia v&nbsp;útulku pre svoju povahu, ale pre okolnosti na strane ľudí. Preto Trypup ukazuje, čo pes obnáša, ešte pred rozhodnutím.</p>
+    <ol class="mission-list">
+      <li>
+        <h3>Skúška, ktorú neoklamete</h3>
+        <p>Prechádzky meria GPS, takže naozaj musíte ísť von. Pes chce každý deň jesť, cvičiť, odpočívať a&nbsp;občas musí aj k&nbsp;veterinárovi. Uvidíte aj to, koľko pes stojí za mesiac a&nbsp;za rok. Po 30 dňoch dostanete vyhodnotenie a&nbsp;krátky test.</p>
+      </li>
+      <li>
+        <h3>Zanedbaný pes odíde do útulku. Len v&nbsp;aplikácii</h3>
+        <p>Keď sa o&nbsp;psa niekoľko dní nestaráte, odíde a&nbsp;aplikácia vám vysvetlí, čo mu chýbalo. Potom môžete začať znova. Žiadne živé zviera to neodnesie.</p>
+      </li>
+      <li>
+        <h3>Kríženec z&nbsp;útulku je zadarmo</h3>
+        <p>Je medzi štyrmi plemenami, ktoré máte hneď k&nbsp;dispozícii. Dotazník vám odporučí plemeno podľa toho, ako žijete, a&nbsp;vždy ponúkne aj adopciu. V&nbsp;článkoch nájdete, ako vybrať útulok a&nbsp;na čo sa spýtať vopred.</p>
+      </li>
+      <li>
+        <h3>Pes je na roky. Pes doma pomôže aj potom</h3>
+        <p>Keď už psa máte, aplikácia mu postráži očkovanie, odčervenie, ochranu proti kliešťom aj prehliadky a&nbsp;záznamy o&nbsp;ňom budete mať pokope.</p>
+      </li>
+    </ol>
+  </section>
+
+  {/* Oba režimy vedle sebe: Pes na skúšku první, Pes doma druhý. „Trypup nenahrádza veterinára“ povinně u zdravotního obsahu. */}
+  <section id="in-the-app" class="section wrap modes-section">
+    <h2 class="section-title">Čo v&nbsp;aplikácii nájdete</h2>
+    <p class="section-sub">Pri prvom spustení si vyberiete, čím začnete. Prepnúť môžete kedykoľvek v&nbsp;Nastaveniach.</p>
+    <div class="modes">
+      <div class="mode">
+        <p class="mode-kicker">O&nbsp;psovi ešte len premýšľate?</p>
+        <h3>Pes na skúšku</h3>
+        <figure class="screen">
+          <img class="phone" src="/screens/sk-trial-home-300.webp" srcset="/screens/sk-trial-home-300.webp 300w, /screens/sk-trial-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Obrazovka psa na skúšku: pes Rex, výzva deň 4 z 30, výcvik na dnes a zoznam denných úloh" />
+        </figure>
+        <ul class="mode-list">
+          <li>24 plemien, z&nbsp;toho 4 zadarmo vrátane kríženca z&nbsp;útulku</li>
+          <li>Prechádzky merané cez GPS, trasa zostáva vo vašom telefóne</li>
+          <li>Kŕmenie, hra, starostlivosť o&nbsp;srsť a&nbsp;odpočinok</li>
+          <li>Výcvik 9 povelov, každé plemeno sa učí inak rýchlo</li>
+          <li>Očkovací kalendár a&nbsp;náklady na psa podľa českých cien, prepočítané na vašu menu</li>
+          <li>Kvízy, „Pravda, alebo mýtus?“ o&nbsp;plemenách a&nbsp;články o&nbsp;adopcii</li>
+          <li>Spoločná starostlivosť: jeden pes až pre 4 ľudí (založenie v&nbsp;Premium)</li>
+        </ul>
+      </div>
+      <div class="mode" id="dog-at-home">
+        <p class="mode-kicker">Psa už máte?</p>
+        <h3>Pes doma</h3>
+        <figure class="screen">
+          <img class="phone" src="/screens/sk-owner-home-300.webp" srcset="/screens/sk-owner-home-300.webp 300w, /screens/sk-owner-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Obrazovka Pes doma: Bára a to, čo ju čaká dnes a čoskoro (ochrana proti kliešťom a blchám, očkovanie, odčervenie, preventívna prehliadka), denník, Psí pas, plán starostlivosti a prvá pomoc" />
+        </figure>
+        <ul class="mode-list">
+          <li>Plán starostlivosti s&nbsp;pripomienkami: očkovanie, odčervenie, kliešte, prehliadka</li>
+          <li>Očkovací preukaz načítate z&nbsp;fotky</li>
+          <li>Denník: veterina, lieky, hmotnosť, príznaky aj prechádzky</li>
+          <li>Psí pas s&nbsp;čipom a&nbsp;kontaktmi na opatrovanie</li>
+          <li>Veterina na jedno ťuknutie, pohotovosť na mape a&nbsp;prvá pomoc</li>
+          <li>Mená, meniny a&nbsp;výročie príchodu domov</li>
+        </ul>
+        <p class="mode-note"><strong>Záznamy o&nbsp;jednom psovi zadarmo.</strong> Údaje vašich psov sa nikdy nezamknú, ani po skončení Premium.</p>
+        <p class="mode-note vet-note">Trypup nenahrádza veterinára. Pri akejkoľvek pochybnosti o&nbsp;zdraví psa zavolajte na svoju veterinu.</p>
+      </div>
     </div>
   </section>
 
-  <section class="section wrap">
-    <h2 class="section-title">Ako to vyzerá v aplikácii</h2>
-    <p class="section-sub">Skutočné obrazovky z aplikácie Trypup.</p>
-    <div class="screens">
-      <figure class="screen">
-        <img class="phone" src="/screens/sk-trial-home-300.webp" srcset="/screens/sk-trial-home-300.webp 300w, /screens/sk-trial-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Obrazovka psa na skúšku: pes Rex, výzva deň 4 z 30, výcvik na dnes a zoznam denných úloh" />
-        <figcaption>Pes na skúšku: denné úlohy a priebeh 30-dňovej výzvy</figcaption>
+  {/* Skutečné recenze z App Store (CZ, 5★), přeložené, bez přezdívek autorů. */}
+  <section class="section wrap voices-section">
+    <h2 class="section-title">Čo píšu ľudia o&nbsp;aplikácii Trypup</h2>
+    <div class="voices">
+      <figure class="voice">
+        <blockquote>„…dlho sme premýšľali, či si zaobstarať psa, a&nbsp;táto aplikácia nám s&nbsp;tým strašne pomohla.“</blockquote>
+        <figcaption>Recenzia v&nbsp;App Store, 5 hviezdičiek, preložená z&nbsp;češtiny</figcaption>
       </figure>
-      <figure class="screen">
-        <img class="phone" src="/screens/sk-trial-walk-300.webp" srcset="/screens/sk-trial-walk-300.webp 300w, /screens/sk-trial-walk-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Obrazovka prechádzky v aplikácii Trypup: čas, prejdená vzdialenosť a splnený cieľ" />
-        <figcaption>Prechádzka: skutočná trasa meraná cez GPS</figcaption>
+      <figure class="voice">
+        <blockquote>„Odporúčam všetkým záujemcom o&nbsp;psa!“</blockquote>
+        <figcaption>Recenzia v&nbsp;App Store, 5 hviezdičiek, preložená z&nbsp;češtiny</figcaption>
       </figure>
-    </div>
-  </section>
-
-  <section class="section wrap">
-    <p class="section-kicker">Pes na skúšku</p>
-    <h2 class="section-title">Čo si vyskúšate</h2>
-    <p class="section-sub">Realistická simulácia starostlivosti – od prechádzok až po náklady.</p>
-    <div class="grid">
-      {features.map((f, i) => (
-        <div class="card">
-          <div class="feat-icon" set:html={featureIcons[i]} />
-          <h3>{f.title}</h3>
-          <p>{f.text}</p>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  {/* Pes doma (2.0.0). „Trypup nenahrádza veterinára“ povinne pri zdravotnom obsahu; „Záznamy o jednom psovi zadarmo.“ = schválená veta (store sk). */}
-  <section id="dog-at-home" class="section wrap owner">
-    <p class="section-kicker">Novinka vo verzii 2.0</p>
-    <h2 class="section-title">Psa už máte? Pes doma</h2>
-    <p class="section-sub">Starostlivosť o vášho skutočného psa na jednom mieste: očkovanie, odčervenie, prehliadky a pripomienky, aby vám nič neušlo.</p>
-    <div class="screens">
-      <figure class="screen">
-        <img class="phone" src="/screens/sk-owner-home-300.webp" srcset="/screens/sk-owner-home-300.webp 300w, /screens/sk-owner-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Obrazovka Pes doma: Bára a to, čo ju čaká dnes a čoskoro (ochrana proti kliešťom a blchám, očkovanie, odčervenie, preventívna prehliadka), denník, Psí pas, plán starostlivosti a prvá pomoc" />
-        <figcaption>Dnes a čoskoro: čo vášho psa čaká</figcaption>
-      </figure>
-      <figure class="screen">
-        <img class="phone" src="/screens/sk-owner-diary-300.webp" srcset="/screens/sk-owner-diary-300.webp 300w, /screens/sk-owner-diary-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Denník psa v režime Pes doma: záznamy o veterine, očkovaní, lieku, hmotnosti a prechádzke" />
-        <figcaption>Denník: veterina, očkovanie, lieky, hmotnosť aj prechádzky</figcaption>
-      </figure>
-    </div>
-    <div class="grid owner-grid">
-      {ownerFeatures.map((f) => (
-        <div class="card">
-          <h3>{f.title}</h3>
-          <p>{f.text}</p>
-        </div>
-      ))}
-    </div>
-    <div class="owner-note">
-      <p><strong>Záznamy o jednom psovi zadarmo.</strong> Pre viac psov je tu Premium. Údaje vašich psov sa nikdy nezamknú, ani po skončení Premium, a s účtom sa automaticky zálohujú.</p>
-      <p>Režim Pes doma zapnete pri prvom spustení voľbou „Psa už mám“ alebo kedykoľvek v Nastaveniach v časti „Ako používaš Trypup“.</p>
-      <p class="vet-note">Trypup nenahrádza veterinára. Pri akejkoľvek pochybnosti o zdraví psa zavolajte na svoju veterinu.</p>
     </div>
   </section>
 
@@ -225,7 +202,7 @@ const ownerFeatures = [
 
   <section id="get" class="section wrap center">
     <h2 class="section-title">Stiahnuť Trypup</h2>
-    <p class="section-sub">Trypup je pre Android aj iPhone. Vyskúšajte si starostlivosť o psa nanečisto alebo si v režime Pes doma strážte očkovanie, odčervenie a ďalšie termíny svojho psa.</p>
+    <p class="section-sub">Zadarmo pre iPhone aj Android. Vyskúšajte si starostlivosť o&nbsp;psa skôr, než si ho zaobstaráte. A&nbsp;keď už psa máte, Pes doma vám postráži jeho termíny.</p>
     <div class="store-btns">
       <a class="store-badge gp" href="https://play.google.com/store/apps/details?id=app.trypup.mobile&amp;pcampaignid=web_trypup" target="_blank" rel="noopener">
         <img src="/badges/google-play-en.png" alt="Get it on Google Play" width="478" height="142" />

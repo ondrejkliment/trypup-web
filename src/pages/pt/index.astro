@@ -1,38 +1,20 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { featureIcons } from '../../lib/featureIcons';
 
-// Ícones por área → `featureIcons` (partilhados, 1:1 com a app). A ordem tem de coincidir.
-const features = [
-  { title: 'Passeios com GPS', text: 'Percursos reais com tempo, distância e uma verificação anti-fraude de que saiu mesmo de casa.' },
-  { title: 'Cuidados diários', text: 'Alimentação, brincadeiras, higiene, descanso. As estatísticas reagem à forma como cuida do cão.' },
-  { title: 'Treino', text: '9 comandos com desbloqueios progressivos. Cada raça aprende ao seu próprio ritmo.' },
-  { title: 'Saúde e custos', text: 'Calendário de vacinação e custos mensais e anuais estimados do cão, com base em preços checos (convertidos).' },
-  { title: 'Aprender', text: 'Artigos sobre adoção, como escolher um abrigo e as perguntas a fazer antes de decidir.' },
-  { title: 'Cuidado partilhado', text: 'Pode partilhar o cão à experiência com a família e cada um vê o que o outro fez. Iniciar o cuidado partilhado faz parte do Premium; juntar-se é gratuito.' },
-];
-
-// Cão em casa (2.0.0) — apenas funções que existem mesmo na 2.0.0 (sem fotos, documentos, PDF
-// nem partilha do cão real com a família). Os primeiros socorros têm, para já, um tema (intoxicação).
-const ownerFeatures = [
-  { title: 'Plano de cuidados e lembretes', text: 'Vacinação, desparasitação, proteção contra carraças e pulgas, consulta de rotina e os seus próprios lembretes, por exemplo para a taxa do cão, onde exista. A aplicação lembra-lhe o que está para breve e pode adicionar a data ao calendário.' },
-  { title: 'Diário', text: 'Veterinário, vacinas, medicamentos, peso, sintomas, passeios e treino. Os registos do seu cão todos juntos.' },
-  { title: 'Passaporte do cão', text: 'Chip, dados do cão e contactos para quem cuida dele. Uma cópia digital no telemóvel, que não substitui o passaporte oficial.' },
-  { title: 'Veterinário e primeiros socorros', text: 'Ligue ao veterinário habitual com um toque e encontre no mapa o veterinário mais próximo ou a urgência 24 horas. E, nos primeiros socorros, está explicado o que fazer de imediato se o cão comer algo tóxico.' },
-  { title: 'Partilha como texto', text: 'Envie a quem quiser um resumo para quem cuida do cão, para o veterinário ou a cópia completa.' },
-  { title: 'Nomes e dias do nome', text: 'Uma ajuda para escolher o nome e um lembrete do dia do nome, do aniversário e do dia da chegada a casa.' },
-];
+// Úvod s misí „Méně psů v útulcích“ podle schváleného českého originálu (src/pages/index.astro, 12/2026).
+// Struktura: mise → slova autora z ČT24 → jak Trypup přispívá → oba režimy → recenze → zdarma/Premium → otázky.
+// Citát i recenze přeložené z češtiny (uvedeno u nich). O darech útulkům nic, Parta tu není. Evropská portugalština.
 ---
 <Base
   title="Trypup — um cão à experiência"
-  description="Um cão à experiência: experimente cuidar de um cão virtual antes de ter um real. Já tem um cão? «Cão em casa» acompanha vacinas, desparasitação e consultas."
+  description="Menos cães nos abrigos. Com a Trypup, experimenta durante 30 dias cuidar de um cão antes de ter um a sério. Já tem um cão? O modo Cão em casa acompanha vacinas, desparasitação e consultas."
   lang="pt"
   alt="/en/"
   pageKey="home">
   <section class="hero wrap">
-    <span class="badge">Da decisão aos cuidados diários</span>
-    <h1>Um cão à experiência</h1>
-    <p class="lead"><strong>Um cão virtual no telemóvel durante 30 dias.</strong> Passeios com GPS, alimentação, treino e custos — descubra se um cão é para si antes de ter um de verdade.</p>
+    <span class="badge">Um cão à experiência durante 30 dias</span>
+    <h1>Menos cães nos abrigos</h1>
+    <p class="lead">Foi para isso que a Trypup nasceu. Durante um mês, cuida de um cão à experiência: leva-o à rua, dá-lhe de comer, treina-o e faz as contas ao que custa. Assim, quando decidir sobre um cão a sério, já o faz com experiência própria.</p>
     <div class="cta-row">
       <a class="btn btn-primary" href="#get">Descarregar grátis</a>
       <a class="btn btn-ghost" href="#how-it-works">Como funciona</a>
@@ -41,101 +23,94 @@ const ownerFeatures = [
     <p class="hero-owner">Já tem um cão? O modo <a href="#dog-at-home">Cão em casa</a> acompanha as vacinas, a desparasitação e as consultas de rotina.</p>
   </section>
 
-  <section class="stat section">
+  {/* Slova autora z reportáže ČT24 (přepis vysílání), přeloženo z češtiny. */}
+  <section class="story section">
     <div class="wrap">
-      <p class="big">Na maior parte das vezes, um cão não vai parar a um abrigo por causa do seu temperamento, mas por causa das <span>circunstâncias dos donos</span>.</p>
-      <p style="opacity:.8;margin-top:10px">A Trypup mostra-lhe o que um cão exige antes da decisão — não depois.</p>
-    </div>
-  </section>
-
-  {/* Bifurcação como na app (2.0.0): primeiro a missão, depois quem já tem cão. Nomes dos modos 1:1 com a app. */}
-  <section id="two-ways" class="section wrap">
-    <h2 class="section-title">A Trypup faz as duas coisas</h2>
-    <p class="section-sub">Escolha por onde começar. Pode mudar esta escolha quando quiser nas Definições.</p>
-    <div class="paths">
-      <a class="card path" href="#how-it-works">
-        <span class="path-kicker">Ainda está a pensar em ter um cão?</span>
-        <h3>Um cão à experiência</h3>
-        <p>Cuide de um cão virtual durante 30 dias e descubra se um cão é para si. Sem consequências para um animal real.</p>
-        <span class="path-more">Como funciona</span>
-      </a>
-      <a class="card path" href="#dog-at-home">
-        <span class="path-kicker">Já tem um cão?</span>
-        <h3>Cão em casa</h3>
-        <p>Vacinas, cuidados, lembretes e primeiros socorros para o seu cão, num só lugar.</p>
-        <span class="path-more">O que faz o modo Cão em casa</span>
-      </a>
+      <p class="story-kicker">Porque nasceu a Trypup</p>
+      <blockquote class="story-quote">
+        <p>«Andei muito tempo a pensar se havia de ter um cão em casa. Temos dois filhos pequenos e é uma decisão difícil, porque vamos trabalhar, não temos assim tanto tempo e um cão não devia ficar sozinho mais de quatro horas. Então lembrei-me de experimentar primeiro comigo. Pensei que isso também podia ajudar outras pessoas a decidir antes de terem um cão, para que ele não acabe num abrigo sem necessidade quando percebem que não têm tempo para ele.»</p>
+        <footer>Ondřej Kliment, criador da Trypup, numa <a href="https://www.ceskatelevize.cz/porady/10441287766-studio-6-vikend/226411010121017/cast/1214781/" target="_blank" rel="noopener">reportagem da Televisão Checa ČT24</a>, Studio 6 víkend, 17 de outubro de 2026 (em checo, citação traduzida)</footer>
+      </blockquote>
     </div>
   </section>
 
   <section id="how-it-works" class="section wrap">
-    <p class="section-kicker">Um cão à experiência</p>
-    <h2 class="section-title">Como funciona</h2>
-    <p class="section-sub">Três passos, como se cuidasse de um cão a sério.</p>
-    <div class="steps" style="max-width:680px;margin:0 auto">
-      <div class="step"><div class="num"></div><div><strong>Escolha uma raça e dê nome ao seu cão.</strong> <span>Um questionário recomenda a raça que melhor se adapta a si.</span></div></div>
-      <div class="step"><div class="num"></div><div><strong>Cuide dele todos os dias.</strong> <span>Passeios, alimentação, treino, veterinário. Nada pode ser ignorado.</span></div></div>
-      <div class="step"><div class="num"></div><div><strong>Descubra a verdade sobre si.</strong> <span>Ao fim de 30 dias, recebe uma avaliação e um breve teste final. Consegue manter a rotina mesmo nos dias em que não lhe apetece? Se descuidar o cão, ele vai para um abrigo — sem consequências para um animal real.</span></div></div>
+    <h2 class="section-title">Como é que a Trypup ajuda</h2>
+    <p class="section-sub">Na maior parte das vezes, um cão não vai parar a um abrigo pelo seu temperamento, mas por circunstâncias que dependem das pessoas. Por isso, a Trypup mostra-lhe o que implica ter um cão antes de decidir.</p>
+    <ol class="mission-list">
+      <li>
+        <h3>Uma experiência sem atalhos</h3>
+        <p>Os passeios são medidos por GPS, por isso tem mesmo de sair à rua. Todos os dias o cão precisa de comer, treinar e descansar, e de vez em quando de ir ao veterinário. Também vai ver quanto custa um cão por mês e por ano. Ao fim de 30 dias, recebe uma avaliação e faz um breve teste.</p>
+      </li>
+      <li>
+        <h3>O cão descuidado vai para um abrigo. Só na aplicação</h3>
+        <p>Se não cuidar do cão durante alguns dias, ele vai-se embora e a aplicação explica o que lhe faltou. Depois pode recomeçar. Nenhum animal de verdade sofre com isso.</p>
+      </li>
+      <li>
+        <h3>O rafeiro de abrigo é gratuito</h3>
+        <p>É uma das quatro raças que tem logo disponíveis. Um questionário recomenda-lhe uma raça de acordo com a sua forma de viver e propõe sempre também a adoção. Nos artigos, fica a saber como escolher um abrigo e o que perguntar antes.</p>
+      </li>
+      <li>
+        <h3>Um cão é para muitos anos. O modo Cão em casa ajuda também depois</h3>
+        <p>Quando já tem um cão, a aplicação acompanha as vacinas, a desparasitação, a proteção contra carraças e as consultas de rotina, e tem os registos dele todos juntos.</p>
+      </li>
+    </ol>
+  </section>
+
+  {/* Oba režimy vedle sebe: mise (Um cão à experiência) první, majitelé psů (Cão em casa) druzí.
+      „A Trypup não substitui o veterinário“ povinně u zdravotního obsahu. */}
+  <section id="in-the-app" class="section wrap modes-section">
+    <h2 class="section-title">O que encontra na aplicação</h2>
+    <p class="section-sub">Na primeira vez que abre a aplicação, escolhe por onde começar. Pode mudar quando quiser nas Definições.</p>
+    <div class="modes">
+      <div class="mode">
+        <p class="mode-kicker">Ainda está a pensar em ter um cão?</p>
+        <h3>Um cão à experiência</h3>
+        <figure class="screen">
+          <img class="phone" src="/screens/pt-trial-home-300.webp" srcset="/screens/pt-trial-home-300.webp 300w, /screens/pt-trial-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Ecrã do cão à experiência: o cão Rex, desafio no dia 4 de 30, treino de hoje e lista de tarefas diárias" />
+        </figure>
+        <ul class="mode-list">
+          <li>24 raças, 4 delas gratuitas, incluindo o rafeiro de abrigo</li>
+          <li>Passeios medidos por GPS, o percurso fica no seu telemóvel</li>
+          <li>Alimentação, brincadeira, cuidados com o pelo e descanso</li>
+          <li>Treino de 9 comandos, cada raça aprende ao seu ritmo</li>
+          <li>Calendário de vacinação e custos do cão com base em preços checos (convertidos)</li>
+          <li>Quizzes, «Verdade ou mito?» sobre raças e artigos sobre adoção</li>
+          <li>Cuidado partilhado: um cão para até 4 pessoas (iniciá-lo faz parte do Premium)</li>
+        </ul>
+      </div>
+      <div class="mode" id="dog-at-home">
+        <p class="mode-kicker">Já tem um cão?</p>
+        <h3>Cão em casa</h3>
+        <figure class="screen">
+          <img class="phone" src="/screens/pt-owner-home-300.webp" srcset="/screens/pt-owner-home-300.webp 300w, /screens/pt-owner-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Ecrã do modo Cão em casa: Kika, o que está previsto para hoje e em breve (proteção contra carraças e pulgas, vacinação, desparasitação, consulta de rotina), diário, passaporte do cão, plano de cuidados e primeiros socorros" />
+        </figure>
+        <ul class="mode-list">
+          <li>Plano de cuidados com lembretes: vacinas, desparasitação, carraças, consulta de rotina</li>
+          <li>Pode ler o boletim de vacinas a partir de uma foto</li>
+          <li>Diário: veterinário, medicamentos, peso, sintomas e passeios</li>
+          <li>Passaporte do cão com chip e contactos para quem cuida dele</li>
+          <li>O veterinário à distância de um toque, urgências no mapa e primeiros socorros</li>
+          <li>Nomes, dia do nome e aniversário da chegada a casa</li>
+        </ul>
+        <p class="mode-note"><strong>Os registos de um cão são gratuitos.</strong> Os dados dos seus cães nunca ficam bloqueados, nem quando o Premium termina.</p>
+        <p class="mode-note vet-note">A Trypup não substitui o veterinário. Se tiver qualquer dúvida sobre a saúde do seu cão, ligue ao seu veterinário.</p>
+      </div>
     </div>
   </section>
 
-  <section class="section wrap">
-    <h2 class="section-title">Como é na aplicação</h2>
-    <p class="section-sub">Ecrãs reais da aplicação Trypup.</p>
-    <div class="screens">
-      <figure class="screen">
-        <img class="phone" src="/screens/pt-trial-home-300.webp" srcset="/screens/pt-trial-home-300.webp 300w, /screens/pt-trial-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Ecrã do cão à experiência: o cão Rex, desafio no dia 4 de 30, treino de hoje e lista de tarefas diárias" />
-        <figcaption>Um cão à experiência: tarefas diárias e progresso do desafio de 30 dias</figcaption>
+  {/* Skutečné recenze z App Store (CZ, 5★), přeložené z češtiny, bez přezdívek autorů. */}
+  <section class="section wrap voices-section">
+    <h2 class="section-title">O que as pessoas dizem da Trypup</h2>
+    <div class="voices">
+      <figure class="voice">
+        <blockquote>«…andávamos há muito tempo a pensar em ter um cão e esta aplicação ajudou-nos imenso.»</blockquote>
+        <figcaption>Avaliação na App Store, 5 estrelas, traduzida do checo</figcaption>
       </figure>
-      <figure class="screen">
-        <img class="phone" src="/screens/pt-trial-walk-300.webp" srcset="/screens/pt-trial-walk-300.webp 300w, /screens/pt-trial-walk-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Ecrã de passeio na aplicação Trypup: tempo, distância percorrida e objetivo alcançado" />
-        <figcaption>Passeio: um percurso real medido por GPS</figcaption>
+      <figure class="voice">
+        <blockquote>«Recomendo a todos os que querem ter um cão!»</blockquote>
+        <figcaption>Avaliação na App Store, 5 estrelas, traduzida do checo</figcaption>
       </figure>
-    </div>
-  </section>
-
-  <section class="section wrap">
-    <p class="section-kicker">Um cão à experiência</p>
-    <h2 class="section-title">O que vai experimentar</h2>
-    <p class="section-sub">Uma simulação realista dos cuidados — dos passeios aos custos.</p>
-    <div class="grid">
-      {features.map((f, i) => (
-        <div class="card">
-          <div class="feat-icon" set:html={featureIcons[i]} />
-          <h3>{f.title}</h3>
-          <p>{f.text}</p>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  {/* Cão em casa (2.0.0). «A Trypup não substitui o veterinário» é obrigatório junto ao conteúdo de saúde; «Os registos de um cão são gratuitos.» = frase aprovada da loja. */}
-  <section id="dog-at-home" class="section wrap owner">
-    <p class="section-kicker">Novo na versão 2.0</p>
-    <h2 class="section-title">Já tem um cão? Cão em casa</h2>
-    <p class="section-sub">Os cuidados do seu cão real num só lugar: vacinas, desparasitação, consultas de rotina e lembretes, para que nada lhe escape.</p>
-    <div class="screens">
-      <figure class="screen">
-        <img class="phone" src="/screens/pt-owner-home-300.webp" srcset="/screens/pt-owner-home-300.webp 300w, /screens/pt-owner-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Ecrã do modo Cão em casa: Kika, o que está previsto para hoje e em breve (proteção contra carraças e pulgas, vacinação, desparasitação, consulta de rotina), diário, passaporte do cão, plano de cuidados e primeiros socorros" />
-        <figcaption>Hoje e em breve: o que espera o seu cão</figcaption>
-      </figure>
-      <figure class="screen">
-        <img class="phone" src="/screens/pt-owner-diary-300.webp" srcset="/screens/pt-owner-diary-300.webp 300w, /screens/pt-owner-diary-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Diário do cão no modo Cão em casa: registos de veterinário, vacina, medicamento, peso e passeio" />
-        <figcaption>Diário: veterinário, vacinas, medicamentos, peso e passeios</figcaption>
-      </figure>
-    </div>
-    <div class="grid owner-grid">
-      {ownerFeatures.map((f) => (
-        <div class="card">
-          <h3>{f.title}</h3>
-          <p>{f.text}</p>
-        </div>
-      ))}
-    </div>
-    <div class="owner-note">
-      <p><strong>Os registos de um cão são gratuitos.</strong> Para mais cães, existe o Premium. Os dados dos seus cães nunca ficam bloqueados, nem quando o Premium termina, e, com uma conta, ficam guardados automaticamente numa cópia de segurança.</p>
-      <p>Ative o modo «Cão em casa» nas Definições, na secção «Como usas o Trypup».</p>
-      <p class="vet-note">A Trypup não substitui o veterinário. Se tiver qualquer dúvida sobre a saúde do seu cão, ligue ao seu veterinário.</p>
     </div>
   </section>
 
@@ -215,7 +190,7 @@ const ownerFeatures = [
 
   <section id="get" class="section wrap center">
     <h2 class="section-title">Descarregue a Trypup</h2>
-    <p class="section-sub">A Trypup está disponível para Android e iPhone. Experimente cuidar de um cão sem consequências ou acompanhe, no modo «Cão em casa», as vacinas, a desparasitação e outras datas do seu cão.</p>
+    <p class="section-sub">Grátis para iPhone e Android. Experimente cuidar de um cão antes de ter um. E, se já tem um cão, o modo Cão em casa não deixa escapar as datas dele.</p>
     <div class="store-btns">
       <a class="store-badge gp" href="https://play.google.com/store/apps/details?id=app.trypup.mobile&amp;pcampaignid=web_trypup" target="_blank" rel="noopener">
         <img src="/badges/google-play-en.png" alt="Get it on Google Play" width="478" height="142" />
