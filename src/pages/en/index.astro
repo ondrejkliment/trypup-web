@@ -1,141 +1,115 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { featureIcons } from '../../lib/featureIcons';
 
-// Ikony per oblast → `featureIcons` (sdílené, 1:1 z aplikace). Pořadí musí sedět.
-const features = [
-  { title: 'GPS walks', text: 'Real routes with time, distance and an anti-cheat check that you actually went out.' },
-  { title: 'Daily care', text: 'Feeding, play, grooming, rest. Stats react to how well you care.' },
-  { title: 'Training', text: '9 commands with progressive unlocks. Each breed learns at its own pace.' },
-  { title: 'Health & costs', text: 'Vaccination schedule and estimated monthly and yearly dog costs, based on Czech prices (converted).' },
-  { title: 'Education', text: 'Articles on adoption, choosing a shelter and the questions to ask yourself first.' },
-  { title: 'Co-ownership', text: 'You can share the dog on trial with your family, and everyone sees what the others have done. Starting it is Premium, joining is free.' },
-];
-
-// Dog at home (2.0.0) – jen funkce, které ve 2.0.0 opravdu jsou (bez fotek, dokumentů, PDF
-// a sdílení skutečného psa s rodinou). První pomoc má zatím jedno téma (otrava).
-const ownerFeatures = [
-  { title: 'Care plan and reminders', text: 'Vaccinations, deworming, tick and flea protection, a preventive health check, plus your own reminders, such as a dog tax where one applies. The app reminds you what is coming up, and you can add the date to your calendar.' },
-  { title: 'Diary', text: 'Vet visits, vaccinations, medication, weight, symptoms, walks and training. Your dog\'s records in one place.' },
-  { title: 'Dog passport', text: 'Microchip, your dog\'s details and contacts for pet sitters. A digital copy on your phone; it doesn\'t replace the official passport.' },
-  { title: 'Vet and first aid', text: 'Call your home vet with one tap, and find the nearest vet or a 24/7 emergency vet on the map. First aid explains what to do right away if your dog eats something poisonous.' },
-  { title: 'Share as text', text: 'Send an overview for a pet sitter, one for a vet, or the full copy to anyone.' },
-  { title: 'Names and name days', text: 'Help choosing a name, and reminders of your dog\'s name day, birthday and the anniversary of coming home.' },
-];
+// Úvod s misí „Méně psů v útulcích“ (zakladatel 11.–12. 12. 2026), stejná struktura jako cs (src/pages/index.astro).
+// Citát autora = přeložená slova z reportáže ČT24; recenze = přeložené české recenze z App Store, bez jmen.
+// Zmínka o ČT24 v úvodu jen cs/sk (reportáž je česky); tady jen odkaz u citátu.
 ---
 <Base
   title="Trypup — a dog on trial"
-  description="Dog on trial: try caring for a virtual dog before you get a real one. Already have a dog? Dog at home keeps track of vaccinations, deworming and health checks."
+  description="Fewer dogs in shelters. With Trypup you try caring for a dog for 30 days before you get a real one. Already have a dog? Dog at home keeps track of vaccinations, deworming and health checks."
   lang="en"
   alt="/"
   pageKey="home">
   <section class="hero wrap">
-    <span class="badge" data-cms="home.en.hero.badge">From getting ready for a dog to everyday care</span>
-    <h1 data-cms="home.en.hero.title">A dog on trial</h1>
-    <p class="lead" data-cms="home.en.hero.lead"><strong>A virtual dog on your phone for 30 days.</strong> GPS walks, feeding, training and costs — find out if a dog is right for you before you get a real one.</p>
+    <span class="badge" data-cms="home.en.hero.badge">A 30-day dog on trial</span>
+    <h1 data-cms="home.en.hero.title">Fewer dogs in shelters</h1>
+    <p class="lead" data-cms="home.en.hero.lead">That's why Trypup exists. For a month you look after a dog for practice: you take it out, feed it, train it and add up what it costs. Then you decide about a real dog from your own experience.</p>
     <div class="cta-row">
       <a class="btn btn-primary" href="#get" data-cms="home.en.hero.ctaPrimary">Download for free</a>
       <a class="btn btn-ghost" href="#how-it-works" data-cms="home.en.hero.ctaGhost">How it works</a>
     </div>
     <p class="hero-micro">iPhone and Android · works without an account</p>
-    <p class="hero-owner">Already have a dog? <a href="#dog-at-home">Dog at home</a> mode keeps track of vaccinations, deworming and health checks for you.</p>
+    <p class="hero-owner">Already have a dog? <a href="#dog-at-home">Dog at home</a> mode keeps track of its vaccinations, deworming and health checks.</p>
   </section>
 
-  <section class="stat section">
+  {/* Slova autora z reportáže ČT24 (přeloženo z češtiny). */}
+  <section class="story section">
     <div class="wrap">
-      <p class="big" data-cms="home.en.stat.big">Dogs mostly end up in shelters not because of their temperament, but because of <span>their owners' circumstances</span>.</p>
-      <p style="opacity:.8;margin-top:10px" data-cms="home.en.stat.sub">Trypup lets you find out what a dog really takes before you decide — not after.</p>
-    </div>
-  </section>
-
-  {/* Rozcestí jako v aplikaci (2.0.0): mise první, majitelé psů druzí. Názvy režimů 1:1 z aplikace (mode.trial / mode.owner). */}
-  <section id="two-ways" class="section wrap">
-    <h2 class="section-title">Trypup does both</h2>
-    <p class="section-sub">When you first open the app, you choose where to start. You can change this any time in Settings.</p>
-    <div class="paths">
-      <a class="card path" href="#how-it-works">
-        <span class="path-kicker">Still thinking about getting a dog?</span>
-        <h3>Dog on trial</h3>
-        <p>Look after a virtual dog for 30 days and find out if a dog is right for you. With no consequences for a living animal.</p>
-        <span class="path-more">How it works</span>
-      </a>
-      <a class="card path" href="#dog-at-home">
-        <span class="path-kicker">Already have a dog?</span>
-        <h3>Dog at home</h3>
-        <p>Vaccinations, care, reminders and first aid for your dog in one place.</p>
-        <span class="path-more">What Dog at home does</span>
-      </a>
+      <p class="story-kicker">Why Trypup exists</p>
+      <blockquote class="story-quote">
+        <p data-cms="home.en.story.quote">“For a long time I wondered whether to get a dog. We have two small children, and the decision is hard: you go to work, you don't have that much time, and a dog shouldn't be left alone for more than four hours. So I thought I'd try it on myself first. I thought it could also help other people decide before they get a dog, so that it doesn't end up in a shelter for nothing when they find out they don't have time for it.”</p>
+        <footer>Ondřej Kliment, creator of Trypup, in a <a href="https://www.ceskatelevize.cz/porady/10441287766-studio-6-vikend/226411010121017/cast/1214781/" target="_blank" rel="noopener">report by Czech Television ČT24</a> (Studio 6 víkend, 17 October 2026, in Czech). Translated from Czech.</footer>
+      </blockquote>
     </div>
   </section>
 
   <section id="how-it-works" class="section wrap">
-    <p class="section-kicker">Dog on trial</p>
-    <h2 class="section-title" data-cms="home.en.how.title">How it works</h2>
-    <p class="section-sub" data-cms="home.en.how.sub">Three steps, just like caring for a real dog.</p>
-    <div class="steps" style="max-width:680px;margin:0 auto">
-      <div class="step"><div class="num"></div><div><strong data-cms="home.en.how.step1title">Pick a breed and name your dog.</strong> <span data-cms="home.en.how.step1text">A questionnaire recommends what fits you.</span></div></div>
-      <div class="step"><div class="num"></div><div><strong data-cms="home.en.how.step2title">Care for it every day.</strong> <span data-cms="home.en.how.step2text">Walks, feeding, training, vet. No cutting corners.</span></div></div>
-      <div class="step"><div class="num"></div><div><strong data-cms="home.en.how.step3title">Learn the truth about yourself.</strong> <span data-cms="home.en.how.step3text">After 30 days you get an evaluation and a short final quiz. Can you keep the routine even on days you don't feel like it? Neglect the dog and it goes to a shelter — with no consequences for a living animal.</span></div></div>
+    <h2 class="section-title" data-cms="home.en.how.title">How Trypup helps</h2>
+    <p class="section-sub" data-cms="home.en.how.sub">Dogs mostly end up in shelters not because of their temperament, but because of their owners' circumstances. So Trypup shows you what a dog takes before you decide.</p>
+    <ol class="mission-list">
+      <li>
+        <h3>A trial you can't cut corners on</h3>
+        <p>Walks are measured by GPS, so you really have to go out. Every day the dog needs food, training, rest and now and then a vet visit. You'll also see what a dog costs per month and per year. After 30 days you get an evaluation and a short quiz.</p>
+      </li>
+      <li>
+        <h3>A neglected dog goes to a shelter. Only in the app</h3>
+        <p>If you don't look after the dog for several days, it leaves, and the app explains what it was missing. Then you can start again. No living animal pays for it.</p>
+      </li>
+      <li>
+        <h3>The Shelter Mix is free</h3>
+        <p>It's one of the four breeds you can pick right away. A questionnaire recommends a breed that fits the way you live, and it always suggests adoption too. The articles explain how to choose a shelter and what to ask before you go.</p>
+      </li>
+      <li>
+        <h3>A dog is for years. Dog at home helps after that too</h3>
+        <p>Once you have a dog, the app keeps track of its vaccinations, deworming, tick protection and health checks, and keeps its records in one place.</p>
+      </li>
+    </ol>
+  </section>
+
+  {/* Oba režimy vedle sebe: Dog on trial první, Dog at home druhý. „Trypup does not replace a vet“ povinně u zdravotního obsahu. */}
+  <section id="in-the-app" class="section wrap modes-section">
+    <h2 class="section-title">What's in the app</h2>
+    <p class="section-sub">When you first open the app, you choose where to start. You can switch any time in Settings.</p>
+    <div class="modes">
+      <div class="mode">
+        <p class="mode-kicker">Still thinking about a dog?</p>
+        <h3>Dog on trial</h3>
+        <figure class="screen">
+          <img class="phone" src="/screens/en-trial-home-300.webp" srcset="/screens/en-trial-home-300.webp 300w, /screens/en-trial-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Dog on trial screen: Rex the dog, challenge day 4 of 30, today's training and the list of daily tasks" />
+        </figure>
+        <ul class="mode-list">
+          <li>24 breeds, 4 of them free, including the Shelter Mix</li>
+          <li>Walks measured by GPS; your route stays on your phone</li>
+          <li>Feeding, play, grooming and rest</li>
+          <li>Training with 9 commands; each breed learns at its own pace</li>
+          <li>Vaccination schedule and dog costs based on Czech prices (converted)</li>
+          <li>Quizzes, “True or myth?” about breeds, and articles on adoption</li>
+          <li>Shared care: one dog for up to 4 people (starting it is Premium)</li>
+        </ul>
+      </div>
+      <div class="mode" id="dog-at-home">
+        <p class="mode-kicker">Already have a dog?</p>
+        <h3>Dog at home</h3>
+        <figure class="screen">
+          <img class="phone" src="/screens/en-owner-home-300.webp" srcset="/screens/en-owner-home-300.webp 300w, /screens/en-owner-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Dog at home screen: Bella, what's coming up today and soon (tick and flea protection, vaccination, deworming, health check), diary, dog passport, care plan and first aid" />
+        </figure>
+        <ul class="mode-list">
+          <li>A care plan with reminders: vaccinations, deworming, ticks, health checks</li>
+          <li>Read the vaccination booklet from a photo</li>
+          <li>Diary: vet visits, medication, weight, symptoms and walks</li>
+          <li>Dog passport with the microchip number and contacts for pet sitters</li>
+          <li>Your vet one tap away, emergency vets on the map and first aid</li>
+          <li>Names, name days and the anniversary of coming home</li>
+        </ul>
+        <p class="mode-note"><strong>Records for one dog are free.</strong> Your dogs' data never gets locked, not even after Premium ends.</p>
+        <p class="mode-note vet-note">Trypup does not replace a vet. If you have any doubt about your dog's health, call your vet.</p>
+      </div>
     </div>
   </section>
 
-  <section class="section wrap">
-    <h2 class="section-title">See it in the app</h2>
-    <p class="section-sub">Real screens from the Trypup app.</p>
-    <div class="screens">
-      <figure class="screen">
-        <img class="phone" src="/screens/en-trial-home-300.webp" srcset="/screens/en-trial-home-300.webp 300w, /screens/en-trial-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Dog on trial screen: Rex the dog, challenge day 4 of 30, today's training and the list of daily tasks" />
-        <figcaption>Dog on trial: daily tasks and your 30-day challenge progress</figcaption>
+  {/* Skutečné recenze z českého App Store (5★), přeložené, bez jmen autorů. */}
+  <section class="section wrap voices-section">
+    <h2 class="section-title">What people say about Trypup</h2>
+    <div class="voices">
+      <figure class="voice">
+        <blockquote>“…we'd been thinking about getting a dog for a long time, and this app helped us so much.”</blockquote>
+        <figcaption>App Store review, 5 stars, translated from Czech</figcaption>
       </figure>
-      <figure class="screen">
-        <img class="phone" src="/screens/en-trial-walk-300.webp" srcset="/screens/en-trial-walk-300.webp 300w, /screens/en-trial-walk-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Walk screen in the Trypup app: time, distance walked and goal reached" />
-        <figcaption>Walk: a real route measured by GPS</figcaption>
+      <figure class="voice">
+        <blockquote>“I recommend it to everyone thinking about getting a dog!”</blockquote>
+        <figcaption>App Store review, 5 stars, translated from Czech</figcaption>
       </figure>
-    </div>
-  </section>
-
-  <section class="section wrap">
-    <p class="section-kicker">Dog on trial</p>
-    <h2 class="section-title" data-cms="home.en.feat.title">What you'll try out</h2>
-    <p class="section-sub" data-cms="home.en.feat.sub">A realistic care simulation — from walks to costs.</p>
-    <div class="grid">
-      {features.map((f, i) => (
-        <div class="card">
-          <div class="feat-icon" set:html={featureIcons[i]} />
-          <h3 data-cms={`home.en.feat${i + 1}.title`}>{f.title}</h3>
-          <p data-cms={`home.en.feat${i + 1}.text`}>{f.text}</p>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  {/* Dog at home (2.0.0). „Trypup does not replace a vet“ povinně u zdravotního obsahu; „Records for one dog are free.“ = schválená věta ze store copy (docs/store/localizations/en.md). */}
-  <section id="dog-at-home" class="section wrap owner">
-    <p class="section-kicker">New in version 2.0</p>
-    <h2 class="section-title">Already have a dog? Dog at home</h2>
-    <p class="section-sub">Care for your real dog in one place: vaccinations, deworming, health checks and reminders, so nothing slips your mind.</p>
-    <div class="screens">
-      <figure class="screen">
-        <img class="phone" src="/screens/en-owner-home-300.webp" srcset="/screens/en-owner-home-300.webp 300w, /screens/en-owner-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Dog at home screen: Bella, what's coming up today and soon (tick and flea protection, vaccination, deworming, health check), diary, dog passport, care plan and first aid" />
-        <figcaption>Today and soon: what's coming up for your dog</figcaption>
-      </figure>
-      <figure class="screen">
-        <img class="phone" src="/screens/en-owner-diary-300.webp" srcset="/screens/en-owner-diary-300.webp 300w, /screens/en-owner-diary-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Dog diary in Dog at home mode: entries for a vet visit, vaccination, medication, weight and a walk" />
-        <figcaption>Diary: vet visits, vaccinations, medication, weight and walks</figcaption>
-      </figure>
-    </div>
-    <div class="grid owner-grid">
-      {ownerFeatures.map((f) => (
-        <div class="card">
-          <h3>{f.title}</h3>
-          <p>{f.text}</p>
-        </div>
-      ))}
-    </div>
-    <div class="owner-note">
-      <p><strong>Records for one dog are free.</strong> Premium is there for more dogs. Your dogs' data never gets locked, not even after Premium ends, and it's backed up automatically when you have an account.</p>
-      <p>Turn on Dog at home mode by choosing “I already have a dog” when you first open the app, or any time in Settings under “How you use Trypup”.</p>
-      <p class="vet-note">Trypup does not replace a vet. If you have any doubt about your dog's health, call your vet.</p>
     </div>
   </section>
 
@@ -215,7 +189,7 @@ const ownerFeatures = [
 
   <section id="get" class="section wrap center">
     <h2 class="section-title" data-cms="home.en.dl.title">Get Trypup</h2>
-    <p class="section-sub" data-cms="home.en.dl.sub">Trypup is available for Android and iPhone. Try out dog care for practice, or use Dog at home mode to keep track of your dog's vaccinations, deworming and other dates.</p>
+    <p class="section-sub" data-cms="home.en.dl.sub">Free for iPhone and Android. Try caring for a dog before you get one. And if you already have a dog, Dog at home keeps track of its dates.</p>
     <div class="store-btns">
       <a class="store-badge gp" href="https://play.google.com/store/apps/details?id=app.trypup.mobile&amp;pcampaignid=web_trypup" target="_blank" rel="noopener">
         <img src="/badges/google-play-en.png" alt="Get it on Google Play" width="478" height="142" />

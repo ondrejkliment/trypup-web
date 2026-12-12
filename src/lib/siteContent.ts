@@ -41,41 +41,19 @@ export const CMS_FIELDS: CmsField[] = [
   { key: 'home.cs.dl.sub', group: 'Domů CZ · Stažení', type: 'textarea', label: 'Podnadpis sekce', default: 'Zdarma pro iPhone i Android. Vyzkoušejte si péči o psa dřív, než si ho pořídíte. A když už psa máte, Pes doma vám pohlídá jeho termíny.' },
 
   // ─────────────────────────── Domů (EN) ───────────────────────────
-  { key: 'home.en.hero.badge', group: 'Domů EN · Hero', type: 'text', label: 'Badge', default: 'From getting ready for a dog to everyday care' },
-  { key: 'home.en.hero.title', group: 'Domů EN · Hero', type: 'text', label: 'Headline', default: 'A dog on trial' },
-  { key: 'home.en.hero.lead', group: 'Domů EN · Hero', type: 'textarea', label: 'Lead', default: 'A virtual dog on your phone for 30 days. GPS walks, feeding, training and costs — find out if a dog is right for you before you get a real one.' },
+  { key: 'home.en.hero.badge', group: 'Domů EN · Hero', type: 'text', label: 'Badge', default: 'A 30-day dog on trial' },
+  { key: 'home.en.hero.title', group: 'Domů EN · Hero', type: 'text', label: 'Headline', default: 'Fewer dogs in shelters' },
+  { key: 'home.en.hero.lead', group: 'Domů EN · Hero', type: 'textarea', label: 'Lead', default: 'That\'s why Trypup exists. For a month you look after a dog for practice: you take it out, feed it, train it and add up what it costs. Then you decide about a real dog from your own experience.' },
   { key: 'home.en.hero.ctaPrimary', group: 'Domů EN · Hero', type: 'text', label: 'Button 1', default: 'Download for free' },
   { key: 'home.en.hero.ctaGhost', group: 'Domů EN · Hero', type: 'text', label: 'Button 2', default: 'How it works' },
 
-  { key: 'home.en.stat.big', group: 'Domů EN · Stat', type: 'textarea', label: 'Big statement', default: 'Dogs mostly end up in shelters not because of their temperament, but because of their owners\' circumstances.' },
-  { key: 'home.en.stat.sub', group: 'Domů EN · Stat', type: 'textarea', label: 'Sub', default: 'Trypup lets you find out what a dog really takes before you decide — not after.' },
+  { key: 'home.en.story.quote', group: 'Domů EN · Why Trypup exists', type: 'textarea', label: 'Founder quote (ČT24, translated)', default: '“For a long time I wondered whether to get a dog. We have two small children, and the decision is hard: you go to work, you don\'t have that much time, and a dog shouldn\'t be left alone for more than four hours. So I thought I\'d try it on myself first. I thought it could also help other people decide before they get a dog, so that it doesn\'t end up in a shelter for nothing when they find out they don\'t have time for it.”' },
 
-  { key: 'home.en.how.title', group: 'Domů EN · How it works', type: 'text', label: 'Section title', default: 'How it works' },
-  { key: 'home.en.how.sub', group: 'Domů EN · How it works', type: 'text', label: 'Section sub', default: 'Three steps, just like caring for a real dog.' },
-  { key: 'home.en.how.step1title', group: 'Domů EN · How it works', type: 'text', label: 'Step 1 — bold', default: 'Pick a breed and name your dog.' },
-  { key: 'home.en.how.step1text', group: 'Domů EN · How it works', type: 'text', label: 'Step 1 — text', default: 'A questionnaire recommends what fits you.' },
-  { key: 'home.en.how.step2title', group: 'Domů EN · How it works', type: 'text', label: 'Step 2 — bold', default: 'Care for it every day.' },
-  { key: 'home.en.how.step2text', group: 'Domů EN · How it works', type: 'text', label: 'Step 2 — text', default: 'Walks, feeding, training, vet. No cutting corners.' },
-  { key: 'home.en.how.step3title', group: 'Domů EN · How it works', type: 'text', label: 'Step 3 — bold', default: 'Learn the truth about yourself.' },
-  { key: 'home.en.how.step3text', group: 'Domů EN · How it works', type: 'textarea', label: 'Step 3 — text', default: 'After 30 days you get an evaluation and a short final quiz. Can you keep the routine even on days you don\'t feel like it? Neglect the dog and it goes to a shelter — with no consequences for a living animal.' },
-
-  { key: 'home.en.feat.title', group: 'Domů EN · What it does', type: 'text', label: 'Section title', default: 'What you\'ll try out' },
-  { key: 'home.en.feat.sub', group: 'Domů EN · What it does', type: 'text', label: 'Section sub', default: 'A realistic care simulation — from walks to costs.' },
-  { key: 'home.en.feat1.title', group: 'Domů EN · What it does', type: 'text', label: 'Card 1 — title', default: 'GPS walks' },
-  { key: 'home.en.feat1.text', group: 'Domů EN · What it does', type: 'textarea', label: 'Card 1 — text', default: 'Real routes with time, distance and an anti-cheat check that you actually went out.' },
-  { key: 'home.en.feat2.title', group: 'Domů EN · What it does', type: 'text', label: 'Card 2 — title', default: 'Daily care' },
-  { key: 'home.en.feat2.text', group: 'Domů EN · What it does', type: 'textarea', label: 'Card 2 — text', default: 'Feeding, play, grooming, rest. Stats react to how well you care.' },
-  { key: 'home.en.feat3.title', group: 'Domů EN · What it does', type: 'text', label: 'Card 3 — title', default: 'Training' },
-  { key: 'home.en.feat3.text', group: 'Domů EN · What it does', type: 'textarea', label: 'Card 3 — text', default: '9 commands with progressive unlocks. Each breed learns at its own pace.' },
-  { key: 'home.en.feat4.title', group: 'Domů EN · What it does', type: 'text', label: 'Card 4 — title', default: 'Health & costs' },
-  { key: 'home.en.feat4.text', group: 'Domů EN · What it does', type: 'textarea', label: 'Card 4 — text', default: 'Vaccination schedule and estimated monthly and yearly dog costs, based on Czech prices (converted).' },
-  { key: 'home.en.feat5.title', group: 'Domů EN · What it does', type: 'text', label: 'Card 5 — title', default: 'Education' },
-  { key: 'home.en.feat5.text', group: 'Domů EN · What it does', type: 'textarea', label: 'Card 5 — text', default: 'Articles on adoption, choosing a shelter and the questions to ask yourself first.' },
-  { key: 'home.en.feat6.title', group: 'Domů EN · What it does', type: 'text', label: 'Card 6 — title', default: 'Co-ownership' },
-  { key: 'home.en.feat6.text', group: 'Domů EN · What it does', type: 'textarea', label: 'Card 6 — text', default: 'You can share the dog on trial with your family, and everyone sees what the others have done. Starting it is Premium, joining is free.' },
+  { key: 'home.en.how.title', group: 'Domů EN · How Trypup helps', type: 'text', label: 'Section title', default: 'How Trypup helps' },
+  { key: 'home.en.how.sub', group: 'Domů EN · How Trypup helps', type: 'textarea', label: 'Section sub', default: 'Dogs mostly end up in shelters not because of their temperament, but because of their owners\' circumstances. So Trypup shows you what a dog takes before you decide.' },
 
   { key: 'home.en.dl.title', group: 'Domů EN · Get', type: 'text', label: 'Section title', default: 'Get Trypup' },
-  { key: 'home.en.dl.sub', group: 'Domů EN · Get', type: 'textarea', label: 'Section sub', default: 'Trypup is available for Android and iPhone. Try out dog care for practice, or use Dog at home mode to keep track of your dog\'s vaccinations, deworming and other dates.' },
+  { key: 'home.en.dl.sub', group: 'Domů EN · Get', type: 'textarea', label: 'Section sub', default: 'Free for iPhone and Android. Try caring for a dog before you get one. And if you already have a dog, Dog at home keeps track of its dates.' },
 
   // ─────────────────────────── O aplikaci (CZ) ───────────────────────────
   { key: 'about.cs.title', group: 'O aplikaci CZ', type: 'text', label: 'Nadpis', default: 'O aplikaci' },
