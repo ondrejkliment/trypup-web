@@ -401,9 +401,7 @@ const jsonLd = pageKey === 'home' ? {
     </script>
   </head>
   <body>
-    {t.announceNew
-      ? <div class:list={['announce', { 'announce-home': pageKey === 'home' }]}>{t.announceNew} <a href={`${t.homeHref}#${ownerAnchor}`} class="announce-new">{t.announceLink}</a></div>
-      : <div class="announce">{t.announcePre}<a href={dlAnchor} class="announce-play">{t.announceBoth}</a>{t.announcePost}<a href="https://www.instagram.com/trypupapp/" target="_blank" rel="noopener" data-cms-href="common.social.instagram">@trypupapp</a></div>}
+    {/* Horní lišta (announce) odstraněna 12. 12. 2026 na pokyn zakladatele: zastaralá novinka „Pes doma“ rušila sdělení „Méně psů v útulcích“. Texty announce* v `t` zůstávají nepoužité pro případnou další novinku. */}
     <header class="site-header">
       <div class="wrap">
         <a class="brand" href={t.homeHref} aria-label="trypup">
