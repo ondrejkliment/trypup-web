@@ -18,7 +18,7 @@
     },
     {
       "source": "/:lang(en|de|fr|pl|es|it|nl|pt|bg|uk)/join/p/:code([A-Za-z0-9]{6}){/}?",
-      "destination": "/en/crew-invite/"
+      "destination": "/:lang/crew-invite/"
     }
   ],
   "headers": [
