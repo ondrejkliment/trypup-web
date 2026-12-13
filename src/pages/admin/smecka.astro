@@ -555,6 +555,10 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
       return wrap;
     }
 
+    // Výsledek vyřízení (server: removed | kept | banned = vyřízeno zablokováním účtu).
+    const RESOLVED = { removed: 'vyřízeno: odstraněno', kept: 'vyřízeno: ponecháno', banned: 'vyřízeno: účet zablokovaný' };
+    const RESOLVED_SHORT = { removed: 'odstraněno', kept: 'ponecháno', banned: 'zablokováno' };
+
     function reportView(r) {
       const open = r.status === 'open';
       const waited = Date.now() - waitSince(r);
@@ -566,9 +570,9 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
         chip(KINDS[r.kind] || r.kind, 'warn'),
         open
           ? chip(`čeká ${dur(waited)}`, waited >= SLA ? 'err' : waited >= SLA - 6 * HOUR ? 'warn' : '')
-          : chip(r.resolution === 'removed' ? 'vyřízeno: odstraněno' : 'vyřízeno: ponecháno', 'ok'),
+          : chip(RESOLVED[r.resolution] || RESOLVED.kept, 'ok'),
         chip(reportersText(r.reportCount), 'err'),
-        reopened(r) && open ? chip(`po rozhodnutí znovu: ${r.newReports} nově`, 'warn') : null,
+        reopened(r) && open ? chip(`po rozhodnutí${r.resolution ? ' (' + (RESOLVED_SHORT[r.resolution] || r.resolution) + ')' : ''} znovu: ${r.newReports} nově`, 'warn') : null,
         hidden ? chip('skryté do rozhodnutí', 'err') : null,
         banned ? chip('účet zablokovaný', 'err') : null);
       const where = r.packName != null ? `Parta „${r.packName}“` : 'Parta už neexistuje';
@@ -579,7 +583,7 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
         r.kind === 'photo' ? photoBox(r) : null,
         el('div', { class: 'muted', style: 'margin-top:8px' }, `${where} · `, el('span', { class: 'uid' }, r.packId || '')),
         r.targetUid ? el('div', { class: 'muted' }, `${TARGET_LABEL[r.kind] || 'Účet'}: `, el('span', { class: 'uid' }, r.targetUid)) : null,
-        el('div', { class: 'muted' }, `poprvé ${fmt(r.firstAt)} · naposledy ${fmt(r.lastAt)}`),
+        el('div', { class: 'muted' }, `poprvé ${fmt(r.firstAt)} · naposledy ${fmt(r.lastAt)}${r.resolvedAt ? ' · rozhodnuto ' + fmt(r.resolvedAt) : ''}`),
         hidden ? el('div', { class: 'muted' }, `Po ${HIDE_AFTER} nahlášeních je skryté, autor ho vidí s poznámkou. Ponechat = parta ho zase uvidí.`) : null,
         isBanForm ? banFormView({ fixedUid: r.targetUid, reason: banForm.reason, onCancel: () => { banForm = null; render(); } }) : null,
         el('div', { class: 'actions' },
