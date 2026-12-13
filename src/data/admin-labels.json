@@ -116,6 +116,33 @@
 "source":{"cs":"Kde","en":"Where","v":{"home":["Domů","Home"],"learn":["Vzdělávání","Learn"]}},
 "bill":{"cs":"Účet za veterinu (Kč)","en":"Vet bill (CZK)"}
 }},
+"surprise_opened":{"g":"care","cs":"Nečekaná událost: klepnutí na oznámení","en":"Surprise event: notification tapped","sb":380,"od":"2026-12-13","st":"live","auto":0,"m":"trial","p":{
+"event":{"cs":"Událost","en":"Event","v":{"neighbor_call":["Volá sousedka","Neighbour calling"],"whining":["Kňučení","Whining"],"scavenge_walk":["Kost v tlamě","Bone in its mouth"],"bowl_growl":["Vrčení u misky","Growling at the bowl"],"open_gate":["Otevřená branka","Open gate"],"child_hug":["Návštěva s dítětem","Visitor with a child"],"home_office":["Nuda při home office","Bored during home office"]}},
+"hour":{"cs":"Plánovaná hodina","en":"Scheduled hour"},
+"minutesAfter":{"cs":"Minut od doručení","en":"Minutes after delivery"}
+}},
+"surprise_shown":{"g":"care","cs":"Nečekaná událost: karta na Domů","en":"Surprise event: card shown on Home","sb":380,"od":"2026-12-13","st":"live","auto":0,"m":"trial","p":{
+"event":{"cs":"Událost","en":"Event","v":{"neighbor_call":["Volá sousedka","Neighbour calling"],"whining":["Kňučení","Whining"],"scavenge_walk":["Kost v tlamě","Bone in its mouth"],"bowl_growl":["Vrčení u misky","Growling at the bowl"],"open_gate":["Otevřená branka","Open gate"],"child_hug":["Návštěva s dítětem","Visitor with a child"],"home_office":["Nuda při home office","Bored during home office"]}},
+"via":{"cs":"Odkud","en":"Via","v":{"notification":["Z oznámení","From the notification"],"app":["V aplikaci bez oznámení","In the app, no notification"]}}
+}},
+"surprise_choice":{"g":"care","cs":"Nečekaná událost: volba","en":"Surprise event: choice","sb":380,"od":"2026-12-13","st":"live","auto":0,"m":"trial","p":{
+"event":{"cs":"Událost","en":"Event","v":{"neighbor_call":["Volá sousedka","Neighbour calling"],"whining":["Kňučení","Whining"],"scavenge_walk":["Kost v tlamě","Bone in its mouth"],"bowl_growl":["Vrčení u misky","Growling at the bowl"],"open_gate":["Otevřená branka","Open gate"],"child_hug":["Návštěva s dítětem","Visitor with a child"],"home_office":["Nuda při home office","Bored during home office"]}},
+"option":{"cs":"Zvolená možnost (0 = první)","en":"Option (0 = first)"},
+"best":{"cs":"Nejlepší volba","en":"Best choice","v":{"true":["Ano","Yes"],"false":["Ne","No"]}},
+"via":{"cs":"Odkud","en":"Via","v":{"notification":["Z oznámení","From the notification"],"app":["V aplikaci bez oznámení","In the app, no notification"]}},
+"minutesAfter":{"cs":"Minut od doručení","en":"Minutes after delivery"},
+"counted":{"cs":"Bonus započten","en":"Bonus counted","v":{"true":["Ano","Yes"],"false":["Ne, bonus už pes má (zvolil parťák)","No, already counted (co-carer chose)"]}}
+}},
+"surprise_missed":{"g":"care","cs":"Nečekaná událost: propadla bez volby","en":"Surprise event: missed","sb":380,"od":"2026-12-13","st":"live","auto":0,"m":"trial","p":{
+"event":{"cs":"Událost","en":"Event","v":{"neighbor_call":["Volá sousedka","Neighbour calling"],"whining":["Kňučení","Whining"],"scavenge_walk":["Kost v tlamě","Bone in its mouth"],"bowl_growl":["Vrčení u misky","Growling at the bowl"],"open_gate":["Otevřená branka","Open gate"],"child_hug":["Návštěva s dítětem","Visitor with a child"],"home_office":["Nuda při home office","Bored during home office"]}},
+"shown":{"cs":"Karta se ukázala","en":"Card was shown","v":{"1":["Ano","Yes"],"0":["Ne","No"]}}
+}},
+"pregnancy_guide":{"g":"owner","cs":"Průvodce Březost a štěňata","en":"Pregnancy and puppies guide","sb":380,"od":"2026-12-13","st":"live","auto":0,"m":"owner","p":{
+"action":{"cs":"Akce","en":"Action","v":{"open":["Otevření průvodce","Guide opened"],"start":["Začátek sledování březosti","Pregnancy tracking started"],"whelped":["Porod zapsán","Whelping recorded"],"not_pregnant":["Fena není březí","Not pregnant"],"finished":["Konec sledování","Tracking finished"],"deleted":["Smazání záznamu","Record deleted"]}},
+"from":{"cs":"Odkud","en":"From","v":{"dog":["Profil psa","Dog profile"],"plan":["Plán péče","Care plan"]}},
+"tracking":{"cs":"Stav při otevření","en":"State when opened","v":{"none":["Nesleduje se","Not tracking"],"pregnant":["Březost","Pregnant"],"puppies":["Štěňata","Puppies"]}},
+"basis":{"cs":"Výpočet z","en":"Calculated from","v":{"mating":["Data krytí","Mating date"],"due":["Termínu porodu","Due date"]}}
+}},
 "trip_sitter":{"g":"care","cs":"Volba hlídání na dovolené","en":"Trip sitter choice","sb":287,"od":"2026-10-11","st":"live","auto":0,"m":"trial","p":{
 "sitter":{"cs":"Hlídání","en":"Sitter","v":{"family":["Rodina nebo známí","Family or friends"],"hotel":["Psí hotel","Dog hotel"]}},
 "day":{"cs":"Den psa","en":"Dog day"}
