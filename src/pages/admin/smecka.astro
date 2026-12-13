@@ -15,6 +15,14 @@
 // `packReports`, `packReportResolve`, `packPhoto`, `bans`, `ban`, `unban`): lidem slibujeme
 // vyřízení nahlášení do 24 hodin, proto je počet otevřených a nejstarší čekající vidět nad záložkami.
 // Bez nasazených akcí na serveru stránka funguje dál, jen tyhle dvě části ukážou varování.
+//
+// AI automat na nahlášený obsah (functions/reportTriage.js, SMECKA_SPEC §12.11): každé nahlášení
+// v partách, v Poradně i ve Všichni nejdřív posoudí Claude a výsledek je v poli `ai`
+// {decision: remove | keep | escalate, rule, note, at, n, by: ai | timeout | noai | rule, review}.
+// remove = skryto vratně a vyřízeno, keep = ponecháno a vyřízeno, escalate = skryto a čeká na
+// zakladatele (po 23 h se samo vyřídí jako `by: 'timeout'`, obsah zůstane skrytý). Sekce
+// „Ke kontrole po AI“ nahoře ukazuje všechno s `ai.review === 'pending'`; „Souhlasím“ = akce
+// `aiReviewed` (jen `review: 'done'`), stávající tlačítka rozhodnutí změní a review označí samy.
 
 // Články aplikace (src/data/articles.ts, ARTICLE_META) s českým názvem z locale aplikace (adoption.articles.*.title).
 const ARTICLES = [
@@ -103,6 +111,19 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
     .pr-photo img.full { max-width:100%; max-height:none; }
     .pr-uid { font-family:ui-monospace,Menlo,monospace; font-size:13px; word-break:break-all; }
     .pr-h { font-size:15px; font-weight:800; margin:0 0 4px; }
+    /* Rozhodnutí AI automatu a sekce „Ke kontrole po AI“ (prefix ai-, kreslí se skriptem). */
+    .chip.hot { color:#fff; background:var(--apricot); border-color:var(--apricot); }
+    .ai-box { border-left:3px solid var(--line); background:#241c29; border-radius:0 10px 10px 0; padding:8px 12px; margin:8px 0 6px; }
+    .ai-box.hot { border-left-color:var(--apricot); background:#3a2420; }
+    .ai-box.ok { border-left-color:#2f5a3d; }
+    .ai-box.warn { border-left-color:#6a5320; }
+    .ai-box.err { border-left-color:#6a2c2c; }
+    .ai-box .chips { margin-bottom:4px; }
+    .ai-note { line-height:1.45; }
+    .ai-section { border-bottom:1px solid var(--line); padding-bottom:16px; margin-bottom:14px; }
+    .ai-head { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .ai-head h2 { font-size:16px; font-weight:800; margin:0; }
+    .ai-head button { margin-left:auto; }
   </style>
 </head>
 <body>
@@ -126,6 +147,7 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
     </header>
 
     <div id="alert"></div>
+    <div id="triage"></div>
     <p class="muted">Odpovídá jen tým Trypup a ověření odborníci. Lidem neslibujeme dobu odpovědi; interně žádná otázka nečeká déle než týden. Odpověď v tématu Zdraví vždy přečti, než ji zveřejníš.</p>
     <div class="tabs" id="tabs"></div>
     <div id="list"><p class="muted">Načítám…</p></div>
@@ -170,6 +192,20 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
       pack: 'Název party se změní na „Parta“.',
     };
     const BAN_UID_RE = /^[A-Za-z0-9_-]{6,128}$/; // stejně jako requireBanUid na serveru
+    /** Co je skryté po rozhodnutí AI (`resolution: 'hidden'`), vrátit jde vždy. */
+    const HIDDEN_TEXT = {
+      walk: 'Procházka je skrytá, dá se vrátit.',
+      photo: 'Fotka je skrytá, dá se vrátit.',
+      plan: 'Návrh společné procházky je skrytý, dá se vrátit.',
+      member: 'Přezdívka je ostatním skrytá (vidí „Skrytý člen“), dá se vrátit.',
+      pack: 'Název party je přejmenovaný na „Parta“, původní je výše. Vrátit = zase původní název.',
+    };
+    /** Pravidla, podle kterých AI rozhoduje (functions/reportTriage.js RULES); `none` se nevypisuje. */
+    const AI_RULES = {
+      offensive: 'urážlivé', vulgar: 'vulgární', sexual: 'sexuální', violence: 'násilí', harassment: 'obtěžování',
+      spam: 'spam', personal_data: 'osobní údaje', impersonation: 'vydávání se za někoho', cruelty: 'týrání zvířat', other: 'jiné',
+    };
+    const AREA_LABEL = { pack: 'Parta', poradna: 'Poradna', public: 'Všichni' };
 
     let questions = [];
     let packs = []; // veřejné party
@@ -177,10 +213,13 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
     let reports = null; // nahlášení v partách (null = server je neumí nebo se nenačetla)
     let bans = null; // zablokované účty (null = server je neumí nebo se nenačetly)
     let showResolved = false;
-    let banForm = null; // { key: id nahlášení | 'new', uid, reason }
+    let banForm = null; // { key: id nahlášení | 'new', uid, reason, where }
     const photoCache = new Map(); // id nahlášení → { thumb, full } (base64 JPEG)
     let tab = 'waiting';
-    let openForm = null; // { qid, aid|null }
+    // `where`: 'list' (záložky) | 'triage' (sekce „Ke kontrole po AI“). Stejná karta může být
+    // vidět v obou, formulář se otevře jen tam, kde se na tlačítko kleplo.
+    let openForm = null; // { qid, aid|null, where }
+    let triageOpen = true; // sekce „Ke kontrole po AI“ rozbalená
 
     function toast(text, bad = false) {
       const el = $('toast'); el.textContent = text; el.classList.toggle('bad', bad); el.classList.add('show');
@@ -225,6 +264,36 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
       const r = (reports || []).find((x) => x.targetUid === uid && x.snapshot && x.snapshot.nick);
       return r ? r.snapshot.nick : null;
     };
+
+    // ── Rozhodnutí AI automatu (pole `ai`) ──
+    /**
+     * Předáno zakladateli a ještě nerozhodnuté. `open` = nahlášení je otevřené (v partě `status`,
+     * v Poradně a ve Všichni se pozná podle `review`: každá akce zakladatele ho označí 'done').
+     */
+    const aiWaits = (ai, open = true) => !!ai && open && ai.decision === 'escalate' && ai.by !== 'timeout' && ai.review === 'pending';
+    /** Rozhodnutí, které zakladatel ještě neviděl a které jde potvrdit tlačítkem „Souhlasím“. */
+    const aiAgree = (ai, open = true) => !!ai && ai.review === 'pending' && !aiWaits(ai, open);
+    /**
+     * Štítek a poznámka AI. `hidden` = obsah je teď skrytý (po lhůtě 24 h zůstane, jak je:
+     * nahlášenou odpověď týmu automat neskrývá).
+     */
+    function aiView(ai, { waits, hidden }) {
+      const [label, kind] = ai.by === 'timeout' ? [hidden ? 'Skryto po 24 h bez rozhodnutí' : 'Uzavřeno po 24 h bez rozhodnutí', 'warn']
+        : ai.decision === 'escalate' ? (waits ? [ai.by === 'noai' ? 'AI neodpovídala, čeká na tebe' : 'Čeká na tebe', 'hot'] : ['AI: předáno tobě', ''])
+          : ai.decision === 'remove' ? ['AI: skryto', 'err']
+            : ai.decision === 'keep' ? ['AI: ponecháno', 'ok']
+              : ['AI: ' + ai.decision, ''];
+      const rule = ai.rule && ai.rule !== 'none' ? AI_RULES[ai.rule] || ai.rule : null;
+      return el('div', { class: 'ai-box ' + kind },
+        el('div', { class: 'chips' },
+          chip(label, kind),
+          ai.review === 'pending' && !waits ? chip('ke kontrole', 'warn') : null),
+        ai.note ? el('div', { class: 'ai-note' }, ai.note) : null,
+        el('div', { class: 'muted' }, [rule ? 'Kategorie: ' + rule : null, (waits ? 'předáno ' : 'rozhodnuto ') + fmt(ai.at)].filter(Boolean).join(' · ')),
+        waits ? el('div', { class: 'muted' }, 'Rozhodni tlačítky níže, nejpozději do 24 hodin od nahlášení.') : null);
+    }
+    /** „Souhlasím“: rozhodnutí AI zůstává, jen se označí jako zkontrolované (`aiReviewed`). */
+    const agreeButton = (payload) => el('button', { class: 'sm', onclick: () => act({ action: 'aiReviewed', ...payload }, 'Rozhodnutí AI potvrzené') }, 'Souhlasím');
 
     const published = (q) => q.answers.filter((a) => a.status === 'published');
     const drafts = (q) => q.answers.filter((a) => a.status === 'draft');
@@ -357,8 +426,9 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
       return wrap;
     }
 
-    function answerView(q, a) {
-      const isOpen = openForm && openForm.qid === q.id && openForm.aid === a.id;
+    function answerView(q, a, where) {
+      const isOpen = openForm && openForm.qid === q.id && openForm.aid === a.id && openForm.where === where;
+      const waits = aiWaits(a.ai);
       const chips = el('div', { class: 'chips' },
         chip(a.role === 'expert' ? 'Odborník' : 'Tým'),
         a.status === 'published' ? chip('zveřejněná', 'ok') : chip(a.draftBy === 'task' ? 'koncept z úlohy' : 'koncept', 'warn'),
@@ -371,14 +441,20 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
       const art = a.articleId ? (ARTICLES.find(([id]) => id === a.articleId)?.[1] || a.articleId) : null;
       return el('div', { class: 'answer' },
         chips,
+        a.ai ? aiView(a.ai, { waits, hidden: a.status === 'hidden' }) : null,
         who ? el('div', { class: 'muted' }, who) : null,
         isOpen ? answerForm(q, a) : el('div', { class: 'abody' }, a.body),
         art && !isOpen ? el('div', { class: 'muted' }, 'Článek: ' + art) : null,
         isOpen ? null : el('div', { class: 'actions' },
+          aiAgree(a.ai) ? agreeButton({ area: 'poradna', id: q.id, answerId: a.id }) : null,
+          // Nahlášenou odpověď týmu automat jen předá: ponechat = zveřejnit znovu (nahlášení se uzavře).
+          waits && a.status === 'published'
+            ? el('button', { class: 'sm', onclick: () => act({ action: 'publishAnswer', id: q.id, answerId: a.id, on: true }, 'Odpověď ponechaná') }, 'Ponechat')
+            : null,
           a.status === 'published'
             ? el('button', { class: 'ghost sm', onclick: () => act({ action: 'publishAnswer', id: q.id, answerId: a.id, on: false }, 'Staženo do konceptu') }, 'Stáhnout do konceptu')
             : el('button', { class: 'sm', onclick: () => act({ action: 'publishAnswer', id: q.id, answerId: a.id, on: true }, 'Odpověď zveřejněná') }, 'Zveřejnit'),
-          el('button', { class: 'ghost sm', onclick: () => { openForm = { qid: q.id, aid: a.id }; render(); } }, 'Upravit'),
+          el('button', { class: 'ghost sm', onclick: () => { openForm = { qid: q.id, aid: a.id, where }; render(); } }, 'Upravit'),
           a.status === 'published'
             ? el('button', { class: 'ghost sm', onclick: () => act({ action: 'setBest', id: q.id, answerId: a.best ? null : a.id }, a.best ? 'Bez nejlepší odpovědi' : 'Označeno jako nejlepší') }, a.best ? 'Zrušit nejlepší' : 'Nejlepší odpověď')
             : null,
@@ -392,13 +468,16 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
       self_harm: 'sebepoškozování', personal_data: 'osobní údaje', spam: 'reklama nebo odkaz', impersonation: 'vydávání se za tým', other: 'jiný důvod',
     };
 
-    function questionView(q) {
+    function questionView(q, where = 'list') {
       const waitingDays = published(q).length === 0 && q.status !== 'hidden' ? ageDays(q.createdAt) : null;
+      const waits = aiWaits(q.ai);
       const pendingText = q.flagged === 'words' ? 'zadržená: závadné slovo'
         : q.flagged === 'ai' ? 'zadržená AI: ' + (AI_REASONS[q.aiReason] || 'jiný důvod')
           : 'čeká na kontrolu (pod 16)';
-      const status = { published: chip('zveřejněná', 'ok'), pending: chip(pendingText, 'warn'), hidden: chip(q.hiddenReason === 'reports' ? 'skrytá po nahlášení' : 'skrytá', 'err') }[q.status] || chip(q.status);
+      const hiddenText = q.hiddenReason === 'reports' ? 'skrytá po nahlášení' : q.hiddenReason === 'ai' ? 'skrytá AI po nahlášení' : 'skrytá';
+      const status = { published: chip('zveřejněná', 'ok'), pending: chip(pendingText, 'warn'), hidden: chip(hiddenText, 'err') }[q.status] || chip(q.status);
       const head = el('div', { class: 'chips' },
+        where === 'triage' ? chip(AREA_LABEL.poradna) : null,
         chip(TOPICS[q.topic] || q.topic, q.topic === 'health' ? 'warn' : ''),
         status,
         q.under16 ? chip('pod 16', 'warn') : null,
@@ -408,41 +487,57 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
         chip(q.mode === 'owner' ? 'Pes doma' : 'na zkoušku'),
         waitingDays != null ? chip(`čeká ${waitingDays} d`, waitingDays >= 5 ? 'err' : waitingDays >= 2 ? 'warn' : '') : null,
         q.reportCount ? chip(`nahlášeno ${q.reportCount}× (${reasonsText(q.reportReasons)})`, 'err') : null);
-      const isNew = openForm && openForm.qid === q.id && openForm.aid == null;
+      const isNew = openForm && openForm.qid === q.id && openForm.aid == null && openForm.where === where;
       return el('section', { class: 'card' },
         head,
+        q.ai ? aiView(q.ai, { waits, hidden: q.status === 'hidden' }) : null,
         el('div', { class: 'qtitle' }, q.title),
         q.body ? el('div', { class: 'qbody' }, q.body) : null,
         el('div', { class: 'muted', style: 'margin-top:6px' }, `${q.nick || 'bez jména'} · ${fmt(q.createdAt)} · `, el('span', { class: 'uid' }, q.uid)),
         el('div', { class: 'actions' },
-          isNew ? null : el('button', { class: 'sm', onclick: () => { openForm = { qid: q.id, aid: null }; render(); } }, 'Odpovědět'),
+          aiAgree(q.ai) ? agreeButton({ area: 'poradna', id: q.id }) : null,
+          isNew ? null : el('button', { class: 'sm', onclick: () => { openForm = { qid: q.id, aid: null, where }; render(); } }, 'Odpovědět'),
           q.status !== 'published'
             ? el('button', { class: 'ghost sm', onclick: () => act({ action: 'publish', id: q.id }, 'Otázka zveřejněná') }, 'Zveřejnit otázku')
             : el('button', { class: 'ghost sm', onclick: () => act({ action: 'hide', id: q.id }, 'Otázka skrytá') }, 'Skrýt otázku'),
+          // Předáno zakladateli a AI ji skryla: nechat skrytou = rozhodnutí (nahlášení se uzavře).
+          waits && q.status === 'hidden'
+            ? el('button', { class: 'ghost sm', onclick: () => act({ action: 'hide', id: q.id }, 'Otázka zůstává skrytá') }, 'Nechat skrytou')
+            : null,
           el('button', { class: 'danger sm', onclick: () => { if (confirm('Smazat otázku i s odpověďmi? Nejde to vrátit.')) act({ action: 'delete', id: q.id }, 'Otázka smazaná'); } }, 'Smazat otázku')),
         isNew ? answerForm(q, null) : null,
-        ...q.answers.map((a) => answerView(q, a)),
+        ...q.answers.map((a) => answerView(q, a, where)),
       );
     }
 
     /** Nahlášená a ještě neskrytá, nebo skrytá po nahlášení: čeká na rozhodnutí. */
     const walkWaits = (w) => (w.newReports > 0 && w.hiddenReason !== 'admin' && !w.withdrawn);
 
-    function walkView(w) {
+    function walkView(w, where = 'list') {
       const reasons = Object.entries(w.reportReasons || {}).filter(([, n]) => n > 0).map(([k, n]) => `${WALK_REASONS[k] || k} ${n}×`).join(', ');
       const km = (w.distanceM / 1000).toLocaleString('cs-CZ', { maximumFractionDigits: 1 });
+      const waits = aiWaits(w.ai);
+      const hiddenText = w.hiddenReason === 'admin' ? 'skrytá v administraci' : w.hiddenReason === 'ai' ? 'skrytá AI po nahlášení' : 'skrytá po nahlášení';
       return el('section', { class: 'card' },
         el('div', { class: 'chips' },
-          w.hidden ? chip(w.hiddenReason === 'admin' ? 'skrytá v administraci' : 'skrytá po nahlášení', 'err') : w.withdrawn ? null : chip('vidí ji všichni', 'ok'),
+          where === 'triage' ? chip(AREA_LABEL.public) : null,
+          w.hidden ? chip(hiddenText, 'err') : w.withdrawn ? null : chip('vidí ji všichni', 'ok'),
           w.withdrawn ? chip('autor ji stáhl, nikdo ji nevidí') : null,
           chip(w.mode === 'owner' ? 'Pes doma' : 'na zkoušku'),
           w.reportCount ? chip(`nahlášeno ${w.reportCount}×${reasons ? ` (${reasons})` : ''}`, 'err') : null),
+        w.ai ? aiView(w.ai, { waits, hidden: w.hidden }) : null,
         el('div', { class: 'qtitle' }, w.dog || 'pes bez jména'),
         el('div', {}, [BREEDS[w.breed], `${km} km`, `${Math.round(w.durationSec / 60)} min`, `tlapky: ${w.pawCount}`].filter(Boolean).join(' · ')),
         el('div', { class: 'muted', style: 'margin-top:6px' }, `${fmt(w.startedAt)} · `, el('span', { class: 'uid' }, w.uid)),
-        el('div', { class: 'actions' }, w.hidden
-          ? el('button', { class: 'sm', onclick: () => act({ action: 'publicShow', id: w.id }, 'Procházku zase vidí všichni') }, 'Zase ukázat')
-          : el('button', { class: 'danger sm', onclick: () => act({ action: 'publicHide', id: w.id }, 'Procházka skrytá') }, 'Skrýt')));
+        el('div', { class: 'actions' },
+          aiAgree(w.ai) ? agreeButton({ area: 'public', id: w.id }) : null,
+          w.hidden
+            ? el('button', { class: 'sm', onclick: () => act({ action: 'publicShow', id: w.id }, 'Procházku zase vidí všichni') }, 'Zase ukázat')
+            : el('button', { class: 'danger sm', onclick: () => act({ action: 'publicHide', id: w.id }, 'Procházka skrytá') }, 'Skrýt'),
+          // Předáno zakladateli a AI ji skryla: nechat skrytou = rozhodnutí (nahlášení se uzavře).
+          waits && w.hidden
+            ? el('button', { class: 'ghost sm', onclick: () => act({ action: 'publicHide', id: w.id }, 'Procházka zůstává skrytá') }, 'Nechat skrytou')
+            : null));
     }
 
     function packView(p) {
@@ -457,7 +552,7 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
 
     function renderWalks() {
       if (!walks) return [el('p', { class: 'msg warn' }, 'Veřejné procházky se nenačetly. Nejspíš ještě nejsou nasazené na serveru.')];
-      const list = [...walks].sort((a, b) => walkWaits(b) - walkWaits(a) || b.createdAt - a.createdAt).map(walkView);
+      const list = [...walks].sort((a, b) => walkWaits(b) - walkWaits(a) || b.createdAt - a.createdAt).map((w) => walkView(w));
       return [...(list.length ? list : [el('p', { class: 'muted' }, 'Zatím nikdo neukázal procházku všem.')]), ...packs.map(packView)];
     }
 
@@ -555,44 +650,67 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
       return wrap;
     }
 
-    // Výsledek vyřízení (server: removed | kept | banned = vyřízeno zablokováním účtu).
-    const RESOLVED = { removed: 'vyřízeno: odstraněno', kept: 'vyřízeno: ponecháno', banned: 'vyřízeno: účet zablokovaný' };
-    const RESOLVED_SHORT = { removed: 'odstraněno', kept: 'ponecháno', banned: 'zablokováno' };
+    // Výsledek vyřízení (server: removed | kept | banned = vyřízeno zablokováním účtu | hidden = skryto
+    // vratně automatem, `resolvedBy: 'ai'`).
+    const RESOLVED = { removed: 'vyřízeno: odstraněno', kept: 'vyřízeno: ponecháno', banned: 'vyřízeno: účet zablokovaný', hidden: 'Skryto (vratně)' };
+    const RESOLVED_SHORT = { removed: 'odstraněno', kept: 'ponecháno', banned: 'zablokováno', hidden: 'skryto vratně' };
 
-    function reportView(r) {
+    function reportView(r, where = 'list') {
       const open = r.status === 'open';
       const waited = Date.now() - waitSince(r);
-      const hidden = open && AUTO_HIDE[r.kind] && r.newReports >= HIDE_AFTER;
+      const ai = r.ai;
+      const waits = aiWaits(ai, open);
+      // Předané zakladateli AI skryla: procházku, fotku a návrh vždy, přezdívku a název party, když je změnila (`hid`).
+      const aiHidden = waits && (AUTO_HIDE[r.kind] || ai.hid === true);
+      const hidden = open && ((AUTO_HIDE[r.kind] && r.newReports >= HIDE_AFTER) || aiHidden);
+      const softHidden = !open && r.resolution === 'hidden';
       const banned = activeBan(r.targetUid);
       const reasons = packReasonsText(r.reasons);
-      const isBanForm = banForm && banForm.key === r.id;
+      const isBanForm = banForm && banForm.key === r.id && banForm.where === where;
       const head = el('div', { class: 'chips' },
+        where === 'triage' ? chip(AREA_LABEL.pack) : null,
         chip(KINDS[r.kind] || r.kind, 'warn'),
         open
           ? chip(`čeká ${dur(waited)}`, waited >= SLA ? 'err' : waited >= SLA - 6 * HOUR ? 'warn' : '')
-          : chip(RESOLVED[r.resolution] || RESOLVED.kept, 'ok'),
+          : chip(RESOLVED[r.resolution] || RESOLVED.kept, softHidden ? 'warn' : 'ok'),
         chip(reportersText(r.reportCount), 'err'),
         reopened(r) && open ? chip(`po rozhodnutí${r.resolution ? ' (' + (RESOLVED_SHORT[r.resolution] || r.resolution) + ')' : ''} znovu: ${r.newReports} nově`, 'warn') : null,
         hidden ? chip('skryté do rozhodnutí', 'err') : null,
         banned ? chip('účet zablokovaný', 'err') : null);
-      const where = r.packName != null ? `Parta „${r.packName}“` : 'Parta už neexistuje';
+      const packWhere = r.packName != null ? `Parta „${r.packName}“` : 'Parta už neexistuje';
+      const removeLabel = r.kind === 'member' ? 'Vyhodit z party' : 'Smazat natrvalo';
       return el('section', { class: 'card' },
         head,
+        ai ? aiView(ai, { waits, hidden: hidden || softHidden }) : null,
         reasons ? el('div', {}, 'Důvody: ' + reasons) : null,
         snapView(r),
         r.kind === 'photo' ? photoBox(r) : null,
-        el('div', { class: 'muted', style: 'margin-top:8px' }, `${where} · `, el('span', { class: 'uid' }, r.packId || '')),
+        el('div', { class: 'muted', style: 'margin-top:8px' }, `${packWhere} · `, el('span', { class: 'uid' }, r.packId || '')),
         r.targetUid ? el('div', { class: 'muted' }, `${TARGET_LABEL[r.kind] || 'Účet'}: `, el('span', { class: 'uid' }, r.targetUid)) : null,
-        el('div', { class: 'muted' }, `poprvé ${fmt(r.firstAt)} · naposledy ${fmt(r.lastAt)}${r.resolvedAt ? ' · rozhodnuto ' + fmt(r.resolvedAt) : ''}`),
-        hidden ? el('div', { class: 'muted' }, `Po ${HIDE_AFTER} nahlášeních je skryté, autor ho vidí s poznámkou. Ponechat = parta ho zase uvidí.`) : null,
+        el('div', { class: 'muted' }, `poprvé ${fmt(r.firstAt)} · naposledy ${fmt(r.lastAt)}${r.resolvedAt ? ' · rozhodnuto ' + fmt(r.resolvedAt) + (r.resolvedBy === 'ai' ? ' (AI)' : '') : ''}`),
+        hidden
+          ? el('div', { class: 'muted' }, aiHidden ? 'AI ho do tvého rozhodnutí skryla. Ponechat = parta ho zase uvidí.' : `Po ${HIDE_AFTER} nahlášeních je skryté, autor ho vidí s poznámkou. Ponechat = parta ho zase uvidí.`)
+          : null,
+        softHidden ? el('div', { class: 'muted' }, HIDDEN_TEXT[r.kind] || 'Skryté, dá se vrátit.') : null,
         isBanForm ? banFormView({ fixedUid: r.targetUid, reason: banForm.reason, onCancel: () => { banForm = null; render(); } }) : null,
         el('div', { class: 'actions' },
+          aiAgree(ai, open) ? agreeButton({ area: 'pack', id: r.id }) : null,
           open ? el('button', { class: 'danger sm', onclick: () => { if (confirm(`${KINDS[r.kind] || 'Obsah'}: odstranit?\n\n${REMOVE_TEXT[r.kind] || ''}`)) act({ action: 'packReportResolve', id: r.id, remove: true }, 'Obsah odstraněný'); } }, 'Odstranit obsah') : null,
           open ? el('button', { class: 'ghost sm', onclick: () => act({ action: 'packReportResolve', id: r.id, remove: false }, 'Ponecháno') }, 'Ponechat') : null,
+          // Skryto vratně automatem: smazat natrvalo (u člena vyhodit z party), nebo vrátit. Název party
+          // „smazat“ nejde, skrytý už je přejmenovaný na „Parta“.
+          softHidden && r.kind !== 'pack'
+            ? el('button', { class: 'danger sm', onclick: () => { if (confirm(`${KINDS[r.kind] || 'Obsah'}: ${removeLabel.toLowerCase()}?\n\n${REMOVE_TEXT[r.kind] || ''}`)) act({ action: 'packReportResolve', id: r.id, remove: true }, r.kind === 'member' ? 'Člen vyhozený z party' : 'Smazáno natrvalo'); } }, removeLabel)
+            : null,
+          softHidden ? el('button', { class: 'ghost sm', onclick: () => act({ action: 'packReportResolve', id: r.id, remove: false }, 'Vráceno') }, 'Vrátit') : null,
+          // AI ponechala: změnit rozhodnutí = odstranit.
+          !open && r.resolution === 'kept' && r.resolvedBy === 'ai'
+            ? el('button', { class: 'danger sm', onclick: () => { if (confirm(`${KINDS[r.kind] || 'Obsah'}: odstranit?\n\n${REMOVE_TEXT[r.kind] || ''}`)) act({ action: 'packReportResolve', id: r.id, remove: true }, 'Obsah odstraněný'); } }, 'Odstranit obsah')
+            : null,
           r.targetUid && !banned && !isBanForm
             ? el('button', { class: 'ghost sm', onclick: () => {
               const why = Object.keys(r.reasons || {}).filter((k) => r.reasons[k] > 0).map((k) => PACK_REASONS[k] || k).join(', ');
-              banForm = { key: r.id, uid: r.targetUid, reason: `${KINDS[r.kind] || 'Nahlášení'} v partě${why ? ': ' + why : ''}` };
+              banForm = { key: r.id, uid: r.targetUid, reason: `${KINDS[r.kind] || 'Nahlášení'} v partě${why ? ': ' + why : ''}`, where };
               render();
             } }, r.kind === 'pack' ? 'Zablokovat účet správce v Partě' : 'Zablokovat účet v Partě')
             : null));
@@ -602,12 +720,12 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
       if (!reports) return [el('p', { class: 'msg warn' }, 'Nahlášení v partách se nenačetla. Nejspíš ještě nejsou nasazená na serveru (akce packReports).')];
       const open = openReports().sort((a, b) => waitSince(a) - waitSince(b));
       const done = reports.filter((r) => r.status !== 'open');
-      const out = [el('p', { class: 'muted' }, 'Nahlášení ze soukromých part. Lidem slibujeme vyřízení do 24 hodin, nejstarší je nahoře. Tři nová nahlášení skryjí procházku, fotku nebo návrh ještě před tvým rozhodnutím. Přezdívka a název party se samy neskrývají.')];
-      out.push(...(open.length ? open.map(reportView) : [el('p', { class: 'muted' }, 'Nic nečeká.')]));
+      const out = [el('p', { class: 'muted' }, 'Nahlášení ze soukromých part. Lidem slibujeme vyřízení do 24 hodin, nejstarší je nahoře. Tři nová nahlášení skryjí procházku, fotku nebo návrh ještě před tvým rozhodnutím. Každé nahlášení nejdřív posoudí AI: porušení skryje vratně (i přezdívku nebo název party), jinak ho ponechá, sporné skryje a předá tobě.')];
+      out.push(...(open.length ? open.map((r) => reportView(r)) : [el('p', { class: 'muted' }, 'Nic nečeká.')]));
       if (done.length) {
         out.push(el('div', { class: 'actions' }, el('button', { class: 'ghost sm', onclick: () => { showResolved = !showResolved; render(); } },
           showResolved ? 'Skrýt vyřízená' : `Ukázat vyřízená (${done.length})`)));
-        if (showResolved) out.push(...done.map(reportView));
+        if (showResolved) out.push(...done.map((r) => reportView(r)));
       }
       return out;
     }
@@ -643,16 +761,62 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
       ];
     }
 
+    /**
+     * Všechno, co AI rozhodla a zakladatel ještě neviděl (`ai.review === 'pending'`) napříč partami,
+     * Poradnou a Všichni. Otázka Poradny je jedna položka i s odpověďmi (karta ukáže obojí).
+     * Nahoře předané zakladateli (nejstarší první, běží lhůta 24 hodin), pak vyřízené od nejnovějších.
+     */
+    function triageItems() {
+      const items = [];
+      const pending = (ai) => !!ai && ai.review === 'pending';
+      for (const r of reports || []) {
+        if (pending(r.ai)) items.push({ waits: aiWaits(r.ai, r.status === 'open'), at: r.ai.at || 0, view: () => reportView(r, 'triage') });
+      }
+      for (const q of questions) {
+        const ais = [q.ai, ...q.answers.map((a) => a.ai)].filter(pending);
+        const waiting = ais.filter((ai) => aiWaits(ai));
+        if (ais.length) {
+          items.push({
+            waits: waiting.length > 0,
+            at: waiting.length ? Math.min(...waiting.map((ai) => ai.at || 0)) : Math.max(...ais.map((ai) => ai.at || 0)),
+            view: () => questionView(q, 'triage'),
+          });
+        }
+      }
+      for (const w of walks || []) {
+        if (pending(w.ai)) items.push({ waits: aiWaits(w.ai), at: w.ai.at || 0, view: () => walkView(w, 'triage') });
+      }
+      return items.sort((a, b) => (b.waits - a.waits) || (a.waits ? a.at - b.at : b.at - a.at));
+    }
+
+    function renderTriage() {
+      const box = $('triage');
+      const items = triageItems();
+      if (!items.length) {
+        box.replaceChildren(el('div', { class: 'pr-alert ok' }, 'Ke kontrole po AI: nic nečeká.'));
+        return;
+      }
+      const waiting = items.filter((i) => i.waits).length;
+      box.replaceChildren(el('section', { class: 'ai-section' },
+        el('div', { class: 'ai-head' },
+          el('h2', {}, `Ke kontrole po AI (${items.length})`),
+          waiting ? chip(`čeká na tebe ${waiting}`, 'hot') : null,
+          el('button', { class: 'ghost sm', onclick: () => { triageOpen = !triageOpen; render(); } }, triageOpen ? 'Sbalit' : 'Rozbalit')),
+        triageOpen ? el('p', { class: 'muted' }, 'Rozhodnutí AI, která jsi ještě neviděl. „Souhlasím“ rozhodnutí nechá, ostatní tlačítka ho změní. Nahoře to, co čeká na tebe, pak vyřízené od nejnovějších.') : null,
+        ...(triageOpen ? items.map((i) => i.view()) : [])));
+    }
+
     function render() {
       renderTabs();
       renderAlert();
+      renderTriage();
       if (tab === 'walks') { $('list').replaceChildren(...renderWalks()); return; }
       if (tab === 'reports') { $('list').replaceChildren(...renderReports()); return; }
       if (tab === 'bans') { $('list').replaceChildren(...renderBans()); return; }
       const list = questions.filter(FILTERS[tab].fn);
       // Fronta „čeká na odpověď“: nejstarší nahoře (nic nesmí čekat přes týden), jinde nejnovější.
       if (tab === 'waiting') list.sort((a, b) => a.createdAt - b.createdAt);
-      $('list').replaceChildren(...(list.length ? list.map(questionView) : [el('p', { class: 'muted' }, 'Nic tu není.')]));
+      $('list').replaceChildren(...(list.length ? list.map((q) => questionView(q)) : [el('p', { class: 'muted' }, 'Nic tu není.')]));
     }
 
     $('signin').onclick = async () => { try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { $('login-err').textContent = e.message; } };
