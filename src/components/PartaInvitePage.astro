@@ -1,14 +1,18 @@
 ---
 // Cíl odkazu z pozvánky do party (Parta, v aplikaci interně Smečka; 9. 12. 2026):
-// https://trypup.life/[sk/|en/]join/p/KÓD. vercel.json ho přepisuje sem (pozvanka-do-party,
-// sk/pozvanka-do-partie, en/crew-invite), adresa v prohlížeči zůstává. Vlastní stránka kvůli náhledu
+// https://trypup.life/[<jazyk>/]join/p/KÓD. vercel.json ho přepisuje sem (pozvanka-do-party,
+// sk/pozvanka-do-partie, <jazyk>/crew-invite pro en, de, fr, pl, es, it, nl, pt, bg, uk), adresa
+// v prohlížeči zůstává. Vlastní stránka kvůli náhledu
 // odkazu v Messengeru a WhatsAppu: /join má titulek pozvánky ke společné péči a party by se s ní pletla.
 // Cesta /join/p/… je Universal Link (AASA /join/*, /*/join/*) i Android App Link (prefix /join), takže
 // s nainstalovanou aplikací (od OTA s pozvánkou do party) se otevře rovnou aplikace.
-// Texty jen cs, sk, en (Parta v aplikaci jinde není); ostatní jazyky přesměruje vercel.json na en.
+// Texty ve všech 12 jazycích aplikace (13. 12. 2026). Název party a tlapky podle aplikace
+// (pawprint-mobile src/locales/smecka/<jazyk>.ts: Truppe, bande, ekipa, pandilla, gruppo, club, grupo,
+// тайфа, ватага), oslovení podle zbytku webu v daném jazyce (jako JoinPage.astro: pl a it tykají, ostatní
+// vykají). V nadpisu je k názvu party „psí“ (jako cs a en), ať náhled odkazu nevypadá jako pozvánka na večírek.
 import Base from '../layouts/Base.astro';
 
-type PartaLang = 'cs' | 'sk' | 'en';
+type PartaLang = 'cs' | 'sk' | 'en' | 'de' | 'fr' | 'pl' | 'es' | 'it' | 'nl' | 'pt' | 'bg' | 'uk';
 interface Props { lang: PartaLang }
 const { lang } = Astro.props;
 
@@ -65,6 +69,132 @@ const T: Record<PartaLang, Strings> = {
     inAppIos: 'The app didn’t open? Some browsers (like the one in Messenger) block opening apps. Tap ⋯ or ↗ in the top corner, choose “Open in Safari” or “Open in browser” and tap “[open]” there.',
     inAppAndroid: 'The app didn’t open? Some browsers (like the one in Messenger) block opening apps. Tap ⋮ in the top corner, choose “Open in Chrome” or “Open in browser” and tap “[open]” there.',
   },
+  de: {
+    title: 'Einladung in eine Gassi-Truppe – Trypup',
+    description: 'Treten Sie einer Truppe in Trypup bei: Teilen Sie Ihre Spaziergänge mit dem Hund und erreichen Sie gemeinsam ein Wochenziel.',
+    h1: 'Einladung in eine Gassi-Truppe',
+    meta: 'Jemand lädt Sie in seine Truppe in Trypup ein. Dort teilen Sie Ihre Spaziergänge mit dem Hund, feuern einander mit Pfoten an und erreichen gemeinsam ein Wochenziel.',
+    codeLabel: 'Truppen-Code',
+    openApp: 'In der Trypup-App öffnen',
+    noApp: 'Sie haben die App noch nicht? Laden Sie sie im [as]App Store[/as] oder bei [gp]Google Play[/gp] herunter und richten Sie sie ein. Kommen Sie dann hierher zurück und tippen Sie noch einmal auf „[open]“.',
+    fallback: 'Trypup scheint noch nicht installiert zu sein. Laden Sie die App im [as]App Store[/as] oder bei [gp]Google Play[/gp] herunter, richten Sie sie ein, kommen Sie dann hierher zurück und tippen Sie noch einmal auf „[open]“.',
+    noCode: 'Dieser Link enthält keinen gültigen Truppen-Code – bitten Sie um einen neuen Link.',
+    age: 'Die Truppe ist ab 16 Jahren und erfordert ein Trypup-Konto.',
+    inAppIos: 'Die App hat sich nicht geöffnet? Manche Browser (zum Beispiel der in Messenger) blockieren das Öffnen von Apps. Tippen Sie oben rechts auf ⋯ oder ↗, wählen Sie „In Safari öffnen“ oder „Im Browser öffnen“ und tippen Sie dort auf „[open]“.',
+    inAppAndroid: 'Die App hat sich nicht geöffnet? Manche Browser (zum Beispiel der in Messenger) blockieren das Öffnen von Apps. Tippen Sie oben rechts auf ⋮, wählen Sie „In Chrome öffnen“ oder „Im Browser öffnen“ und tippen Sie dort auf „[open]“.',
+  },
+  fr: {
+    title: 'Invitation dans une bande canine – Trypup',
+    description: 'Rejoignez une bande sur Trypup : partagez vos promenades avec votre chien et atteignez ensemble un objectif hebdomadaire.',
+    h1: 'Invitation dans une bande canine',
+    meta: 'Quelqu’un vous invite dans sa bande sur Trypup. Vous y partagez vos promenades avec votre chien, vous vous encouragez avec des pattes et vous atteignez ensemble un objectif hebdomadaire.',
+    codeLabel: 'Code de la bande',
+    openApp: 'Ouvrir dans l’application Trypup',
+    noApp: 'Vous n’avez pas l’application ? Téléchargez-la sur l’[as]App Store[/as] ou sur [gp]Google Play[/gp] et configurez-la. Revenez ensuite ici et touchez à nouveau « [open] ».',
+    fallback: 'Il semble que Trypup ne soit pas encore installé. Téléchargez l’application sur l’[as]App Store[/as] ou sur [gp]Google Play[/gp], configurez-la, puis revenez ici et touchez à nouveau « [open] ».',
+    noCode: 'Ce lien ne contient pas de code de bande valide — demandez un nouveau lien.',
+    age: 'La bande est accessible dès 16 ans et nécessite un compte Trypup.',
+    inAppIos: 'L’application ne s’est pas ouverte ? Certains navigateurs (comme celui de Messenger) bloquent l’ouverture des applications. Touchez ⋯ ou ↗ en haut à droite, choisissez « Ouvrir dans Safari » ou « Ouvrir dans le navigateur » et touchez-y « [open] ».',
+    inAppAndroid: 'L’application ne s’est pas ouverte ? Certains navigateurs (comme celui de Messenger) bloquent l’ouverture des applications. Touchez ⋮ en haut à droite, choisissez « Ouvrir dans Chrome » ou « Ouvrir dans le navigateur » et touchez-y « [open] ».',
+  },
+  pl: {
+    title: 'Zaproszenie do psiej ekipy – Trypup',
+    description: 'Dołącz do ekipy w Trypup: dzielcie się spacerami z psem i realizujcie wspólny tygodniowy cel.',
+    h1: 'Zaproszenie do psiej ekipy',
+    meta: 'Ktoś zaprasza cię do swojej ekipy w Trypup. Dzielicie się w niej spacerami z psem, kibicujecie sobie łapkami i realizujecie wspólny tygodniowy cel.',
+    codeLabel: 'Kod ekipy',
+    openApp: 'Otwórz w aplikacji Trypup',
+    noApp: 'Nie masz aplikacji? Pobierz ją z [as]App Store[/as] lub [gp]Google Play[/gp] i skonfiguruj. Potem wróć tutaj i stuknij „[open]” jeszcze raz.',
+    fallback: 'Wygląda na to, że nie masz jeszcze zainstalowanej aplikacji Trypup. Pobierz ją z [as]App Store[/as] lub [gp]Google Play[/gp], skonfiguruj, a potem wróć tutaj i stuknij „[open]” jeszcze raz.',
+    noCode: 'Ten link nie zawiera prawidłowego kodu ekipy – poproś o nowy link.',
+    age: 'Ekipa jest od 16 lat i wymaga konta w Trypup.',
+    inAppIos: 'Aplikacja się nie otworzyła? Niektóre przeglądarki (np. ta w Messengerze) blokują otwieranie aplikacji. Stuknij ⋯ lub ↗ w prawym górnym rogu, wybierz „Otwórz w Safari” lub „Otwórz w przeglądarce” i tam stuknij „[open]”.',
+    inAppAndroid: 'Aplikacja się nie otworzyła? Niektóre przeglądarki (np. ta w Messengerze) blokują otwieranie aplikacji. Stuknij ⋮ w prawym górnym rogu, wybierz „Otwórz w Chrome” lub „Otwórz w przeglądarce” i tam stuknij „[open]”.',
+  },
+  es: {
+    title: 'Invitación a una pandilla perruna – Trypup',
+    description: 'Únase a una pandilla en Trypup: comparta los paseos con su perro y cumplan entre todos una meta semanal.',
+    h1: 'Invitación a una pandilla perruna',
+    meta: 'Alguien le invita a su pandilla en Trypup. En ella comparten los paseos con sus perros, se animan con patitas y cumplen entre todos una meta semanal.',
+    codeLabel: 'Código de la pandilla',
+    openApp: 'Abrir en la aplicación Trypup',
+    noApp: '¿No tiene la aplicación? Descárguela en el [as]App Store[/as] o en [gp]Google Play[/gp] y configúrela. Después vuelva aquí y toque «[open]» otra vez.',
+    fallback: 'Parece que aún no tiene instalada la aplicación Trypup. Descárguela en el [as]App Store[/as] o en [gp]Google Play[/gp], configúrela y después vuelva aquí y toque «[open]» otra vez.',
+    noCode: 'Este enlace no tiene un código de pandilla válido: pida un enlace nuevo.',
+    age: 'La pandilla es a partir de 16 años y requiere una cuenta de Trypup.',
+    inAppIos: '¿No se ha abierto la aplicación? Algunos navegadores (como el de Messenger) bloquean la apertura de aplicaciones. Toque ⋯ o ↗ arriba a la derecha, elija «Abrir en Safari» o «Abrir en el navegador» y allí toque «[open]».',
+    inAppAndroid: '¿No se ha abierto la aplicación? Algunos navegadores (como el de Messenger) bloquean la apertura de aplicaciones. Toque ⋮ arriba a la derecha, elija «Abrir en Chrome» o «Abrir en el navegador» y allí toque «[open]».',
+  },
+  it: {
+    title: 'Invito a un gruppo a quattro zampe – Trypup',
+    description: 'Unisciti a un gruppo su Trypup: condividete le passeggiate con il cane e raggiungete insieme un obiettivo settimanale.',
+    h1: 'Invito a un gruppo a quattro zampe',
+    meta: 'Qualcuno ti invita nel suo gruppo su Trypup. Nel gruppo condividete le passeggiate con il cane, vi fate il tifo con le zampe e raggiungete insieme un obiettivo settimanale.',
+    codeLabel: 'Codice del gruppo',
+    openApp: 'Apri nell’app Trypup',
+    noApp: 'Non hai l’app? Scaricala dall’[as]App Store[/as] o da [gp]Google Play[/gp] e configurala. Poi torna qui e tocca di nuovo «[open]».',
+    fallback: 'Sembra che l’app Trypup non sia ancora installata. Scaricala dall’[as]App Store[/as] o da [gp]Google Play[/gp], configurala, poi torna qui e tocca di nuovo «[open]».',
+    noCode: 'Questo link non contiene un codice di gruppo valido: chiedi un nuovo link.',
+    age: 'Il gruppo è dai 16 anni in su e richiede un account Trypup.',
+    inAppIos: 'L’app non si è aperta? Alcuni browser (come quello di Messenger) bloccano l’apertura delle app. Tocca ⋯ o ↗ in alto a destra, scegli «Apri in Safari» o «Apri nel browser» e lì tocca «[open]».',
+    inAppAndroid: 'L’app non si è aperta? Alcuni browser (come quello di Messenger) bloccano l’apertura delle app. Tocca ⋮ in alto a destra, scegli «Apri in Chrome» o «Apri nel browser» e lì tocca «[open]».',
+  },
+  nl: {
+    title: 'Uitnodiging voor een hondenclub – Trypup',
+    description: 'Word lid van een club in Trypup: deel uw wandelingen met de hond en werk samen aan een weekdoel.',
+    h1: 'Uitnodiging voor een hondenclub',
+    meta: 'Iemand nodigt u uit voor een club in Trypup. De leden delen er hun wandelingen met de hond, moedigen elkaar aan met pootjes en werken samen aan een weekdoel.',
+    codeLabel: 'Clubcode',
+    openApp: 'Openen in de Trypup-app',
+    noApp: 'Heeft u de app nog niet? Download hem in de [as]App Store[/as] of via [gp]Google Play[/gp] en stel hem in. Kom daarna hier terug en tik nog een keer op “[open]”.',
+    fallback: 'Het lijkt erop dat Trypup nog niet is geïnstalleerd. Download de app in de [as]App Store[/as] of via [gp]Google Play[/gp], stel hem in, kom daarna hier terug en tik nog een keer op “[open]”.',
+    noCode: 'Deze link heeft geen geldige clubcode – vraag om een nieuwe link.',
+    age: 'De club is vanaf 16 jaar en vereist een Trypup-account.',
+    inAppIos: 'Ging de app niet open? Sommige browsers (zoals die in Messenger) blokkeren het openen van apps. Tik rechtsboven op ⋯ of ↗, kies “Openen in Safari” of “Openen in browser” en tik daar op “[open]”.',
+    inAppAndroid: 'Ging de app niet open? Sommige browsers (zoals die in Messenger) blokkeren het openen van apps. Tik rechtsboven op ⋮, kies “Openen in Chrome” of “Openen in browser” en tik daar op “[open]”.',
+  },
+  pt: {
+    title: 'Convite para um grupo canino – Trypup',
+    description: 'Junte-se a um grupo na Trypup: partilhe os passeios com o seu cão e cumpram em conjunto um objetivo semanal.',
+    h1: 'Convite para um grupo canino',
+    meta: 'Alguém lhe enviou um convite para um grupo na Trypup. No grupo, os membros partilham os passeios com o cão, apoiam-se com patas e cumprem em conjunto um objetivo semanal.',
+    codeLabel: 'Código do grupo',
+    openApp: 'Abrir na aplicação Trypup',
+    noApp: 'Ainda não tem a aplicação? Descarregue-a na [as]App Store[/as] ou no [gp]Google Play[/gp] e configure-a. Depois volte aqui e toque novamente em «[open]».',
+    fallback: 'Parece que a Trypup ainda não está instalada. Descarregue a aplicação na [as]App Store[/as] ou no [gp]Google Play[/gp], configure-a e depois volte aqui e toque novamente em «[open]».',
+    noCode: 'Esta ligação não tem um código de grupo válido — peça uma nova ligação.',
+    age: 'O grupo é a partir dos 16 anos e requer uma conta na Trypup.',
+    inAppIos: 'A aplicação não abriu? Alguns navegadores (como o do Messenger) bloqueiam a abertura de aplicações. Toque em ⋯ ou ↗ no canto superior direito, escolha «Abrir no Safari» ou «Abrir no navegador» e aí toque em «[open]».',
+    inAppAndroid: 'A aplicação não abriu? Alguns navegadores (como o do Messenger) bloqueiam a abertura de aplicações. Toque em ⋮ no canto superior direito, escolha «Abrir no Chrome» ou «Abrir no navegador» e aí toque em «[open]».',
+  },
+  bg: {
+    title: 'Покана за кучешка тайфа – Trypup',
+    description: 'Присъединете се към тайфа в Trypup: споделяйте разходките с кучето си и изпълнявайте заедно седмична цел.',
+    h1: 'Покана за кучешка тайфа',
+    meta: 'Някой ви кани в своята тайфа в Trypup. В нея споделяте разходките с кучетата си, подкрепяте се с лапички и заедно изпълнявате обща седмична цел.',
+    codeLabel: 'Код на тайфата',
+    openApp: 'Отваряне в приложението Trypup',
+    noApp: 'Нямате приложението? Изтеглете го от [as]App Store[/as] или [gp]Google Play[/gp] и го настройте. След това се върнете тук и докоснете „[open]“ отново.',
+    fallback: 'Изглежда, че Trypup все още не е инсталиран. Изтеглете приложението от [as]App Store[/as] или [gp]Google Play[/gp], настройте го, след това се върнете тук и докоснете „[open]“ отново.',
+    noCode: 'Връзката няма валиден код на тайфа — поискайте нова връзка.',
+    age: 'Тайфата е от 16 години нагоре и изисква акаунт в Trypup.',
+    inAppIos: 'Приложението не се отвори? Някои браузъри (например този в Messenger) блокират отварянето на приложения. Докоснете ⋯ или ↗ горе вдясно, изберете „Отваряне в Safari“ или „Отваряне в браузъра“ и там докоснете „[open]“.',
+    inAppAndroid: 'Приложението не се отвори? Някои браузъри (например този в Messenger) блокират отварянето на приложения. Докоснете ⋮ горе вдясно, изберете „Отваряне в Chrome“ или „Отваряне в браузъра“ и там докоснете „[open]“.',
+  },
+  uk: {
+    title: 'Запрошення до собачої ватаги – Trypup',
+    description: 'Приєднуйтеся до ватаги в Trypup: діліться прогулянками із собакою й разом виконуйте тижневу мету.',
+    h1: 'Запрошення до собачої ватаги',
+    meta: 'Хтось запрошує вас до своєї ватаги в Trypup. Там ви ділитеся прогулянками із собакою, підбадьорюєте одне одного лапками й разом виконуєте спільну тижневу мету.',
+    codeLabel: 'Код ватаги',
+    openApp: 'Відкрити в застосунку Trypup',
+    noApp: 'Немає застосунку? Завантажте його з [as]App Store[/as] або [gp]Google Play[/gp] і налаштуйте. Потім поверніться сюди й знову торкніться «[open]».',
+    fallback: 'Схоже, Trypup ще не встановлено. Завантажте застосунок з [as]App Store[/as] або [gp]Google Play[/gp], налаштуйте його, а потім поверніться сюди й знову торкніться «[open]».',
+    noCode: 'Посилання не містить дійсного коду ватаги — попросіть нове посилання.',
+    age: 'Ватага доступна з 16 років, і для неї потрібен акаунт у Trypup.',
+    inAppIos: 'Застосунок не відкрився? Деякі браузери (наприклад, той, що в Messenger) блокують відкриття застосунків. Торкніться ⋯ або ↗ угорі праворуч, виберіть «Відкрити в Safari» чи «Відкрити в браузері» і там торкніться «[open]».',
+    inAppAndroid: 'Застосунок не відкрився? Деякі браузери (наприклад, той, що в Messenger) блокують відкриття застосунків. Торкніться ⋮ угорі праворуч, виберіть «Відкрити в Chrome» чи «Відкрити в браузері» і там торкніться «[open]».',
+  },
 };
 
 const t = T[lang];
@@ -73,7 +203,7 @@ const fill = (s: string) => s
   .replace(/\[as\](.*?)\[\/as\]/g, (_m, x) => link(APP_STORE, x))
   .replace(/\[gp\](.*?)\[\/gp\]/g, (_m, x) => link(PLAY, x))
   .replace(/\[open\]/g, t.openApp);
-// Přepínač jazyka (bez plného menu): cs/sk → en, en → cs. Skript doplní kód do cesty.
+// Přepínač jazyka (bez plného menu): en → cs, všechny ostatní jazyky → en. Skript doplní kód do cesty.
 const alt = lang === 'en' ? '/join/p/' : '/en/join/p/';
 ---
 <Base title={t.title} description={t.description} lang={lang} alt={alt} noindex>
