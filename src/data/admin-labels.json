@@ -174,9 +174,10 @@
 "choice":{"cs":"Volba","en":"Choice","v":{"revive":["Vyzvednutí z útulku","Pick up from shelter"],"learn":["Zjistit víc (Vzdělávání)","Learn more"],"restart":["Nový začátek s novým psem","Start over"]}},
 "day":{"cs":"Den psa","en":"Dog day"}
 }},
-"home_banner":{"g":"care","cs":"Karta na Domů","en":"Home banner","sb":284,"od":"2026-10-06","st":"live","auto":0,"m":"trial","p":{
-"kind":{"cs":"Karta","en":"Banner","v":{"newDogShare":["Pochlub se psem nanečisto","Share your new dog"],"invite":["Pozvánka ke společné péči","Co-care invite"],"backup":["Záloha psa (účet)","Back up your dog (account)"],"readiness":["Dotazník připravenosti","Readiness check"],"first_care":["Začni snídaní (test první péče)","Start with breakfast (first care test)"]}},
-"action":{"cs":"Akce","en":"Action","v":{"tap":["Klepnutí","Tap"],"dismiss":["Zavření","Dismiss"],"later":["Později","Later"]}}
+"home_banner":{"g":"care","cs":"Karta na Domů","en":"Home banner","sb":284,"od":"2026-10-06","st":"live","auto":0,"m":"both","p":{
+"kind":{"cs":"Karta","en":"Banner","v":{"newDogShare":["Pochlub se psem nanečisto","Share your new dog"],"invite":["Pozvánka ke společné péči","Co-care invite"],"backup":["Záloha psa (účet)","Back up your dog (account)"],"readiness":["Dotazník připravenosti","Readiness check"],"first_care":["Začni snídaní (test první péče)","Start with breakfast (first care test)"],"notice":["Banner Novinky (zpráva od nás)","News banner (our message)",384,"2026-12-17"]}},
+"action":{"cs":"Akce","en":"Action","v":{"tap":["Klepnutí","Tap"],"dismiss":["Zavření","Dismiss"],"later":["Později","Later"],"shown":["Zobrazení (u banneru Novinky 1× za spuštění a zprávu)","Shown (news banner: once per launch and message)",384,"2026-12-17"]}},
+"notice":{"cs":"Zpráva (id Novinky)","en":"Message (news id)","sb":384,"od":"2026-12-17","f":1,"v":{"vzdelavani-2026-12":["Novinka: Vzdělávání o psech","New: more about dogs"],"vanoce-cena-2026-cz":["Vánoční cena (CZ)","Christmas price (CZ)"],"vanoce-cena-2026-sk":["Vánoční cena (SK)","Christmas price (SK)"]}}
 }},
 "achievement_unlocked":{"g":"care","cs":"Nový odznak","en":"Badge unlocked","sb":284,"od":"2026-10-06","st":"live","auto":1,"m":"trial","p":{
 "id":{"cs":"Odznak","en":"Badge","v":{"first_day":["První den","First day"],"fed_once":["Pečující (první krmení)","Caregiver (first feeding)"],"walked":["Na procházce","On a walk"],"educator":["Vzdělavatel (první článek)","Educator (first article)"],"vacc_1":["Zdravotník (první vakcinace)","Medic (first vaccination)"],"trained_first":["První povel","First command"],"streak_3":["Série 3","Streak 3"],"streak_7":["Série 7","Streak 7"],"doctor":["Doktor (všechna očkování)","Doctor (all vaccinations)"],"team_care":["Týmová péče","Team care"],"bookworm":["Knihomol (9 článků)","Bookworm (9 articles)"],"day_30":["Měsíc spolu","One month"],"streak_14":["Série 14","Streak 14"],"scholar":["Učenec","Scholar"],"collector":["Sběratel","Collector"],"day_100":["Stovka","The hundred"],"trainer_pro":["Psí profesor","Dog professor"],"points_1000":["Tisícovka","Thousand club"],"premium":["Mecenáš (Premium)","Patron (Premium)"],"streak_30":["Série 30","Streak 30"],"day_180":["Půl roku","Half a year"],"year_one":["Rok první","Year one"]}}
@@ -239,7 +240,21 @@
 "source":{"cs":"Odkud","en":"Source","v":{"home":["Otázka dne na Domů","Question of the day on Home"],"learn":["Kvíz ve Vzdělávání","Quiz in Learn"],"article":["Otázky po článku","Questions after an article"],"exam":["Závěrečný test výzvy","Challenge final test"],"theme":["Kvíz podle tématu na Vzdělávání","Theme quiz in Learn"]}}
 }},
 "quiz_theme_started":{"g":"learning","cs":"Spuštění kvízu podle tématu","en":"Theme quiz started","sb":383,"od":"2026-12-16","st":"live","auto":0,"m":"both","p":{
-"theme":{"cs":"Téma","en":"Theme","v":{"history":["Jak se z vlka stal pes", "From wolf to dog"],"breeds":["Plemena a jejich původ", "Breeds and their origins"],"social":["Psi mezi sebou", "Dogs among dogs"],"senses":["Smysly a život psa", "Senses and a dog’s life"],"us":["Pes a člověk", "Dogs and people"],"myths":["Mýty o psech", "Dog myths"],"body":["Řeč těla", "Body language"],"first_aid":["První pomoc", "First aid"]}}
+"theme":{"cs":"Téma","en":"Theme","v":{"history":["Jak se z vlka stal pes", "From wolf to dog"],"breeds":["Plemena a jejich původ", "Breeds and their origins"],"social":["Psi mezi sebou", "Dogs among dogs"],"senses":["Smysly a život psa", "Senses and a dog’s life"],"us":["Pes a člověk", "Dogs and people"],"myths":["Mýty o psech", "Dog myths"],"body":["Řeč těla", "Body language"],"first_aid":["První pomoc", "First aid"]}},
+"again":{"cs":"Znovu z výsledku","en":"Replay from result","sb":384,"od":"2026-12-17","v":{"true":["Ano („Hrát znovu“)","Yes (“Play again”)"]}}
+}},
+"quiz_theme_completed":{"g":"learning","cs":"Dohrané kolo kvízu podle tématu","en":"Theme quiz completed","sb":384,"od":"2026-12-17","st":"live","auto":0,"m":"both","p":{
+"theme":{"cs":"Téma","en":"Theme","v":{"history":["Jak se z vlka stal pes", "From wolf to dog"],"breeds":["Plemena a jejich původ", "Breeds and their origins"],"social":["Psi mezi sebou", "Dogs among dogs"],"senses":["Smysly a život psa", "Senses and a dog’s life"],"us":["Pes a člověk", "Dogs and people"],"myths":["Mýty o psech", "Dog myths"],"body":["Řeč těla", "Body language"],"first_aid":["První pomoc", "First aid"]}},
+"correct":{"cs":"Správných odpovědí","en":"Correct answers"},
+"total":{"cs":"Otázek v kole","en":"Questions in round"}
+}},
+"upcoming_events":{"g":"learning","cs":"Karta psích akcí","en":"Dog events card","sb":384,"od":"2026-12-17","st":"live","auto":0,"m":"both","p":{
+"action":{"cs":"Akce","en":"Action","v":{"shown":["Zobrazení (1× za spuštění)","Shown (once per launch)"],"tap":["Klepnutí na akci","Event tapped"],"all":["Všechny akce","All events"]}},
+"notice":{"cs":"Akce (id zprávy)","en":"Event (message id)","f":1}
+}},
+"notice_link_opened":{"g":"learning","cs":"Odkaz z Novinek","en":"News link opened","sb":384,"od":"2026-12-17","st":"live","auto":0,"m":"both","p":{
+"notice":{"cs":"Zpráva (id Novinky)","en":"Message (news id)","f":1},
+"event":{"cs":"Psí akce","en":"Dog event","v":{"true":["Ano","Yes"],"false":["Ne","No"]}}
 }},
 "challenge_exam_started":{"g":"challenge","cs":"Spuštění testu výzvy","en":"Challenge test started","sb":284,"od":"2026-10-06","st":"live","auto":0,"m":"trial","p":{}},
 "challenge_started":{"g":"challenge","cs":"Spuštění výzvy","en":"Challenge started","sb":222,"od":"2026-07-09","st":"live","auto":0,"m":"trial","p":{
