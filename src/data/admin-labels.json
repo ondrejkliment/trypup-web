@@ -239,7 +239,7 @@
 "source":{"cs":"Odkud","en":"Source","v":{"home":["Otázka dne na Domů","Question of the day on Home"],"learn":["Kvíz ve Vzdělávání","Quiz in Learn"],"article":["Otázky po článku","Questions after an article"],"exam":["Závěrečný test výzvy","Challenge final test"],"theme":["Kvíz podle tématu na Vzdělávání","Theme quiz in Learn"]}}
 }},
 "quiz_theme_started":{"g":"learning","cs":"Spuštění kvízu podle tématu","en":"Theme quiz started","sb":383,"od":"2026-12-16","st":"live","auto":0,"m":"both","p":{
-"theme":{"cs":"Téma","en":"Theme","v":{"history":["Jak se z vlka stal pes", "From wolf to dog"],"breeds":["Plemena a jejich původ", "Breeds and their origins"],"social":["Psi mezi sebou", "Dogs among dogs"],"senses":["Smysly a život psa", "Senses and a dog’s life"],"us":["Pes a člověk", "Dogs and people"],"myths":["Pravda, nebo mýtus?", "True or myth?"],"body":["Řeč těla", "Body language"],"first_aid":["První pomoc", "First aid"]}}
+"theme":{"cs":"Téma","en":"Theme","v":{"history":["Jak se z vlka stal pes", "From wolf to dog"],"breeds":["Plemena a jejich původ", "Breeds and their origins"],"social":["Psi mezi sebou", "Dogs among dogs"],"senses":["Smysly a život psa", "Senses and a dog’s life"],"us":["Pes a člověk", "Dogs and people"],"myths":["Mýty o psech", "Dog myths"],"body":["Řeč těla", "Body language"],"first_aid":["První pomoc", "First aid"]}}
 }},
 "challenge_exam_started":{"g":"challenge","cs":"Spuštění testu výzvy","en":"Challenge test started","sb":284,"od":"2026-10-06","st":"live","auto":0,"m":"trial","p":{}},
 "challenge_started":{"g":"challenge","cs":"Spuštění výzvy","en":"Challenge started","sb":222,"od":"2026-07-09","st":"live","auto":0,"m":"trial","p":{
