@@ -6,11 +6,14 @@
 // Obsah vkládaný skriptem nedostane Astro scoped styly → styly stránky jsou is:global
 // a všechny třídy mají předponu nm-.
 import Base from '../layouts/Base.astro';
-import { CS_NAMES, CS_ROWS, MONTHS_GENITIVE, SEX_LABEL, byLetter, byMonth, formatNameDay, namesCount, seededRandom, suggestNames } from '../lib/dogNames';
+import { CS_NAMES, CS_ROWS, MONTHS_GENITIVE, SEX_LABEL, byLetter, byMonth, countRows, formatNameDay, loadAdminNames, namesCount, seededRandom, suggestNames, withAdminRows } from '../lib/dogNames';
 
-const total = CS_NAMES.length;
-const letters = byLetter(CS_ROWS);
-const months = byMonth(CS_ROWS);
+// Všechny počty vznikají z řádků při sestavení (snímek aplikace + jména z adminu), nic natvrdo.
+// Co přibude v adminu po sestavení, doplní a přepočítá klientský skript níže.
+const rows = withAdminRows(CS_ROWS, await loadAdminNames());
+const total = countRows(rows);
+const letters = byLetter(rows);
+const months = byMonth(rows);
 // Návrhy pro návštěvu bez JS (s JS je skript hned vylosuje znovu). Pevné semínko = stejný build, stejný výsledek.
 const staticSuggestions = suggestNames(CS_NAMES, 3, seededRandom(2026));
 
@@ -19,7 +22,7 @@ const clientData = CS_NAMES.map((n) => (n.reason ? [n.name, n.sex[0], n.date, n.
 const clientJson = JSON.stringify(clientData).replace(/</g, '\\u003c');
 
 const title = 'Jména pro psa a psí jmeniny | Trypup';
-const description = `${total} jmen pro psa i fenu a u každého datum psích jmenin. Podívejte se, kdo dnes slaví, a nechte si vylosovat tři návrhy jména pro svého psa.`;
+const description = `${namesCount(total)} pro psa i fenu a u každého datum psích jmenin. Podívejte se, kdo dnes slaví, a nechte si vylosovat tři návrhy jména pro svého psa.`;
 const playUrl = 'https://play.google.com/store/apps/details?id=app.trypup.mobile&pcampaignid=web_jmena';
 const appStoreUrl = 'https://apps.apple.com/app/trypup-try-a-dog-first/id6775990135';
 ---
@@ -28,7 +31,7 @@ const appStoreUrl = 'https://apps.apple.com/app/trypup-try-a-dog-first/id6775990
     <section class="hero wrap nm-hero">
       <span class="badge">Jména a jmeniny</span>
       <h1>Jména pro psa a psí jmeniny</h1>
-      <p class="lead">Vybíráte jméno pro štěně nebo pro psa z&nbsp;útulku? Máme pro vás {total}&nbsp;jmen pro psa i&nbsp;fenu a&nbsp;u&nbsp;každého datum psích jmenin. Nechte si vylosovat návrhy, nebo projděte celý seznam.</p>
+      <p class="lead">Vybíráte jméno pro štěně nebo pro psa z&nbsp;útulku? Máme pro vás <span data-names-total>{namesCount(total, '\u00a0')}</span> pro psa i&nbsp;fenu a&nbsp;u&nbsp;každého datum psích jmenin. Nechte si vylosovat návrhy, nebo projděte celý seznam.</p>
     </section>
 
     <section class="wrap nm-top">
@@ -165,7 +168,7 @@ const appStoreUrl = 'https://apps.apple.com/app/trypup-try-a-dog-first/id6775990
       <div class="nm-acc">
         {letters.map((g) => (
           <details data-letter={g.letter}>
-            <summary><span class="nm-acc-title">{g.letter}</span><span class="nm-acc-count">{namesCount(g.names.filter((n) => !n.of).length || g.names.length)}</span></summary>
+            <summary><span class="nm-acc-title">{g.letter}</span><span class="nm-acc-count">{namesCount(countRows(g.names))}</span></summary>
             <ul class="nm-az">
               {g.names.map((n) => (
                 <li>
@@ -314,7 +317,29 @@ const appStoreUrl = 'https://apps.apple.com/app/trypup-try-a-dog-first/id6775990
             }
             addRow(x.name, 'slaví s\u00a0' + t.cs, t.date);
           });
+          recount();
         }).catch(function () {});
+
+        // Stejné pravidlo jako při sestavení (countRows/namesCount v src/lib/dogNames.ts):
+        // řádek A–Z = jedno jméno, v kalendáři jména v <dd>; součet písmen = součet měsíců = úvod = meta.
+        function word(n) { return n === 1 ? 'jméno' : n >= 2 && n <= 4 ? 'jména' : 'jmen'; }
+        function recount() {
+          var total = 0;
+          document.querySelectorAll('#jmena details').forEach(function (d) {
+            var n = d.querySelectorAll('ul.nm-az > li').length;
+            total += n;
+            d.querySelector('.nm-acc-count').textContent = n + ' ' + word(n);
+          });
+          document.querySelectorAll('#kalendar details').forEach(function (d) {
+            var n = 0;
+            d.querySelectorAll('dl.nm-cal dd').forEach(function (dd) { n += dd.textContent.split(',').filter(function (x) { return x.trim(); }).length; });
+            d.querySelector('.nm-acc-count').textContent = n + ' ' + word(n);
+          });
+          var t = document.querySelector('[data-names-total]');
+          if (t) t.textContent = total + '\u00a0' + word(total);
+          var meta = document.querySelector('meta[name="description"]');
+          if (meta) meta.setAttribute('content', meta.getAttribute('content').replace(/^\d+ (jméno|jména|jmen)/, total + ' ' + word(total)));
+        }
       })();
     </script>
 

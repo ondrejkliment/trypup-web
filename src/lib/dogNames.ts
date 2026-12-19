@@ -30,7 +30,8 @@ const key = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u0
 
 /**
  * Jména i jiné zápisy (aliasy z aplikace, např. Maiki slaví s Majky): řádky pro seznam A–Z a kalendář.
- * Jiný zápis má datum jména, se kterým slaví, a `of` = to jméno. Počty na stránce počítají jen jména.
+ * Jiný zápis má datum jména, se kterým slaví, a `of` = to jméno.
+ * Počty na stránce počítají řádky (jméno i jiný zápis), viz `countRows`.
  */
 export const CS_ROWS: CsName[] = (() => {
   const seen = new Set(CS_NAMES.map((n) => key(n.name)));
@@ -58,9 +59,95 @@ export function formatNameDay(md: string): string {
 
 export const SEX_LABEL: Record<Sex, string> = { male: 'pes', female: 'fena', unisex: 'pes i\u00a0fena' };
 
-/** 1 jméno, 2–4 jména, 5 jmen. */
-export function namesCount(n: number): string {
-  return `${n} ${n === 1 ? 'jméno' : n >= 2 && n <= 4 ? 'jména' : 'jmen'}`;
+/** 1 jméno, 2–4 jména, 0 a 5+ jmen (stejné pravidlo má klientský přepočet na stránce). */
+export function namesWord(n: number): string {
+  return n === 1 ? 'jméno' : n >= 2 && n <= 4 ? 'jména' : 'jmen';
+}
+export function namesCount(n: number, sep = ' '): string {
+  return `${n}${sep}${namesWord(n)}`;
+}
+
+/**
+ * Jediné pravidlo počítání na stránce: každý řádek seznamu A–Z je jedno jméno,
+ * včetně jiných zápisů („Maiki · slaví s Majky“). Kalendář ukazuje tytéž řádky,
+ * takže součet písmen = součet měsíců = číslo v úvodu i v meta popisu.
+ */
+export function countRows(list: CsName[]): number {
+  return list.length;
+}
+
+// ---------- Jména z adminu (/admin/names → Firestore site_content/dog_names) ----------
+// Web je ukáže hned, ještě než je měsíční úloha přenese do aplikace a do snímku dog-names.json.
+// Při sestavení stránky je načteme sem (statické HTML i meta mají správné počty);
+// co přibude po sestavení, doplní klientský skript stránky a čísla přepočítá.
+export const ADMIN_NAMES_URL = 'https://firestore.googleapis.com/v1/projects/trypupapp/databases/(default)/documents/site_content/dog_names?key=AIzaSyCrFi62rqFPVJuyFcS8HHuEGhZ1PfElgAs';
+
+type AdminDoc = {
+  names: Record<string, { forms?: { cs?: string }; sex?: Sex; date?: string }>;
+  aliases: Record<string, { name?: string; target?: string }>;
+  dates: Record<string, { name?: string; date?: string }>;
+};
+
+function fsVal(v: any): any {
+  if (!v) return null;
+  if ('stringValue' in v) return v.stringValue;
+  if ('integerValue' in v) return Number(v.integerValue);
+  if ('doubleValue' in v) return v.doubleValue;
+  if ('booleanValue' in v) return v.booleanValue;
+  if ('arrayValue' in v) return (v.arrayValue.values || []).map(fsVal);
+  if ('mapValue' in v) { const o: Record<string, any> = {}; const f = v.mapValue.fields || {}; for (const k in f) o[k] = fsVal(f[k]); return o; }
+  return null;
+}
+
+/** Dokument jmen z adminu; při chybě sítě null (stránka se sestaví ze snímku a zbytek doplní prohlížeč). */
+export async function loadAdminNames(): Promise<AdminDoc | null> {
+  try {
+    const res = await fetch(ADMIN_NAMES_URL, { signal: AbortSignal.timeout(8000) });
+    if (!res.ok) return null;
+    const doc = await res.json();
+    if (!doc || !doc.fields) return null;
+    return { names: fsVal(doc.fields.names) || {}, aliases: fsVal(doc.fields.aliases) || {}, dates: fsVal(doc.fields.dates) || {} };
+  } catch {
+    return null;
+  }
+}
+
+const MD = /^\d\d-\d\d$/;
+
+/** Řádky stránky doplněné o jména, změněná data a jiné zápisy z adminu (stejná logika jako klientský skript). */
+export function withAdminRows(rows: CsName[], doc: AdminDoc | null): CsName[] {
+  if (!doc) return rows;
+  const out = rows.map((r) => ({ ...r }));
+  const have = new Set(out.map((r) => key(r.name)));
+  const targets: Record<string, { cs: string; date: string }> = {};
+  for (const [id, x] of Object.entries(doc.names)) {
+    const cs = x?.forms?.cs;
+    if (!cs || !MD.test(x.date || '')) continue;
+    targets[id] = { cs, date: x.date! };
+    if (have.has(key(cs))) continue;
+    have.add(key(cs));
+    out.push({ id, name: cs, sex: x.sex && x.sex in SEX_LABEL ? x.sex : 'unisex', date: x.date!, reason: null });
+  }
+  for (const [id, x] of Object.entries(doc.dates)) {
+    if (!x || !MD.test(x.date || '')) continue;
+    for (const r of out) {
+      const main = !r.of && (x.name ? r.name === x.name : key(r.name) === id);
+      if (main || (x.name && r.of === x.name)) r.date = x.date!;
+    }
+  }
+  for (const x of Object.values(doc.aliases)) {
+    if (!x?.name || have.has(key(x.name))) continue;
+    let t = x.target ? targets[x.target] : undefined;
+    if (!t) {
+      const r = out.find((o) => !o.of && key(o.name) === x.target);
+      if (!r) continue;
+      t = { cs: r.name, date: r.date };
+    }
+    have.add(key(x.name));
+    const target = out.find((o) => !o.of && o.name === t!.cs);
+    out.push({ id: `${x.target}~${key(x.name)}`, name: x.name, sex: target?.sex ?? 'unisex', date: t.date, reason: null, of: t.cs });
+  }
+  return out.sort((a, b) => collator.compare(a.name, b.name));
 }
 
 /** Písmeno české abecedy pro skupinu (Ch je samostatné, Á patří k A, Č ne). */
@@ -90,7 +177,7 @@ export function byMonth(list: CsName[]): { month: number; label: string; count: 
     return {
       month: i + 1,
       label,
-      count: inMonth.filter((n) => !n.of).length,
+      count: countRows(inMonth),
       days: dates.map((md) => ({ md, label: formatNameDay(md), names: inMonth.filter((n) => n.date === md).sort((a, b) => Number(!!a.of) - Number(!!b.of)).map((n) => n.name) })),
     };
   });
