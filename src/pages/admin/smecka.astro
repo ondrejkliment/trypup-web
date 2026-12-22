@@ -11,10 +11,11 @@
 // Lidem neslibujeme dobu odpovědi; interně nemá otázka čekat déle než týden (sloupec „čeká“).
 // Odpovědi v tématu Zdraví před zveřejněním vždy přečte člověk.
 //
-// „Odpovědět s Claude“ (jen na Macu) otevře odkazem claude:// aplikaci Claude ve složce Poradny
-// (Pawprint/poradna-party: CLAUDE.md s pravidly a poradna.cjs) s předvyplněným zadáním. Vlákno běží
-// v předplatném, odpověď uloží jako koncept (`draftBy: 'task'`) a na pokyn zveřejní. V odkazu je jen ID
-// otázky, její text ne. Cesta ke složce není ve zdrojovém kódu, pamatuje si ji prohlížeč.
+// „Odpovědět s Claude“ (jen na Macu) dá zadání do schránky a odkazem claude:// otevře v aplikaci Claude
+// stálé vlákno Poradny (složka Pawprint/poradna-party: CLAUDE.md s pravidly a poradna.cjs). Vlákno běží
+// v předplatném, odpověď uloží jako koncept (`draftBy: 'task'`) a na pokyn zveřejní. V zadání je jen ID
+// otázky, její text ne. Odkaz na vlákno není ve zdrojovém kódu, pamatuje si ho prohlížeč. Místo něj jde
+// zadat i cesta ke složce: pak se pokaždé otevře formulář nového vlákna s předvyplněným zadáním.
 //
 // Nahlášení v partách a zablokované účty (SMECKA_SPEC §12.3 a §12.5, `poradnaAdmin` akce
 // `packReports`, `packReportResolve`, `packPhoto`, `bans`, `ban`, `unban`): lidem slibujeme
@@ -239,9 +240,11 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
     let openForm = null; // { qid, aid|null, where }
     let triageOpen = true; // sekce „Ke kontrole po AI“ rozbalená
 
-    function toast(text, bad = false) {
+    let toastTimer = 0;
+    function toast(text, bad = false, ms = 2200) {
       const el = $('toast'); el.textContent = text; el.classList.toggle('bad', bad); el.classList.add('show');
-      setTimeout(() => el.classList.remove('show'), 2200);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), ms);
     }
     function el(tag, attrs = {}, ...kids) {
       const n = document.createElement(tag);
@@ -388,21 +391,26 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
 
     /* ---- Claude: vlákno Poradny v aplikaci na Macu ---- */
     const ON_MAC = /Mac/.test(navigator.platform) && navigator.maxTouchPoints < 2; // iPad se hlásí jako Mac
-    const FOLDER_KEY = 'trypup.poradna.folder';
-    function claudeFolder(ask = false) {
-      let f = null;
-      try { f = localStorage.getItem(FOLDER_KEY); } catch {}
-      if (f && !ask) return f;
-      f = (prompt('Cesta ke složce poradna-party na tomhle Macu (stačí zadat jednou):', f || '') || '').trim().replace(/\/+$/, '');
-      if (!f) return null;
-      if (!/^\/.+\/poradna-party$/.test(f)) { toast('Cesta má začínat lomítkem a končit složkou poradna-party', true); return null; }
-      try { localStorage.setItem(FOLDER_KEY, f); } catch {}
-      return f;
+    const CLAUDE_KEY = 'trypup.poradna.claude';
+    const THREAD_RE = /^claude:\/\/claude\.ai\/epitaxy\/local_[0-9a-f-]{36}$/;
+    function claudeTarget(ask = false) {
+      let t = null;
+      try { t = localStorage.getItem(CLAUDE_KEY); } catch {}
+      if (t && !ask) return t;
+      t = (prompt('Odkaz na vlákno Poradny v Claude (stačí zadat jednou, změna: Alt a klik na „Projít otázky s Claude“):', t || '') || '').trim().replace(/\/+$/, '');
+      if (!t) return null;
+      if (!THREAD_RE.test(t) && !/^\/.+\/poradna-party$/.test(t)) { toast('Tohle není odkaz na vlákno ani cesta ke složce poradna-party', true, 6000); return null; }
+      try { localStorage.setItem(CLAUDE_KEY, t); } catch {}
+      return t;
     }
-    /** Otevře nové vlákno; zadání se jen předvyplní, odesílá ho člověk. */
-    function openClaude(text, ask = false) {
-      const f = claudeFolder(ask);
-      if (f) location.href = `claude://code/new?folder=${encodeURIComponent(f)}&q=${encodeURIComponent(text)}`;
+    /** Otevře vlákno Poradny. Claude nic nespustí sám: zadání vkládá a odesílá člověk. */
+    async function openClaude(text, ask = false) {
+      const t = claudeTarget(ask);
+      if (!t) return;
+      const thread = THREAD_RE.test(t);
+      try { await navigator.clipboard.writeText(text); } catch { prompt('Zkopírujte zadání a vložte ho do vlákna:', text); }
+      toast(thread ? 'V Claude vložte zadání (⌘V) a odešlete ho.' : 'V Claude zadání odešlete. Když v poli není, vložte ho (⌘V).', false, 15000);
+      location.href = thread ? t : `claude://code/new?folder=${encodeURIComponent(t)}&q=${encodeURIComponent(text)}`;
     }
 
     function renderTabs() {
@@ -901,7 +909,7 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
     $('signout').onclick = () => signOut(auth);
     $('reload').onclick = () => load();
     $('claude').classList.toggle('hidden', !ON_MAC);
-    // S klávesou Alt se dá změnit uložená cesta ke složce.
+    // S klávesou Alt se dá změnit uložený odkaz na vlákno.
     $('claude').onclick = (e) => openClaude('Projdi otázky z Poradny, které čekají na odpověď.', e.altKey);
     // Návrat z jiného okna (třeba z Claude, který mezitím uložil koncept): načti čerstvý stav.
     let leftAt = 0;
