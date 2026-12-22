@@ -11,6 +11,11 @@
 // Lidem neslibujeme dobu odpovědi; interně nemá otázka čekat déle než týden (sloupec „čeká“).
 // Odpovědi v tématu Zdraví před zveřejněním vždy přečte člověk.
 //
+// „Odpovědět s Claude“ (jen na Macu) otevře odkazem claude:// aplikaci Claude ve složce Poradny
+// (Pawprint/poradna-party: CLAUDE.md s pravidly a poradna.cjs) s předvyplněným zadáním. Vlákno běží
+// v předplatném, odpověď uloží jako koncept (`draftBy: 'task'`) a na pokyn zveřejní. V odkazu je jen ID
+// otázky, její text ne. Cesta ke složce není ve zdrojovém kódu, pamatuje si ji prohlížeč.
+//
 // Nahlášení v partách a zablokované účty (SMECKA_SPEC §12.3 a §12.5, `poradnaAdmin` akce
 // `packReports`, `packReportResolve`, `packPhoto`, `bans`, `ban`, `unban`): lidem slibujeme
 // vyřízení nahlášení do 24 hodin, proto je počet otevřených a nejstarší čekající vidět nad záložkami.
@@ -41,6 +46,15 @@ const ARTICLES = [
   ['socialization', 'Socializace: základ vyrovnaného psa (Premium)'],
   ['training_basics', 'Základy pozitivního výcviku (Premium)'],
   ['vet_health', 'Prevence: zdraví psa pod kontrolou (Premium)'],
+  ['wolf_to_dog', 'Jak se z vlka stal pes'],
+  ['breeds_history', 'Jak vznikla plemena'],
+  ['breed_character', 'Plemeno a povaha'],
+  ['dog_senses', 'Jak pes vnímá svět'],
+  ['life_stages', 'Psí život: od štěněte po seniora'],
+  ['dogs_and_us', 'Proč nám psi rozumějí'],
+  ['dog_myths', 'Pravda, nebo mýtus? 10 omylů o psech'],
+  ['dog_play', 'Hra psů: kdy je to legrace a kdy už ne'],
+  ['dog_meetings', 'Setkání se psy na procházce'],
 ];
 const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
 ---
@@ -144,6 +158,7 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
       <div class="toolbar">
         <a href="/admin" class="muted">← Analytika</a>
         <a href="/admin/names" class="muted">🐶 Jména pro psa</a>
+        <button id="claude" class="sm hidden">Projít otázky s Claude</button>
         <button id="reload" class="ghost sm">Načíst znovu</button>
         <button id="signout" class="ghost sm">Odhlásit</button>
       </div>
@@ -345,7 +360,12 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
       }
     }
 
-    async function load() {
+    /** Rozepsaný text nebo otevřený formulář: samo se nic nenačte, ať o něj člověk nepřijde. */
+    const busy = () => openForm || banForm
+      || [...document.querySelectorAll('#list input, #list textarea')].some((n) => n.type !== 'radio' && n.type !== 'checkbox' && n.value !== n.defaultValue);
+
+    async function load({ auto = false } = {}) {
+      if (auto && busy()) return;
       try {
         const [r, w, pr, bn] = await Promise.all([
           call({ action: 'list' }),
@@ -353,6 +373,7 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
           call({ action: 'packReports' }).catch(() => null),
           call({ action: 'bans' }).catch(() => null),
         ]);
+        if (auto && busy()) return;
         walks = Array.isArray(w?.walks) ? w.walks : null;
         packs = Array.isArray(w?.packs) ? w.packs : [];
         reports = Array.isArray(pr?.reports) ? pr.reports : null;
@@ -360,8 +381,28 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
         questions = Array.isArray(r?.questions) ? r.questions : [];
         render();
       } catch (e) {
+        if (auto) return; // výpadek při návratu do okna: nech, co na stránce je
         $('list').replaceChildren(el('p', { class: 'msg err' }, 'Načtení selhalo: ' + (e?.details?.reason || e?.message || 'chyba') + '. Jsou funkce nasazené?'));
       }
+    }
+
+    /* ---- Claude: vlákno Poradny v aplikaci na Macu ---- */
+    const ON_MAC = /Mac/.test(navigator.platform) && navigator.maxTouchPoints < 2; // iPad se hlásí jako Mac
+    const FOLDER_KEY = 'trypup.poradna.folder';
+    function claudeFolder(ask = false) {
+      let f = null;
+      try { f = localStorage.getItem(FOLDER_KEY); } catch {}
+      if (f && !ask) return f;
+      f = (prompt('Cesta ke složce poradna-party na tomhle Macu (stačí zadat jednou):', f || '') || '').trim().replace(/\/+$/, '');
+      if (!f) return null;
+      if (!/^\/.+\/poradna-party$/.test(f)) { toast('Cesta má začínat lomítkem a končit složkou poradna-party', true); return null; }
+      try { localStorage.setItem(FOLDER_KEY, f); } catch {}
+      return f;
+    }
+    /** Otevře nové vlákno; zadání se jen předvyplní, odesílá ho člověk. */
+    function openClaude(text, ask = false) {
+      const f = claudeFolder(ask);
+      if (f) location.href = `claude://code/new?folder=${encodeURIComponent(f)}&q=${encodeURIComponent(text)}`;
     }
 
     function renderTabs() {
@@ -456,7 +497,7 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
       const waits = aiWaits(a.ai);
       const chips = el('div', { class: 'chips' },
         chip(a.role === 'expert' ? 'Odborník' : 'Tým'),
-        a.status === 'published' ? chip('zveřejněná', 'ok') : chip(a.draftBy === 'task' ? 'koncept z úlohy' : 'koncept', 'warn'),
+        a.status === 'published' ? chip('zveřejněná', 'ok') : chip(a.draftBy === 'task' ? 'koncept od Claude' : 'koncept', 'warn'),
         a.best ? chip('nejlepší', 'ok') : null,
         a.helpedCount ? chip(`Pomohlo ${a.helpedCount}`) : null,
         a.reportCount ? chip(`nahlášeno ${a.reportCount}× (${reasonsText(a.reportReasons)})`, 'err') : null,
@@ -526,6 +567,9 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
           // Předáno zakladateli a AI ji skryla: nechat skrytou a uzavřít nahlášení.
           waits && q.status === 'hidden' ? keepHiddenButton({ area: 'poradna', id: q.id }) : null,
           isNew ? null : el('button', { class: 'sm', onclick: () => { openForm = { qid: q.id, aid: null, where }; render(); } }, 'Odpovědět'),
+          ON_MAC && !isNew && q.status !== 'hidden' && !published(q).length
+            ? el('button', { class: 'sm', onclick: () => openClaude(`Připrav odpověď na otázku ${q.id} z Poradny.`) }, 'Odpovědět s Claude')
+            : null,
           q.status !== 'published'
             ? el('button', { class: 'ghost sm', onclick: () => act({ action: 'publish', id: q.id }, 'Otázka zveřejněná') }, 'Zveřejnit otázku')
             : el('button', { class: 'ghost sm', onclick: () => act({ action: 'hide', id: q.id }, 'Otázka skrytá') }, 'Skrýt otázku'),
@@ -856,6 +900,16 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
     $('signin').onclick = async () => { try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { $('login-err').textContent = e.message; } };
     $('signout').onclick = () => signOut(auth);
     $('reload').onclick = () => load();
+    $('claude').classList.toggle('hidden', !ON_MAC);
+    // S klávesou Alt se dá změnit uložená cesta ke složce.
+    $('claude').onclick = (e) => openClaude('Projdi otázky z Poradny, které čekají na odpověď.', e.altKey);
+    // Návrat z jiného okna (třeba z Claude, který mezitím uložil koncept): načti čerstvý stav.
+    let leftAt = 0;
+    window.addEventListener('blur', () => { leftAt = Date.now(); });
+    window.addEventListener('focus', () => {
+      if (leftAt && Date.now() - leftAt > 5000 && !$('app').classList.contains('hidden')) load({ auto: true });
+      leftAt = 0;
+    });
     // Čekací doba nahlášení běží i bez načtení znovu (jen pruh nad záložkami, formuláře zůstanou).
     setInterval(() => { if (reports && !$('app').classList.contains('hidden')) renderAlert(); }, 60000);
     onAuthStateChanged(auth, (user) => {
