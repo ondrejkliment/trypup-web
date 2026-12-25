@@ -225,6 +225,7 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
     .pv-warn { font-size:13px; line-height:20px; color:#8A6410; }
     .pv-foot { display:flex; align-items:center; justify-content:space-between; gap:12px; }
     .pv-pill { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 12px; border:1px solid #F1DDD0; border-radius:999px; font-size:13px; font-weight:700; color:#6E6268; background:#fff; }
+    .pv-more { font-size:11px; letter-spacing:2px; color:#6E6268; }
     .pv-link { font-size:13px; color:#6E6268; text-decoration:underline; text-align:right; }
     .pv-go { font-size:13px; font-weight:700; color:#AE4724; }
     .pv-intro { font-size:13px; line-height:20px; color:#6E6268; margin:0 0 12px; }
@@ -589,7 +590,7 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
           el('span', { class: 'pv-big' }, appKm(w.minutes * 60, w.distanceM)),
           el('span', { class: 'pv-mid' }, appMin(w.minutes * 60)),
           w.goalMet ? pvGoal() : null),
-        el('div', { class: 'pv-foot' }, pvPaws(w.pawCount), el('span', { class: 'pv-link' }, 'Nahlásit nebo zablokovat')));
+        el('div', { class: 'pv-foot' }, pvPaws(w.pawCount), el('span', { class: 'pv-more', title: 'V aplikaci tři tečky: Nahlásit nebo zablokovat' }, '•••')));
     }
 
     /** Žebříček týdne (PublicBoard): první desítka psů nebo part. */
@@ -600,24 +601,24 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
         ? h.dogs.map((d) => el('div', { class: 'pv-line' }, el('span', { class: 'pv-rank' }, `${d.rank}.`), pvAvatar(d.breed, true),
           el('div', { class: 'pv-grow' }, el('b', {}, d.dog || 'Pes beze jména'),
             ...[d.pack, d.streak >= 2 ? `dny v řadě: ${d.streak}` : null].filter(Boolean).map((m) => el('span', { class: 'pv-m pv-one' }, m))),
-          d.rank === 1 ? el('span', { style: 'color:#E8B84B' }, svg(ICON.crown, 18)) : null, el('b', {}, `${d.days} ze 7`)))
+          d.rank === 1 ? el('span', { style: 'color:#E8B84B' }, svg(ICON.crown, 18)) : null, el('b', {}, `${d.days} ze 7 dní`)))
         : h.packs.map((p) => el('div', { class: 'pv-line' }, el('span', { class: 'pv-rank' }, `${p.rank}.`),
           el('div', { class: 'pv-grow' }, el('b', {}, p.name), el('span', { class: 'pv-m' }, `Psi: ${p.dogs}`)),
-          el('b', {}, `${dec(p.avg, p.avg % 1 ? 1 : 0)} ze 7`)));
+          el('b', {}, `${dec(p.avg, p.avg % 1 ? 1 : 0)} ze 7 dní`)));
       const seg = (k, label) => el('button', { class: boardKind === k ? 'on' : '', onclick: () => { boardKind = k; render(); } }, label);
       return el('div', { class: 'pv-card' },
         el('div', {}, el('div', { style: 'font-size:17px;font-weight:700' }, 'Žebříček týdne'),
           h.week?.start ? el('div', { class: 'pv-m' }, `Týden ${day(h.week.start)}–${day(h.week.end)} · počítá se do neděle`) : null),
         el('div', { class: 'pv-seg' }, seg('dogs', 'Psi'), seg('packs', 'Party')),
         rows.length ? el('div', {}, ...rows) : el('div', { class: 'pv-m', style: 'font-size:15px' }, dogs
-          ? 'Tenhle týden zatím nikdo nevede. Ukaž procházku všem a můžeš to být ty.' : 'Zatím tu žádná parta není. Partu zveřejní ten, kdo ji spravuje.'));
+          ? 'Tenhle týden tu zatím nikdo není. Splň denní cíl, ukaž procházku všem a můžeš být první.' : 'Tenhle týden tu zatím žádná parta není. Objeví se tu veřejná parta, kde procházku všem ukázali aspoň dva členové a někdo z nich splnil denní cíl. Partu zveřejní ten, kdo ji spravuje.'));
     }
 
     const pvPhone = (title, ...kids) => el('div', { class: 'pv pv-phone' }, el('div', { class: 'pv-bar' }, title), el('div', { class: 'pv-scroll' }, ...kids));
 
     /** Celá část „Všichni“ (PublicSection). */
     const pvScreen = (h) => pvPhone('Parta',
-      el('p', { class: 'pv-intro' }, 'Procházky psů z celého Trypup. Svou přidáš po návratu: klepni na Ukázat partě a vyber Všichni.'),
+      el('p', { class: 'pv-intro' }, 'Procházky psů z celého Trypup. Svou přidáš po návratu: klepni na „Ukázat v Partě“ a ukaž ji všem.'),
       pvBoard(h),
       el('div', { class: 'pv-h' }, 'Procházky všech'),
       h.walks.length ? el('div', { class: 'pv-list' }, ...h.walks.map(pvPublicWalk))
@@ -644,7 +645,7 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
             w.mode === 'trial' && w.goalMet ? pvGoal() : null,
             w.mode === 'owner' ? el('span', { class: 'pv-m' }, 'Pes doma') : null,
             w.short ? el('span', { class: 'pv-warn' }, 'Nepočítá se do cíle') : null)),
-        el('div', { class: 'pv-foot' }, pvPaws(w.pawCount), el('span', { class: 'pv-link' }, 'Nahlásit nebo zablokovat')));
+        el('div', { class: 'pv-foot' }, pvPaws(w.pawCount), el('span', { class: 'pv-more', title: 'V aplikaci tři tečky: Nahlásit nebo zablokovat' }, '•••')));
     }
 
     /** Detail otázky (app/smecka/question/[id]). Odpovědi ke schválení jsou navíc, čárkovaně: lidé je nevidí. */
