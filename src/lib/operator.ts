@@ -63,7 +63,7 @@ const OPERATOR_LABELS: Record<Lang, {
   pt: { operator: 'Operador', legalForm: 'Forma jurídica', ico: 'Número de identificação (IČO)', dic: 'NIF (DIČ)', office: 'Sede social', registry: 'Registo comercial', email: 'E-mail', controller: 'Responsável pelo tratamento' },
   sk: { operator: 'Prevádzkovateľ', legalForm: 'Právna forma', ico: 'IČO', dic: 'DIČ', office: 'Sídlo', registry: 'Zápis v OR', email: 'E-mail', controller: 'Prevádzkovateľ údajov' },
   bg: { operator: 'Оператор', legalForm: 'Правна форма', ico: 'Идентификационен номер (IČO)', dic: 'ДДС номер (DIČ)', office: 'Седалище', registry: 'Вписване в търговския регистър', email: 'Имейл', controller: 'Администратор на данни' },
-  uk: { operator: 'Оператор', legalForm: 'Організаційно-правова форма', ico: 'Ідентифікаційний номер (IČO)', dic: 'Номер платника ПДВ (DIČ)', office: 'Юридична адреса', registry: 'Запис у торговому реєстрі', email: 'Ел. пошта', controller: 'Контролер даних' },
+  uk: { operator: 'Постачальник застосунку', legalForm: 'Організаційно-правова форма', ico: 'Ідентифікаційний номер (IČO)', dic: 'Номер платника ПДВ (DIČ)', office: 'Юридична адреса', registry: 'Запис у торговому реєстрі', email: 'Ел. пошта', controller: 'Контролер даних' },
 };
 
 /** Lokalizované popisky polí. Hodnoty samotné zůstávají univerzální. */
