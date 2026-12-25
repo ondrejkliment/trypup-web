@@ -4,12 +4,14 @@
 //
 // Bez cesty zkusí proměnnou EVENTS_TS a pak ../pawprint-mobile/src/modules/analytics/events.ts.
 // Kontroluje: názvy akcí z events.ts = klíče ev; každá akce má cs, en, g, sb (a od, st, auto, m, p);
+// každá obrazovka z src/app má popisek (a obrazovky jen v katalogu vypíše); jazyky z src/locales/index.ts jsou
+// v nabídce jazyka, v novinkách (/admin/notices) i v útulcích (/admin/shelters);
 // katalog neobsahuje where ani descCs; české texty bez dlouhé pomlčky (U+2014), s nezlomitelnou mezerou
 // před větnou pomlčkou, bez emoji, hovorové zkratky slova „aplikace“ a technických slov.
 // Při chybě skončí nenulovým kódem. Pravidlo: nová akce v events.ts = řádek v admin-labels.json ve stejném kroku.
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { dirname, resolve } from 'node:path';
+import { dirname, resolve, relative, sep } from 'node:path';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const eventsPath = process.argv[2] || process.env.EVENTS_TS || '../pawprint-mobile/src/modules/analytics/events.ts';
@@ -110,6 +112,39 @@ const extra = [...catNames].filter((n) => !appNames.has(n) && L.ev[n].st !== 're
 for (const n of missing) fail(`akce ${n} je v events.ts, v katalogu chybí (doplň řádek do admin-labels.json)`);
 for (const n of extra) fail(`akce ${n} je v katalogu, v events.ts není (smaž ji nebo nastav st: "removed")`);
 
+// Obrazovky: aplikace posílá trasu souboru v src/app (segments.join('/'), index = složka), viz _layout.tsx.
+const appSrc = resolve(dirname(eventsPath), '../..');
+const appDir = resolve(appSrc, 'app'), localesPath = resolve(appSrc, 'locales/index.ts');
+const routes = new Set();
+let catalogOnly = [];
+if (!existsSync(appDir)) fail(`vedle events.ts chybí složka obrazovek ${appDir}`);
+else {
+  for (const f of readdirSync(appDir, { recursive: true, withFileTypes: true })) {
+    if (!f.isFile() || !/\.[jt]sx?$/.test(f.name) || f.name.startsWith('_layout.') || f.name.startsWith('+native-intent.')) continue;
+    const route = relative(appDir, resolve(f.parentPath, f.name)).split(sep).join('/').replace(/\.[jt]sx?$/, '').replace(/(^|\/)index$/, '');
+    routes.add(route || 'index');
+  }
+  for (const r of routes) if (!Object.hasOwn(L.screens, r)) fail(`obrazovka ${r} je v aplikaci, v katalogu (screens) chybí`);
+  // Ukončené obrazovky v katalogu zůstávají kvůli starším záznamům, proto jen výpis, ne chyba.
+  catalogOnly = Object.keys(L.screens).filter((r) => !routes.has(r));
+}
+
+// Jazyky aplikace.
+let langs = [];
+if (!existsSync(localesPath)) fail(`vedle events.ts chybí ${localesPath}`);
+else {
+  langs = [...(readFileSync(localesPath, 'utf8').match(/SUPPORTED_CODES[^=]*=\s*\[([^\]]*)\]/)?.[1] || '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  if (!langs.length) fail('v src/locales/index.ts nejde najít SUPPORTED_CODES');
+  for (const k of ['from', 'to']) for (const l of langs) if (!Object.hasOwn(L.ev.language_offer?.p?.[k]?.v || {}, l)) fail(`jazyk ${l} chybí v ev.language_offer.p.${k}`);
+  const same = (where, list) => {
+    for (const l of langs) if (!list.includes(l)) fail(`jazyk ${l} chybí v ${where}`);
+    for (const l of list) if (!langs.includes(l)) fail(`jazyk ${l} je v ${where}, aplikace ho nemá`);
+  };
+  const notices = readFileSync(resolve(here, '../src/pages/admin/notices.astro'), 'utf8');
+  same('novinkách (APP_LANGS v notices.astro)', [...(notices.match(/const APP_LANGS = \[([^\]]*)\]/)?.[1] || '').matchAll(/'([^']+)'/g)].map((m) => m[1]));
+  same('útulcích (shelters-bundled.json)', Object.keys(JSON.parse(readFileSync(resolve(here, '../src/data/shelters-bundled.json'), 'utf8'))));
+}
+
 // České texty.
 const cs = [];
 const pushCs = (where, s) => cs.push([where, String(s)]);
@@ -134,6 +169,8 @@ const RULES = [
 for (const [where, s] of cs) for (const [re, why] of RULES) if (re.test(s)) fail(`${where}: ${why}: ${JSON.stringify(s)}`);
 
 console.log(`Akce: aplikace ${appNames.size} = katalog ${catNames.size}` + (L.ev && Object.values(L.ev).some((e) => e.st === 'removed') ? ` (ukončené: ${Object.entries(L.ev).filter(([, e]) => e.st === 'removed').map(([n]) => n).join(', ')})` : ''));
+if (routes.size) console.log(`Obrazovky: v aplikaci ${routes.size}, v katalogu ${Object.keys(L.screens).length}` + (catalogOnly.length ? ` (jen v katalogu, ze starších verzí: ${catalogOnly.join(', ')})` : ''));
+if (langs.length) console.log(`Jazyků aplikace ${langs.length}: ${langs.join(', ')}`);
 console.log(`Obrazovek ${Object.keys(L.screens).length} · míst ${Object.keys(L.places).length} · skupin ${L.groups.length} · českých textů ${cs.length}`);
 if (errors) { console.error(`\n${errors} chyb.`); process.exit(1); }
 console.log('Katalog v pořádku.');
