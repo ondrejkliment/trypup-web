@@ -341,7 +341,7 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
     const WHY_MAX = 300;
     const APP_LANGS = {
       cs: 'česky', sk: 'slovensky', en: 'anglicky', pl: 'polsky', de: 'německy', es: 'španělsky', fr: 'francouzsky', it: 'italsky',
-      nl: 'nizozemsky', pt: 'portugalsky', uk: 'ukrajinsky', bg: 'bulharsky', ja: 'japonsky',
+      nl: 'nizozemsky', pt: 'portugalsky', 'pt-BR': 'brazilsky (portugalsky)', uk: 'ukrajinsky', bg: 'bulharsky', ja: 'japonsky',
     };
     const AREA_LABEL = { pack: 'Parta', poradna: 'Poradna', public: 'Všichni' };
 
@@ -1451,7 +1451,7 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
     // ── Vysvětlení autorovi fotky (server `photoNow`, SMECKA_SPEC §12.13) ──
     /** Co autor čte v aplikaci u své procházky (PhotoWhyNotes); `why` null = ještě se posuzuje. */
     function whyLines(why, gone) {
-      if (!why) return ['Fotka je skrytá, vidíš ji jen ty.', 'Někdo ji nahlásil a ještě ji posuzujeme.'];
+      if (!why) return ['Fotka je skrytá, vidíš ji jen ty.', 'Ještě ji posuzujeme.'];
       return [
         gone ? 'Tvoji fotku jsme odebrali.' : 'Fotka je skrytá, vidíš ji jen ty.',
         why.text && why.code === 'other' ? null : `Důvod: ${WHY[why.code] || WHY.other}.`,
@@ -1484,17 +1484,20 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
       const msg = el('p', { class: 'msg' });
       const failed = (m) => { msg.className = 'msg err'; msg.textContent = m; };
       const send = (extra, ok) => act({ action: 'packReportResolve', id: r.id, why: why(), ...extra }, ok, { saved: () => closeForm(key), failed });
-      const lang = r.authorLang && r.authorLang !== 'cs' && r.authorLang !== 'sk' ? APP_LANGS[r.authorLang] : null;
+      const lang = r.authorLang === 'cs' || r.authorLang === 'sk' ? null : APP_LANGS[r.authorLang];
+      const langNote = lang ? `Autor má aplikaci ${lang}. ` : r.authorLang === 'cs' || r.authorLang === 'sk' ? null : 'Jazyk autora neznáme. ';
+      // Zablokovaný účet vidí jen zákaz, oznámení nedostane.
+      const known = activeBan(r.targetUid) ? 'autor si důvod přečte až po odblokování' : 'autor ví proč';
       wrap.append(
         el('label', { class: 'f' }, 'Důvod, který uvidí autor'), code,
         el('label', { class: 'f' }, 'Vlastní text (nepovinný)'), text,
-        lang ? el('p', { class: 'muted' }, el('b', {}, `Autor má aplikaci ${lang}. `), 'Vybraný důvod se mu ukáže přeložený, vlastní text tak, jak ho napíšeš.') : '',
-        el('p', { class: 'muted', style: 'margin-bottom:0' }, 'Autor uvidí u své procházky:'), preview, msg,
+        langNote ? el('p', { class: 'muted' }, el('b', {}, langNote), 'Vybraný důvod se mu ukáže přeložený, vlastní text tak, jak ho napíšeš.') : '',
+        el('p', { class: 'muted', style: 'margin-bottom:0' }, 'Autor uvidí u své procházky (po smazání s nadpisem „Tvoji fotku jsme odebrali.“):'), preview, msg,
         el('div', { class: 'actions' },
-          btn(!hidden ? 'Skrýt a vysvětlit' : told ? 'Uložit vysvětlení' : 'Nechat skrytou a vysvětlit', () => send({ hide: true }, 'Fotka je skrytá, autor ví proč'), ''),
+          btn(!hidden ? 'Skrýt a vysvětlit' : told ? 'Uložit vysvětlení' : 'Nechat skrytou a vysvětlit', () => send({ hide: true }, `Fotka je skrytá, ${known}`), ''),
           btn('Zrušit', onCancel, 'ghost')),
         el('div', { class: 'actions hard' },
-          btn('Smazat natrvalo a vysvětlit', () => { if (confirm('Smazat fotku natrvalo?\n\nNejde to vrátit. Autorovi zůstane u procházky vysvětlení.')) return send({ remove: true }, 'Fotka smazaná, autor ví proč'); }, 'danger')));
+          btn('Smazat natrvalo a vysvětlit', () => { if (confirm('Smazat fotku natrvalo?\n\nNejde to vrátit. Autorovi zůstane u procházky vysvětlení.')) return send({ remove: true }, `Fotka smazaná, ${known}`); }, 'danger')));
       return wrap;
     }
 
@@ -1518,7 +1521,7 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
       const known = ph ? ph.hidden : r.kind === 'pack' ? neutral : r.kind === 'walk' && r.app && typeof r.app.hiddenNow === 'boolean' ? r.app.hiddenNow : null;
       const hidden = known ?? (open ? (!!AUTO_HIDE[r.kind] && r.newReports >= HIDE_AFTER) || aiHidden : softHidden ? true : r.resolution === 'banned' ? null : false);
       // Už tam není co skrýt ani smazat: parta zanikla, procházka zmizela, nebo ho nahlášení smazalo.
-      const lost = gone || r.packName === null || (AUTO_HIDE[r.kind] && r.walkId && r.app === null) || (!open && r.resolution === 'removed') || renamed || !!(ph && ph.gone);
+      const lost = gone || r.packName === null || (AUTO_HIDE[r.kind] && r.walkId && r.app === null) || (!open && r.resolution === 'removed' && !ph) || renamed || !!(ph && ph.gone);
       const whyKey = 'why:' + r.id;
       const whyOpen = !!ph && !lost && forms.has(whyKey);
       const askWhy = () => { openForm(whyKey); render(); };
