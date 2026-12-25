@@ -1,7 +1,7 @@
 ---
-// Trypup – skrytý editor oznámení v aplikaci („Novinky a akce"). Píše do Firestore
+// Trypup – skrytý editor oznámení v aplikaci („Novinky a akce“). Píše do Firestore
 // `app_notice/current`, pole `items: Notice[]`; app to čte při startu
-// (@stores/appNoticeStore) – doručení je „při dalším otevření aplikace".
+// (@stores/appNoticeStore) – doručení je „při dalším otevření aplikace“.
 //
 // PUSH (od 10/2026, pawprint-mobile/docs/PUSH_PLAN.md): ke zveřejněné zprávě jde poslat
 // segmentované push oznámení. Admin tu jen založí dokument `push_campaigns/{id}`
@@ -10,13 +10,19 @@
 // Tokeny zařízení (`push_devices`) prohlížeč NIKDY nečte (rules) – počty dává dry-run.
 //
 // Tvar zápisu MUSÍ sedět na `isValidNotice` ve storu, jinak aplikace zprávu TIŠE zahodí.
-// Proto je validace níž zkopírovaná 1:1 ze storu a běží před každým uložením.
+// Proto je validace níž zkopírovaná 1:1 ze storu a běží před uložením nové i upravené zprávy.
 // Zároveň se nikam neposílá `undefined` (Firestore ho odmítá) – volitelná pole se
 // do objektu vůbec nepřidávají.
+//
+// Zápis (od 25. 12. 2026): vždy transakce, která si dokument znovu načte a změní jen jednu
+// zprávu. Zprávy, které mezitím přidaly skripty (functions/add-notice.cjs), zůstanou. Úprava
+// vychází z původní zprávy: pole, jazyky a země, které formulář nezná, se nemažou.
+// Čistá logika je mezi značkami NOTICES CORE a zkouší ji scripts/check-admin-notices.mjs.
 //
 // Přístup jen admin (Firestore rules), skryté pro roboty (noindex + robots.txt).
 // POZOR: styly jsou `is:global` – seznam se vykresluje z JS, scoped styly by na něj
 // nesedly (bez data-astro-cid atributu by byl plochý).
+import AdminNav from '../../components/AdminNav.astro';
 ---
 <!doctype html>
 <html lang="cs">
@@ -24,7 +30,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Trypup · Oznámení</title>
+  <title>Trypup · Novinky</title>
   <style is:global>
     :root { --apricot:#F2784B; --water:#3E7C8C; --bg:#1d1620; --card:#2a2230; --line:#3c3242; --muted:#a99bb0; --text:#f3ecf2; }
     * { box-sizing:border-box; }
@@ -66,6 +72,8 @@
     .chip input { width:auto; margin:0; accent-color:var(--apricot); }
     .chip.on { border-color:var(--apricot); color:#fff; background:rgba(242,120,75,.16); }
     .chip.all { font-weight:700; }
+    .check { display:inline-flex; align-items:center; gap:8px; font-size:13px; color:var(--text); cursor:pointer; margin:0; }
+    .check input { width:auto; margin:0; accent-color:var(--apricot); }
 
     /* --- seznam existujících oznámení (vykresluje se z JS → is:global styly) --- */
     .item { border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin:0 0 10px; background:var(--bg); }
@@ -81,6 +89,7 @@
     .badge.gone { background:#2f2a33; color:var(--muted); border:1px solid var(--line); }
     .badge.bad  { background:#3a1c1c; color:#ff8a8a; border:1px solid #6a2f2f; }
     .badge.push { background:#1c2f3a; color:#8fd0e8; border:1px solid #2f5668; }
+    .badge.adult { background:#3a2e16; color:#e8c46a; border:1px solid #6a5320; }
 
     /* --- push --- */
     .push-panel { border:1px solid #2f5668; }
@@ -100,21 +109,17 @@
 <body>
   <div id="login" class="center">
     <img src="/icon.png" class="logo" alt="Trypup" />
-    <h1>Trypup · Oznámení</h1>
-    <p class="muted" style="max-width:340px">Skrytý editor novinek a akcí v aplikaci. Přihlas se admin účtem Google.</p>
+    <h1>Trypup · Novinky</h1>
+    <p class="muted" style="max-width:340px">Novinky a akce v aplikaci a push oznámení k nim. Přihlaste se účtem správce Google.</p>
     <button id="signin">Přihlásit přes Google</button>
     <p id="login-err" class="err"></p>
   </div>
 
   <div id="app" class="wrap hidden">
     <header>
-      <h1>Trypup · Oznámení <small id="who"></small></h1>
+      <h1>Trypup · Novinky <small id="who"></small></h1>
       <div class="toolbar">
-        <a href="/admin" class="muted">← Analytika</a>
-        <a href="/admin/content" class="muted">✏️ Obsah webu</a>
-        <a href="/admin/shelters" class="muted">🐾 Útulky</a>
-        <a href="/admin/articles" class="muted">📚 Články a zdroje</a>
-        <a href="/admin/names" class="muted">🐶 Jména pro psa</a>
+        <AdminNav current="novinky" />
         <button id="signout" class="ghost sm">Odhlásit</button>
       </div>
     </header>
@@ -128,7 +133,7 @@
         <div>
           <div class="field">
             <label><span class="flag">🇨🇿 Titulek (česky)</span><span class="count" id="c-cs-title"></span></label>
-            <input id="cs-title" maxlength="120" placeholder="Sraz štěňat v Riegrových sadech" />
+            <input id="cs-title" placeholder="Sraz štěňat v Riegrových sadech" />
           </div>
           <div class="field">
             <label><span class="flag">🇨🇿 Text (česky)</span><span class="count" id="c-cs-body"></span></label>
@@ -138,7 +143,7 @@
         <div>
           <div class="field">
             <label><span class="flag">🇬🇧 Titulek (anglicky)</span><span class="count" id="c-en-title"></span></label>
-            <input id="en-title" maxlength="120" placeholder="Puppy meetup in Riegrovy sady" />
+            <input id="en-title" placeholder="Puppy meetup in Riegrovy sady" />
           </div>
           <div class="field">
             <label><span class="flag">🇬🇧 Text (anglicky)</span><span class="count" id="c-en-body"></span></label>
@@ -147,7 +152,7 @@
         </div>
       </div>
       <details class="more-langs" id="more-langs">
-        <summary>Další jazyky aplikace <span class="muted">(sk, pl, de, es, fr, it, nl, pt, uk, bg; prázdný jazyk dostane anglickou verzi)</span></summary>
+        <summary>Další jazyky aplikace <span class="muted">(sk, pl, de, es, fr, it, nl, pt, pt-BR, uk, bg, ja; prázdný jazyk dostane angličtinu, brazilština nejdřív portugalštinu)</span></summary>
         <div class="cols" id="more-langs-box"></div>
       </details>
 
@@ -169,29 +174,35 @@
       <div class="field">
         <label>Komu zprávu ukázat (země zařízení)</label>
         <div class="chips" id="countries"></div>
-        <p class="hint">Aplikace zemi bere z nastavení telefonu a nikam ji neposílá – filtruje se na zařízení.
-          Když zařízení zemi nehlásí, cílená zpráva se <strong>nezobrazí</strong> (proto „Všem" u obecných novinek).</p>
+        <p class="hint">Aplikace zemi bere z nastavení telefonu a nikam ji neposílá – filtruje se na zařízení.
+          Když zařízení zemi nehlásí, cílená zpráva se <strong>nezobrazí</strong> (proto „Všem“ u obecných novinek).</p>
+      </div>
+
+      <div class="field">
+        <label class="check" for="adultsOnly"><input type="checkbox" id="adultsOnly" /><span>Jen pro lidi od 16 let (ceny a nákupy)</span></label>
+        <p class="hint">Zaškrtněte u každé zprávy, která mluví o ceně, slevě nebo nákupu. Kdo v aplikaci uvedl, že je mladší 16 let, ji neuvidí.</p>
       </div>
 
       <div class="toolbar" style="margin-top:6px">
-        <button id="publish">Zveřejnit zprávu</button>
+        <button id="publish" disabled>Zveřejnit zprávu</button>
         <button id="cancel-edit" class="ghost editing-only hidden">Zrušit úpravu</button>
         <button id="clear" class="ghost">Vyprázdnit formulář</button>
         <span id="msg" class="muted"></span>
       </div>
+      <p class="hint" id="load-note">Nejdřív se musí načíst seznam zpráv.</p>
     </div>
 
-    <!-- === PUSH (skryté, dokud se u zprávy neklikne „Poslat push") === -->
+    <!-- === PUSH (skryté, dokud se u zprávy neklikne „Poslat push“) === -->
     <div class="panel push-panel hidden" id="push-panel">
       <h2>Push oznámení <span class="muted" id="push-for"></span></h2>
-      <p class="hint" style="margin:0 0 12px">Push dostanou jen zařízení, která mají povolené notifikace a v Nastavení zapnuté „Novinky a akce push".
-        Klepnutí otevře v aplikaci Novinky a akce – tam musí být zpráva, ke které push patří. Text pushe drž krátký (titulek ≤ 50, text ≤ 140 znaků).</p>
+      <p class="hint" style="margin:0 0 12px">Push dostanou jen zařízení, která mají povolené notifikace a v Nastavení zapnuté „Novinky a akce push“.
+        Klepnutí otevře v aplikaci Novinky a akce – tam musí být zpráva, ke které push patří. Text pushe má být krátký (titulek do 50, text do 140 znaků). Lidem, kteří uvedli věk pod 16 let, push nechodí.</p>
       <div class="cols" id="push-texts"></div>
 
       <div class="field">
         <label>Jazyk aplikace příjemce</label>
         <div class="chips" id="p-langs"></div>
-        <p class="hint">Kdo má aplikaci v jazyce bez vlastního textu, dostane anglickou verzi (a bez ní první vyplněnou).</p>
+        <p class="hint">Kdo má aplikaci v jazyce bez vlastního textu, dostane anglickou verzi (brazilština nejdřív portugalskou, a když chybí i angličtina, první vyplněnou).</p>
       </div>
       <div class="field">
         <label>Země zařízení</label>
@@ -273,12 +284,12 @@
         <span id="listmsg" class="muted"></span>
       </div>
       <p class="hint">
-        <strong>Smazání ≠ stažení zprávy.</strong> Kdo aplikaci už otevřel, má zprávu v archivu
-        (Nastavení → Novinky a akce) a smazání z remote ji odtud neodebere. Chceš-li zprávu
-        <em>sundat z banneru</em> i lidem, co ji už mají, použij <strong>„Ukončit teď"</strong>
-        (nastaví expiraci na teď a app si opravu stáhne). „Smazat" ji jen přestane rozesílat dál.
+        <strong>Smazat neznamená stáhnout.</strong> Kdo aplikaci už otevřel, má zprávu v archivu
+        (Nastavení → Novinky a akce) a smazání tady ji odtud neodebere. Z banneru na Domů ji i lidem,
+        kteří ji už mají, sundá <strong>„Ukončit teď“</strong>. Z archivu ji odstraní <strong>„Stáhnout úplně“</strong>.
+        „Smazat“ ji jen přestane rozesílat dalším lidem.
       </p>
-      <p class="hint">Aplikace si drží posledních 30 zpráv. Nové zprávy se u lidí objeví při dalším otevření aplikace – nebo hned, když k nim pošleš push („Poslat push" u zprávy).</p>
+      <p class="hint">Aplikace si drží posledních 30 zpráv. Novinky si stahuje při otevření, nejvýš jednou za 6 hodin. Rychleji lidi upozorní jen push („Poslat push“ u zprávy).</p>
     </div>
 
     <!-- === HISTORIE PUSHŮ === -->
@@ -299,52 +310,51 @@
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
       from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
-    import { getFirestore, doc, getDoc, setDoc, updateDoc, serverTimestamp, collection, addDoc, query, orderBy, limit, onSnapshot }
+    import { getFirestore, doc, getDoc, updateDoc, runTransaction, serverTimestamp, collection, addDoc, query, orderBy, limit, onSnapshot }
       from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
     const ADMIN_EMAIL = 'o.kliment@gmail.com';
     const COLLECTION = 'app_notice';
     const DOC_ID = 'current';
     const CAMPAIGNS = 'push_campaigns';
-    /** Jazyky aplikace (musí sedět na SUPPORTED_LANGUAGES v src/locales/index.ts). */
-    const APP_LANGS = ['cs','en','sk','pl','de','es','fr','it','nl','pt','uk','bg'];
-    // Texty zprávy i pushe ve všech jazycích aplikace (aplikace bere text svého jazyka, jinak en).
-    const LANG_META = { cs: ['🇨🇿', 'česky'], en: ['🇬🇧', 'anglicky'], sk: ['🇸🇰', 'slovensky'], pl: ['🇵🇱', 'polsky'], de: ['🇩🇪', 'německy'], es: ['🇪🇸', 'španělsky'],
-      fr: ['🇫🇷', 'francouzsky'], it: ['🇮🇹', 'italsky'], nl: ['🇳🇱', 'nizozemsky'], pt: ['🇵🇹', 'portugalsky'], uk: ['🇺🇦', 'ukrajinsky'], bg: ['🇧🇬', 'bulharsky'] };
-    const TEXT_LANGS = APP_LANGS;
-    const EXTRA_LANGS = TEXT_LANGS.filter((l) => l !== 'cs' && l !== 'en');
+    // == NOTICES CORE START ==
+    // Čistá logika: bez stránky, sítě a Firebase. Vyřezává a zkouší ji scripts/check-admin-notices.mjs.
 
-    // Země, kam aplikace reálně míří (kopíruje 12 jazyků + sousední trhy). ISO-3166-1 alpha-2.
+    /** Jazyky aplikace (musí sedět na SUPPORTED_CODES v src/locales/index.ts; hlídá check-admin-labels.mjs). */
+    const APP_LANGS = ['cs','en','sk','pl','de','es','fr','it','nl','pt','pt-BR','uk','bg','ja'];
+    // Texty zprávy i pushe ve všech jazycích aplikace (aplikace bere text svého jazyka, pt-BR pak pt, jinak en).
+    const LANG_META = { cs: ['🇨🇿', 'česky'], en: ['🇬🇧', 'anglicky'], sk: ['🇸🇰', 'slovensky'], pl: ['🇵🇱', 'polsky'], de: ['🇩🇪', 'německy'], es: ['🇪🇸', 'španělsky'],
+      fr: ['🇫🇷', 'francouzsky'], it: ['🇮🇹', 'italsky'], nl: ['🇳🇱', 'nizozemsky'], pt: ['🇵🇹', 'portugalsky'], 'pt-BR': ['🇧🇷', 'brazilsky'],
+      uk: ['🇺🇦', 'ukrajinsky'], bg: ['🇧🇬', 'bulharsky'], ja: ['🇯🇵', 'japonsky'] };
+
+    // Země, kam aplikace reálně míří (země jejích 14 jazyků + sousední trhy). ISO-3166-1 alpha-2.
     const COUNTRIES = [
       { code:'CZ', name:'🇨🇿 Česko' },   { code:'SK', name:'🇸🇰 Slovensko' }, { code:'PL', name:'🇵🇱 Polsko' },
       { code:'DE', name:'🇩🇪 Německo' }, { code:'AT', name:'🇦🇹 Rakousko' },  { code:'CH', name:'🇨🇭 Švýcarsko' },
       { code:'GB', name:'🇬🇧 Británie' },{ code:'IE', name:'🇮🇪 Irsko' },     { code:'US', name:'🇺🇸 USA' },
       { code:'CA', name:'🇨🇦 Kanada' },  { code:'ES', name:'🇪🇸 Španělsko' }, { code:'FR', name:'🇫🇷 Francie' },
       { code:'IT', name:'🇮🇹 Itálie' },  { code:'NL', name:'🇳🇱 Nizozemsko' },{ code:'BE', name:'🇧🇪 Belgie' },
-      { code:'PT', name:'🇵🇹 Portugalsko' }, { code:'UA', name:'🇺🇦 Ukrajina' }, { code:'BG', name:'🇧🇬 Bulharsko' },
+      { code:'PT', name:'🇵🇹 Portugalsko' }, { code:'BR', name:'🇧🇷 Brazílie' }, { code:'UA', name:'🇺🇦 Ukrajina' },
+      { code:'BG', name:'🇧🇬 Bulharsko' }, { code:'JP', name:'🇯🇵 Japonsko' },
     ];
 
-    const app = initializeApp({ apiKey:'AIzaSyCrFi62rqFPVJuyFcS8HHuEGhZ1PfElgAs', authDomain:'trypupapp.firebaseapp.com', projectId:'trypupapp', storageBucket:'trypupapp.firebasestorage.app', messagingSenderId:'354782336728', appId:'1:354782336728:web:b14e119b183bf4d824e9ad' });
-    const auth = getAuth(app); const db = getFirestore(app);
-    const $ = (id) => document.getElementById(id);
+    /** Stropy délky z aplikace (appNoticeStore MAX_TITLE, MAX_BODY). Delší zprávu aplikace celou zahodí. */
+    const MAX_TITLE = 200;
+    const MAX_BODY = 2000;
 
-    /** Aktuální obsah remote pole `items`. Zdroj pravdy pro každý zápis. */
-    let items = [];
-
-    // ------------------------------------------------------------------
-    // Validace – KOPIE 1:1 z @stores/appNoticeStore.isValidNotice.
-    // Když se store změní, změň i tohle. Zpráva, která tudy neprojde, by se
-    // v aplikaci tiše zahodila, takže ji radši vůbec neuložíme.
-    // ------------------------------------------------------------------
+    // Validace – KOPIE 1:1 z @stores/appNoticeStore.isValidNotice. Když se store změní, změňte i tohle
+    // (check-admin-notices.mjs porovná obě verze). Zpráva, která tudy neprojde, by se v aplikaci tiše zahodila.
     function isValidText(t) {
-      return !!t && typeof t.title === 'string' && !!t.title.trim() && typeof t.body === 'string';
+      return !!t && typeof t.title === 'string' && !!t.title.trim() && t.title.length <= MAX_TITLE
+        && typeof t.body === 'string' && t.body.length <= MAX_BODY;
     }
     function isValidNotice(n) {
       if (!n || typeof n.id !== 'string' || !n.id.trim()) return false;
-      if (typeof n.publishedAt !== 'number' || !Number.isFinite(n.publishedAt)) return false;
-      if (n.expiresAt !== undefined && typeof n.expiresAt !== 'number') return false;
-      if (n.eventAt !== undefined && typeof n.eventAt !== 'number') return false;
+      if (!Number.isFinite(n.publishedAt)) return false;
+      if (n.expiresAt !== undefined && !Number.isFinite(n.expiresAt)) return false;
+      if (n.eventAt !== undefined && !Number.isFinite(n.eventAt)) return false;
       if (n.url !== undefined && (typeof n.url !== 'string' || !/^https:\/\//i.test(n.url))) return false;
+      if (n.adultsOnly !== undefined && typeof n.adultsOnly !== 'boolean') return false;
       if (n.countries !== undefined) {
         if (!Array.isArray(n.countries)) return false;
         if (!n.countries.every((c) => typeof c === 'string' && c.length === 2)) return false;
@@ -354,6 +364,116 @@
       if (langs.length === 0) return false;
       return langs.every((l) => isValidText(n.text[l]));
     }
+
+    /** Země zprávy velkými písmeny (tak je porovnává aplikace). Prázdné = všem. */
+    const countriesOf = (n) => (Array.isArray(n?.countries) ? n.countries.filter((c) => typeof c === 'string' && c).map((c) => c.toUpperCase()) : []);
+    /** Kódy, které v nabídce chybí (starší zpráva, zápis skriptem). Dostanou vlastní políčko, ať se úpravou neztratí. */
+    const extraCountries = (codes) => [...new Set(codes)].filter((c) => !COUNTRIES.some((x) => x.code === c));
+    /** Jazyky zprávy, které formulář nezná. Úprava je nechá beze změny. */
+    const extraLangs = (n) => Object.keys(n?.text || {}).filter((l) => !APP_LANGS.includes(l));
+
+    function countryName(code) {
+      const known = COUNTRIES.find((c) => c.code === code);
+      if (known) return known.name.replace(/^\S+\s/, '');
+      try { return new Intl.DisplayNames(['cs'], { type: 'region' }).of(code) || code; } catch { return code; }
+    }
+    const langName = (l) => (LANG_META[l] ? LANG_META[l][1] : l);
+
+    /**
+     * Zpráva z formuláře. Úprava vychází z PŮVODNÍ zprávy a přepisuje (nebo maže) jen to, co formulář
+     * zná; ostatní pole a jazyky zůstanou. `form` = { texts, expiresAt?, eventAt?, url, countries, adultsOnly }.
+     */
+    function composeNotice(original, form, fresh) {
+      const notice = original ? { ...original, text: { ...(original.text || {}) } } : { ...fresh, text: {} };
+      for (const l of APP_LANGS) {
+        const t = form.texts[l];
+        if (t && t.title) notice.text[l] = { ...(original?.text?.[l] || {}), title: t.title, body: t.body };
+        else delete notice.text[l];
+      }
+      // Firestore neumí `undefined` a aplikace čeká platnou hodnotu, nebo chybějící klíč.
+      const put = (key, value) => { if (value === undefined) delete notice[key]; else notice[key] = value; };
+      put('expiresAt', form.expiresAt);
+      put('eventAt', form.eventAt);
+      put('url', form.url || undefined);
+      put('countries', form.countries.length ? form.countries : undefined);
+      put('adultsOnly', form.adultsOnly ? true : undefined);
+      return notice;
+    }
+
+    /** Stejný obsah bez ohledu na pořadí klíčů (Firestore je vrací seřazené, stránka v pořadí zápisu). */
+    function stable(x) {
+      if (Array.isArray(x)) return '[' + x.map(stable).join(',') + ']';
+      if (x && typeof x === 'object') return '{' + Object.keys(x).sort().map((k) => JSON.stringify(k) + ':' + stable(x[k])).join(',') + '}';
+      return JSON.stringify(x) ?? 'null';
+    }
+
+    /**
+     * Jedna změna nad ČERSTVĚ načteným seznamem → { items } nebo { error }. Ostatní zprávy nechává být,
+     * i ty, které by kontrolou neprošly (nejsou předmětem změny a zápis kvůli nim nesmí stát).
+     *  add { id, publishedAt, form } · edit { id, original, form } · patch { id, patch } · remove { id }
+     */
+    function applyChange(list, ch) {
+      const current = Array.isArray(list) ? list : [];
+      const found = current.find((x) => x && x.id === ch.id);
+      const bad = { error: 'Aplikace by zprávu nepřijala. Zkontrolujte titulky, délku textů, odkaz a data.' };
+      if (ch.op === 'add') {
+        if (found) return { error: 'Zpráva se stejným číslem už existuje. Zkuste to znovu.' };
+        const notice = composeNotice(null, ch.form, { id: ch.id, publishedAt: ch.publishedAt });
+        return isValidNotice(notice) ? { items: [notice, ...current] } : bad;
+      }
+      if (!found) return { error: 'Zpráva už v seznamu není, někdo ji mezitím smazal. Načtěte seznam znovu.' };
+      if (ch.op === 'remove') return { items: current.filter((x) => !(x && x.id === ch.id)) };
+      const swap = (next) => ({ items: current.map((x) => (x && x.id === ch.id ? next : x)) });
+      if (ch.op === 'patch') return swap({ ...found, ...ch.patch });
+      if (stable(found) !== stable(ch.original)) return { error: 'Zprávu mezitím změnil někdo jiný. Načtěte seznam znovu a úpravu zopakujte.' };
+      const notice = composeNotice(found, ch.form);
+      return isValidNotice(notice) ? swap(notice) : bad;
+    }
+
+    /** Komu se zpráva ukáže, jednou větou (potvrzení před zveřejněním). */
+    function audienceLine(n) {
+      const c = countriesOf(n);
+      return (c.length ? 'Uvidí ji jen lidé v zemích: ' + c.map(countryName).join(', ') + '.' : 'Uvidí ji lidé ve všech zemích.')
+        + (n.adultsOnly === true ? ' Jen od 16 let.' : ' Uvidí ji i děti pod 16 let.');
+    }
+    /** Upozornění na chybějící jazyky. */
+    function languageWarnings(n) {
+      const has = Object.keys(n.text || {});
+      const out = [];
+      if (!has.includes('en')) out.push('Chybí anglický text: zprávu uvidí jen lidé s aplikací v těchto jazycích: ' + has.map(langName).join(', ') + '.');
+      if (!has.includes('cs')) out.push(has.includes('en') ? 'Chybí český text: Češi zprávu uvidí anglicky.' : 'Chybí český text: Češi zprávu neuvidí.');
+      return out;
+    }
+
+    /**
+     * Výběr jazyků nebo zemí pro push. `null` = bez omezení. Prázdný seznam server bere TAKY jako bez
+     * omezení (functions/push.js normalizeSegment), proto se s ním nesmí nic odeslat.
+     */
+    function pushChoice(picked, emptyError) {
+      if (picked === null) return {};
+      return picked.length ? { value: picked } : { error: emptyError };
+    }
+    /** Klíč textu kampaně: server hledá jazyk zařízení malými písmeny (pickText), „pt-BR“ by nenašel. */
+    const pushTextKey = (l) => l.toLowerCase();
+
+    const STATUS_CS = { queued: 'Zařazeno…', counting: 'Počítám…', sending: 'Rozesílám…', dry: 'Spočítáno', done: 'Odesláno', failed: 'Selhalo', scheduled: 'Naplánováno', cancelled: 'Zrušeno' };
+    const statusCs = (st) => STATUS_CS[st] || String(st ?? '–');
+    // == NOTICES CORE END ==
+
+    const TEXT_LANGS = APP_LANGS;
+    const EXTRA_LANGS = TEXT_LANGS.filter((l) => l !== 'cs' && l !== 'en');
+
+    const app = initializeApp({ apiKey:'AIzaSyCrFi62rqFPVJuyFcS8HHuEGhZ1PfElgAs', authDomain:'trypupapp.firebaseapp.com', projectId:'trypupapp', storageBucket:'trypupapp.firebasestorage.app', messagingSenderId:'354782336728', appId:'1:354782336728:web:b14e119b183bf4d824e9ad' });
+    const auth = getAuth(app); const db = getFirestore(app);
+    const $ = (id) => document.getElementById(id);
+
+    /** Zprávy k zobrazení. Zdroj pravdy je databáze: zápis si seznam vždycky načte znovu (change). */
+    let items = [];
+    /** Podařilo se seznam načíst? Do té doby nejde nic zveřejnit ani měnit. */
+    let ready = false;
+
+    const escH = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const titleOf = (n) => (n.text?.cs?.title) || (n.text?.en?.title) || Object.values(n.text || {}).map((t) => t?.title).find(Boolean) || n.id;
 
     // --- auth -----------------------------------------------------------
     $('signin').onclick = async () => {
@@ -376,30 +496,38 @@
     });
 
     // --- cílení podle země ----------------------------------------------
-    // „Všem" a konkrétní země se vzájemně vylučují; nevybráno nic = všem.
+    // „Všem“ a konkrétní země se vzájemně vylučují; nevybráno nic = všem.
+    function countryChip(name, cls) {
+      const l = document.createElement('label');
+      l.className = 'chip' + (cls ? ' ' + cls : '');
+      const cb = document.createElement('input'); cb.type = 'checkbox';
+      const sp = document.createElement('span'); sp.textContent = name;
+      l.appendChild(cb); l.appendChild(sp);
+      $('countries').appendChild(l);
+      return cb;
+    }
+    function addCountry(code, name, extra) {
+      const cb = countryChip(name, extra ? 'extra' : '');
+      cb.className = 'c-one'; cb.value = code;
+      cb.onchange = () => { $('c-all').checked = !anyPicked(); paintCountries(); };
+    }
     function buildCountries() {
-      const box = $('countries');
-      const mkChip = (name, cls) => {
-        const l = document.createElement('label');
-        l.className = 'chip' + (cls ? ' ' + cls : '');
-        const cb = document.createElement('input'); cb.type = 'checkbox';
-        const sp = document.createElement('span'); sp.textContent = name;
-        l.appendChild(cb); l.appendChild(sp);
-        box.appendChild(l);
-        return cb;
-      };
-      const all = mkChip('Všem (bez cílení)', 'all');
+      const all = countryChip('Všem (bez cílení)', 'all');
       all.id = 'c-all'; all.checked = true;
       all.onchange = () => {
         if (all.checked) oneBoxes().forEach((c) => { c.checked = false; });
-        else if (!anyPicked()) all.checked = true;   // „nic" nedává smysl → zpátky na všem
+        else if (!anyPicked()) all.checked = true;   // „nic“ nedává smysl → zpátky na všem
         paintCountries();
       };
-      COUNTRIES.forEach((c) => {
-        const cb = mkChip(c.name);
-        cb.className = 'c-one'; cb.value = c.code;
-        cb.onchange = () => { all.checked = !anyPicked(); paintCountries(); };
-      });
+      COUNTRIES.forEach((c) => addCountry(c.code, c.name));
+      paintCountries();
+    }
+    /** Nastaví cílení. Země mimo nabídku dostane vlastní políčko, jinak by ji uložení zahodilo. */
+    function setCountries(codes) {
+      document.querySelectorAll('#countries .chip.extra').forEach((l) => l.remove());
+      extraCountries(codes).forEach((c) => addCountry(c, `${countryName(c)} (${c})`, true));
+      oneBoxes().forEach((c) => { c.checked = codes.includes(c.value); });
+      $('c-all').checked = !codes.length;
       paintCountries();
     }
     const oneBoxes = () => [...document.querySelectorAll('#countries input.c-one')];
@@ -414,12 +542,14 @@
     }
 
     // --- počítadla znaků (banner je úzký, dlouhý titulek se ořeže) --------
-    function counter(inputId, outId, soft) {
+    function counter(inputId, outId, soft, hard) {
       const el = $(inputId), out = $(outId);
       const upd = () => {
         const n = el.value.length;
-        out.textContent = n ? n + ' / ~' + soft : '';
+        const over = hard && n > hard;
+        out.textContent = !n ? '' : over ? `${n}, aplikace bere nejvýš ${hard}` : `${n} / ~${soft}`;
         out.classList.toggle('over', n > soft);
+        out.classList.toggle('err', !!over);
       };
       el.addEventListener('input', upd); upd();
     }
@@ -444,45 +574,67 @@
     }
 
     // --- načtení / uložení ------------------------------------------------
+    /** Tlačítka, která mění seznam zpráv, jen s načteným seznamem. */
+    function paintReady(note) {
+      $('publish').disabled = !ready;
+      $('load-note').textContent = ready ? '' : (note || 'Nejdřív se musí načíst seznam zpráv.');
+      document.querySelectorAll('#list button').forEach((b) => { b.disabled = !ready; });
+    }
+
+    let loadSeq = 0;
     async function load() {
+      const my = ++loadSeq;
+      ready = false; paintReady();
       $('state').textContent = 'Načítám…';
       try {
         const snap = await getDoc(doc(db, COLLECTION, DOC_ID));
+        if (my !== loadSeq) return;
         const raw = snap.exists() ? snap.data().items : null;
         items = Array.isArray(raw) ? raw.filter((n) => n && typeof n === 'object') : [];
         const u = snap.exists() ? snap.data().updatedAt : null;
-        $('state').innerHTML = snap.exists()
-          ? `<span class="ok">Remote dokument existuje</span> · ${items.length} zpráv${u ? ` · upraveno ${fmt(u)}` : ''}`
-          : `<span class="muted">Dokument app_notice/current zatím neexistuje – vznikne prvním uložením.</span>`;
+        $('state').textContent = snap.exists()
+          ? `Zpráv v seznamu: ${items.length}${typeof u === 'number' ? ` · naposledy změněno ${fmt(u)}` : ''}`
+          : 'Zatím tu není žádná zpráva.';
+        ready = true;
         render();
       } catch (e) {
-        $('state').innerHTML = `<span class="err">Chyba načítání: ${e.message}</span>`;
+        if (my !== loadSeq) return;
+        $('state').innerHTML = `<span class="err">Seznam zpráv se nepodařilo načíst: ${escH(e.message)}</span>`;
+        paintReady('Nejdřív se musí načíst seznam zpráv. Zkuste „Načíst znovu“ pod seznamem.');
+        return;
       }
+      paintReady();
     }
 
-    async function persist(next, okMsg, target) {
-      const bad = next.find((n) => !isValidNotice(n));
-      if (bad) {
-        target.innerHTML = `<span class="err">Uložení zastaveno: zpráva „${(bad.id || '?')}" nesplňuje tvar, který aplikace přijímá.</span>`;
-        return false;
-      }
+    /**
+     * Jediná cesta zápisu: transakce si seznam znovu načte, změní jednu zprávu (applyChange) a uloží.
+     * Stará otevřená záložka tak nesmaže, co mezitím přidal někdo jiný nebo skript.
+     */
+    let saving = false;
+    async function change(ch, okMsg, target) {
+      if (!ready || saving) { target.innerHTML = `<span class="err">${saving ? 'Předchozí změna se ještě ukládá.' : 'Nejdřív se musí načíst seznam zpráv.'}</span>`; return false; }
+      saving = true;
       target.textContent = 'Ukládám…';
       try {
-        await setDoc(doc(db, COLLECTION, DOC_ID), {
-          items: next,
-          updatedAt: Date.now(),
-          updatedBy: ADMIN_EMAIL,
-          schema: 1,
-          sentAt: serverTimestamp(),
+        const next = await runTransaction(db, async (tx) => {
+          const ref = doc(db, COLLECTION, DOC_ID);
+          const snap = await tx.get(ref);
+          const raw = snap.exists() ? snap.data().items : [];
+          if (raw !== undefined && !Array.isArray(raw)) throw new Error('Seznam zpráv v databázi má nečekaný tvar, nic se nezměnilo.');
+          const res = applyChange(raw, ch);
+          if (res.error) throw new Error(res.error);
+          tx.set(ref, { items: res.items, updatedAt: Date.now(), updatedBy: ADMIN_EMAIL, schema: 1, sentAt: serverTimestamp() }, { merge: true });
+          return res.items;
         });
-        items = next;
-        render();
-        target.innerHTML = `<span class="ok">${okMsg}</span>`;
+        items = next.filter((n) => n && typeof n === 'object');
+        $('state').textContent = `Zpráv v seznamu: ${items.length} · naposledy změněno ${fmt(Date.now())}`;
+        render(); paintReady();
+        target.innerHTML = `<span class="ok">${escH(okMsg)}</span>`;
         return true;
       } catch (e) {
-        target.innerHTML = `<span class="err">Chyba ukládání: ${e.message}</span>`;
+        target.innerHTML = `<span class="err">Neuloženo: ${escH(e.message)}</span>`;
         return false;
-      }
+      } finally { saving = false; }
     }
 
     // --- seznam ------------------------------------------------------------
@@ -499,10 +651,16 @@
         .forEach((n) => list.appendChild(card(n, now)));
     }
 
+    function langsLine(n) {
+      const has = Object.keys(n.text || {});
+      return !has.length ? '–' : APP_LANGS.every((l) => has.includes(l)) ? `všech ${APP_LANGS.length}` : has.map(langName).join(', ');
+    }
+
     function card(n, now) {
       const ok = isValidNotice(n);
       const expired = typeof n.expiresAt === 'number' && n.expiresAt <= now;
       const stazena = n.retracted === true;
+      const budouci = typeof n.publishedAt === 'number' && n.publishedAt > now;
 
       const el = document.createElement('div');
       el.className = 'item' + (expired || stazena ? ' dead' : '') + (ok || stazena ? '' : ' bad');
@@ -511,18 +669,22 @@
       const left = document.createElement('div');
 
       const title = document.createElement('div'); title.className = 'item-title';
-      title.textContent = (n.text?.cs?.title) || (n.text?.en?.title) || '(bez titulku)';
+      title.textContent = titleOf(n);
       const badge = document.createElement('span');
       badge.className = 'badge ' + (stazena ? 'gone' : !ok ? 'bad' : expired ? 'gone' : 'live');
-      badge.textContent = stazena ? 'staženo – mizí z archivů' : !ok ? 'aplikace zahodí' : expired ? 'ukončeno' : 'aktivní';
+      badge.textContent = stazena ? 'staženo – mizí z archivů' : !ok ? 'aplikace ji neukáže' : expired ? 'ukončeno' : budouci ? 'čeká na datum' : 'aktivní';
       title.appendChild(badge);
+      if (n.adultsOnly === true) {
+        const a = document.createElement('span'); a.className = 'badge adult'; a.textContent = 'od 16 let';
+        title.appendChild(a);
+      }
       left.appendChild(title);
 
       const meta = document.createElement('div'); meta.className = 'item-meta';
       const bits = [
-        'zveřejněno ' + fmt(n.publishedAt),
-        'jazyky: ' + (n.text ? Object.keys(n.text).join(', ') : '–'),
-        'země: ' + (Array.isArray(n.countries) && n.countries.length ? n.countries.join(', ') : 'všem'),
+        (budouci ? 'zveřejní se ' : 'zveřejněno ') + fmt(n.publishedAt),
+        'jazyky: ' + langsLine(n),
+        'země: ' + (countriesOf(n).map(countryName).join(', ') || 'všechny'),
       ];
       if (typeof n.eventAt === 'number') bits.push('akce ' + fmt(n.eventAt));
       if (typeof n.expiresAt === 'number') bits.push((expired ? 'ukončeno ' : 'skončí ') + fmt(n.expiresAt));
@@ -572,31 +734,27 @@
 
     /** Expirace na teď – banner zmizí i lidem, co zprávu už staženou mají. */
     async function endNow(n) {
-      if (!confirm('Ukončit zprávu „' + ((n.text?.cs?.title) || n.id) + '"?\n\nBanner zmizí i lidem, co ji už mají. V archivu jim zůstane.')) return;
-      const next = items.map((x) => (x.id === n.id ? { ...x, expiresAt: Date.now() } : x));
-      await persist(next, 'Zpráva ukončena.', $('listmsg'));
+      if (!confirm(`Ukončit zprávu „${titleOf(n)}“?\n\nZ banneru na Domů zmizí i lidem, kteří ji už mají. V archivu jim zůstane.`)) return;
+      await change({ op: 'patch', id: n.id, patch: { expiresAt: Date.now() } }, 'Zpráva ukončena.', $('listmsg'));
     }
 
     /**
      * Stažení – jediná akce, která zprávu odstraní i z ARCHIVU lidem, co ji už mají.
-     * Zpráva zůstává v remote s příznakem `retracted`, protože jinak by se app store
-     * neměl o čem dozvědět (smazané položky nevidí). Smazat nadobro jde až potom.
+     * Zpráva zůstává v databázi s příznakem `retracted`, protože jinak by se aplikace
+     * neměla o čem dozvědět (smazané položky nevidí). Smazat nadobro jde až potom.
      */
     async function retract(n) {
-      if (!confirm('Stáhnout zprávu „' + ((n.text?.cs?.title) || n.id) + '" úplně?\n\nZmizí i z archivu lidem, kterým se už stáhla – jako by nikdy nebyla.\n\nZprávu tu nech aspoň pár dní, ať se stažení stihne rozšířit; teprve pak ji smaž nadobro.')) return;
-      const next = items.map((x) => (x.id === n.id ? { ...x, retracted: true } : x));
-      await persist(next, 'Zpráva stažena. Z archivů zmizí lidem při dalším otevření aplikace.', $('listmsg'));
+      if (!confirm(`Stáhnout zprávu „${titleOf(n)}“ úplně?\n\nZmizí i z archivu lidem, kterým se už stáhla, jako by nikdy nebyla.\n\nTady ji nechte aspoň pár dní, ať se stažení stihne rozšířit. Teprve pak ji smažte nadobro.`)) return;
+      await change({ op: 'patch', id: n.id, patch: { retracted: true } }, 'Zpráva stažena. Z archivů zmizí, až si aplikace stáhne novinky (nejvýš jednou za 6 hodin).', $('listmsg'));
     }
 
-    /** Smazání z remote – nová zařízení ji už nedostanou, stará si ji nechají v archivu. */
+    /** Smazání z databáze – nová zařízení ji už nedostanou, stará si ji nechají v archivu. */
     async function remove(n) {
-      const stazena = n.retracted === true;
-      const varovani = stazena
-        ? '\n\nZpráva je stažená. Pokud ji smažeš dřív, než si stažení stáhnou všichni, zůstane jim v archivu natrvalo.'
-        : '\n\nPozor: komu se už stáhla, tomu zůstane v archivu. Na odebrání z banneru je „Ukončit teď", na odstranění i z archivu „Stáhnout úplně".';
-      if (!confirm('Smazat zprávu „' + ((n.text?.cs?.title) || n.id) + '"?' + varovani)) return;
-      const next = items.filter((x) => x.id !== n.id);
-      await persist(next, 'Zpráva smazána.', $('listmsg'));
+      const varovani = n.retracted === true
+        ? '\n\nZpráva je stažená. Když ji smažete dřív, než si stažení stáhnou všichni, zůstane jim v archivu natrvalo.'
+        : '\n\nPozor: komu se už stáhla, tomu zůstane v archivu. Z banneru ji sundá „Ukončit teď“, i z archivu ji odstraní „Stáhnout úplně“.';
+      if (!confirm(`Smazat zprávu „${titleOf(n)}“?` + varovani)) return;
+      await change({ op: 'remove', id: n.id }, 'Zpráva smazána.', $('listmsg'));
     }
 
     // --- nová zpráva / úprava existující -------------------------------------
@@ -610,17 +768,21 @@
      * naopak nechalo v archivu ležet původní chybnou verzi vedle opravené.
      */
     let editingId = null;
+    /** Zpráva v podobě, ve které se načetla do formuláře (hlídá souběžnou úpravu). */
+    let editingOriginal = null;
 
-    /** Přepni formulář mezi „nová zpráva" a „úprava". */
+    /** Přepni formulář mezi „nová zpráva“ a „úprava“. */
     function setEditingUi(n) {
       editingId = n ? n.id : null;
+      editingOriginal = n;
       const on = !!n;
       document.querySelectorAll('.editing-only').forEach((el) => el.classList.toggle('hidden', !on));
       $('form-title').textContent = on ? 'Úprava zprávy' : 'Nová zpráva';
       $('publish').textContent = on ? 'Uložit změny' : 'Zveřejnit zprávu';
+      const skryte = on ? extraLangs(n) : [];
       $('edit-hint').textContent = on
-        ? 'Oprava se propíše i lidem, kterým se zpráva už stáhla (zůstává stejné id ' + n.id +
-          '). Kdo si ji ale zavřel křížkem, znovu ji v banneru neuvidí – najde ji opravenou v archivu.'
+        ? 'Oprava se propíše i lidem, kterým se zpráva už stáhla. Kdo si ji ale zavřel křížkem, znovu ji v banneru neuvidí, najde ji opravenou v archivu.'
+          + (skryte.length ? ` Zpráva má i text v jazyce, který tenhle formulář neumí (${skryte.join(', ')}). Zůstane beze změny.` : '')
         : '';
     }
 
@@ -631,11 +793,8 @@
       $('eventAt').value   = toLocalInput(n.eventAt);
       $('expiresAt').value = toLocalInput(n.expiresAt);
       $('url').value = n.url || '';
-
-      const targeted = Array.isArray(n.countries) && n.countries.length > 0;
-      oneBoxes().forEach((c) => { c.checked = targeted && n.countries.includes(c.value); });
-      $('c-all').checked = !targeted;
-      paintCountries();
+      $('adultsOnly').checked = n.adultsOnly === true;
+      setCountries(countriesOf(n));
 
       // Přepočítej počítadla znaků na načtený obsah.
       TEXT_LANGS.forEach((l) => ['title', 'body'].forEach((f) => $(`${l}-${f}`).dispatchEvent(new Event('input'))));
@@ -656,9 +815,9 @@
 
     function clearForm() {
       [...TEXT_LANGS.flatMap((l) => [`${l}-title`, `${l}-body`]), 'eventAt', 'expiresAt', 'url'].forEach((id) => { $(id).value = ''; });
-      oneBoxes().forEach((c) => { c.checked = false; });
-      $('c-all').checked = true; paintCountries();
-      TEXT_LANGS.flatMap((l) => [`c-${l}-title`, `c-${l}-body`]).forEach((id) => { $(id).textContent = ''; $(id).classList.remove('over'); });
+      $('adultsOnly').checked = false;
+      setCountries([]);
+      TEXT_LANGS.flatMap((l) => [`c-${l}-title`, `c-${l}-body`]).forEach((id) => { $(id).textContent = ''; $(id).classList.remove('over', 'err'); });
       $('more-langs').open = false;
       setEditingUi(null);
     }
@@ -666,68 +825,61 @@
     $('cancel-edit').onclick = () => { clearForm(); $('msg').textContent = ''; };
     $('reload').onclick = () => { $('listmsg').textContent = ''; load(); };
 
+    /** Datum z pole; nezměněné pole vrací původní hodnotu na milisekundu (pole ukazuje jen minuty). */
+    function dateFrom(id, puvodni) {
+      const v = $(id).value;
+      return typeof puvodni === 'number' && v === toLocalInput(puvodni) ? puvodni : toMs(v);
+    }
+
     $('publish').onclick = async () => {
       const msg = $('msg'); msg.textContent = '';
-      const fail = (t) => { msg.innerHTML = `<span class="err">${t}</span>`; };
+      const fail = (t) => { msg.innerHTML = `<span class="err">${escH(t)}</span>`; };
+      if (!ready) return fail('Nejdřív se musí načíst seznam zpráv.');
 
       const texts = Object.fromEntries(TEXT_LANGS.map((l) => [l, { title: $(`${l}-title`).value.trim(), body: $(`${l}-body`).value.trim() }]));
+      const puvodni = editingOriginal;
 
       // Titulek bez textu aplikace zobrazí (body smí být prázdné), ale titulek je povinný.
-      if (!TEXT_LANGS.some((l) => texts[l].title)) return fail('Vyplň aspoň jeden titulek.');
-      const noTitle = TEXT_LANGS.find((l) => texts[l].body && !texts[l].title);
-      if (noTitle) return fail(`Text (${LANG_META[noTitle][1]}) má prázdný titulek – aplikace by celou zprávu zahodila.`);
-
-      const eventAt = toMs($('eventAt').value);
-      const expiresAt = toMs($('expiresAt').value);
-      if (Number.isNaN(eventAt)) return fail('Datum akce nedává smysl.');
-      if (Number.isNaN(expiresAt)) return fail('Datum expirace nedává smysl.');
-      // Expirace v minulosti dává smysl JEN u úpravy zprávy, která UŽ ukončená byla –
-      // opravit překlep v archivu musí jít, aniž by se znovu rozsvítila v banneru.
-      // (Neporovnáváme s původní hodnotou na rovnost: `toLocalInput` ořezává na
-      // minuty, takže po načtení do formuláře by se nikdy netrefila.)
-      const puvodni = editingId ? items.find((x) => x.id === editingId) : null;
-      if (editingId && !puvodni) {
-        clearForm();
-        return fail('Upravovaná zpráva už v seznamu není – někdo ji mezitím smazal. Načti seznam znovu.');
+      if (!TEXT_LANGS.some((l) => texts[l].title)) return fail('Vyplňte aspoň jeden titulek.');
+      for (const l of TEXT_LANGS) {
+        const t = texts[l];
+        if (t.body && !t.title) return fail(`Text (${langName(l)}) nemá titulek. Aplikace by celou zprávu zahodila.`);
+        if (t.title.length > MAX_TITLE) return fail(`Titulek (${langName(l)}) má ${t.title.length} znaků, aplikace bere nejvýš ${MAX_TITLE}. Zkraťte ho.`);
+        if (t.body.length > MAX_BODY) return fail(`Text (${langName(l)}) má ${t.body.length} znaků, aplikace bere nejvýš ${MAX_BODY}. Zkraťte ho.`);
       }
-      const jizBylaUkoncena =
-        !!puvodni && typeof puvodni.expiresAt === 'number' && puvodni.expiresAt <= Date.now();
+
+      const eventAt = dateFrom('eventAt', puvodni?.eventAt);
+      const expiresAt = dateFrom('expiresAt', puvodni?.expiresAt);
+      if (Number.isNaN(eventAt)) return fail('Datum akce nedává smysl.');
+      if (Number.isNaN(expiresAt)) return fail('Datum, kdy má zpráva zmizet, nedává smysl.');
+      // Konec v minulosti dává smysl JEN u úpravy zprávy, která UŽ ukončená byla –
+      // opravit překlep v archivu musí jít, aniž by se znovu rozsvítila v banneru.
+      const jizBylaUkoncena = typeof puvodni?.expiresAt === 'number' && puvodni.expiresAt <= Date.now();
       if (typeof expiresAt === 'number' && expiresAt <= Date.now() && !jizBylaUkoncena)
-        return fail('Expirace je v minulosti – zpráva by se nikomu neukázala.');
+        return fail('Čas, kdy má zpráva zmizet, už minul. V banneru by se nikomu neukázala.');
 
       const url = $('url').value.trim();
-      if (url && !/^https:\/\//i.test(url)) return fail('Odkaz musí začínat https:// (http ani jiné schéma aplikace nepřijme).');
+      if (url && !/^https:\/\//i.test(url)) return fail('Odkaz musí začínat https:// (jiný aplikace nepřijme).');
 
-      const countries = pickedCountries();
+      const form = { texts, eventAt, expiresAt, url, countries: pickedCountries(), adultsOnly: $('adultsOnly').checked };
+      const id = puvodni ? puvodni.id : newId();
+      const publishedAt = Date.now();
+      const nahled = composeNotice(puvodni, form, { id, publishedAt });
+      if (!isValidNotice(nahled)) return fail('Aplikace by zprávu nepřijala. Zkontrolujte titulky, odkaz a data.');
 
-      // Objekt skládáme podmíněně – Firestore neumí `undefined` a store čeká
-      // buď platnou hodnotu, nebo chybějící klíč. Při úpravě držíme původní id
-      // i datum zveřejnění (viz komentář u editingId); mění se jen obsah.
-      const notice = puvodni
-        ? { id: puvodni.id, publishedAt: puvodni.publishedAt, text: {} }
-        : { id: newId(), publishedAt: Date.now(), text: {} };
-      for (const l of TEXT_LANGS) if (texts[l].title) notice.text[l] = texts[l];
-      if (typeof expiresAt === 'number') notice.expiresAt = expiresAt;
-      if (typeof eventAt === 'number') notice.eventAt = eventAt;
-      if (url) notice.url = url;
-      if (countries.length) notice.countries = countries;
+      // Nová zpráva se ptá vždycky, úprava jen když se mění, kdo ji uvidí, nebo chybí jazyk.
+      const varovani = languageWarnings(nahled);
+      const komu = audienceLine(nahled);
+      if (!puvodni || varovani.length || komu !== audienceLine(puvodni)) {
+        const otazka = puvodni ? `Uložit změny zprávy „${titleOf(nahled)}“?` : `Zveřejnit zprávu „${titleOf(nahled)}“?`;
+        if (!confirm([otazka, komu, ...varovani].join('\n\n'))) return;
+      }
 
-      if (!isValidNotice(notice)) return fail('Zpráva neprošla kontrolou tvaru – aplikace by ji tiše zahodila. Zkontroluj titulky, odkaz a data.');
-
-      const slovesoQ = puvodni ? 'Uložit?' : 'Zveřejnit?';
-      if (!notice.text.en && !confirm(`Zpráva nemá anglickou verzi.\n\nUvidí ji jen lidé s jazyky ${Object.keys(notice.text).join(', ')}; ostatní jazyky padají na angličtinu, a ta chybí. ` + slovesoQ)) return;
-      if (!notice.text.cs && !confirm('Zpráva nemá českou verzi – Čechům se ukáže anglicky. ' + slovesoQ)) return;
-
-      // Úprava zprávu ponechá na jejím místě v seznamu (řadí se stejně podle
-      // publishedAt); nová jde na začátek.
-      const next = puvodni
-        ? items.map((x) => (x.id === puvodni.id ? notice : x))
-        : [notice, ...items];
-      const ok = await persist(
-        next,
+      const ok = await change(
+        puvodni ? { op: 'edit', id, original: puvodni, form } : { op: 'add', id, publishedAt, form },
         puvodni
-          ? 'Změny uloženy. Opravená verze se lidem propíše při dalším otevření aplikace.'
-          : 'Zveřejněno. Lidem se to ukáže při dalším otevření aplikace.',
+          ? 'Změny uloženy. Lidem se opravená verze ukáže, až si aplikace stáhne novinky (nejvýš jednou za 6 hodin).'
+          : 'Zveřejněno. Lidem se zpráva ukáže, až si aplikace stáhne novinky (nejvýš jednou za 6 hodin).',
         msg
       );
       if (ok) clearForm();
@@ -753,25 +905,32 @@
       const ones = () => [...box.querySelectorAll('input.one')];
       const paint = () => box.querySelectorAll('.chip').forEach((l) => l.classList.toggle('on', l.querySelector('input').checked));
       all.onchange = () => { if (all.checked) ones().forEach((c) => { c.checked = false; }); else if (!ones().some((c) => c.checked)) all.checked = true; paint(); };
-      options.forEach((o) => { const cb = mk(o.name); cb.className = 'one'; cb.value = o.code; cb.onchange = () => { all.checked = !ones().some((c) => c.checked); paint(); }; });
+      const add = (o, cls) => { const cb = mk(o.name, cls); cb.className = 'one'; cb.value = o.code; cb.onchange = () => { all.checked = !ones().some((c) => c.checked); paint(); }; };
+      options.forEach((o) => add(o));
       paint();
       return {
-        set(values) { const v = Array.isArray(values) ? values : []; ones().forEach((c) => { c.checked = v.includes(c.value); }); all.checked = !v.length; paint(); },
+        // `label` = popisek hodnoty, kterou nabídka nezná: dostane vlastní políčko, jinak by z výběru vypadla.
+        set(values, label) {
+          const v = Array.isArray(values) ? values : [];
+          box.querySelectorAll('.chip.extra').forEach((l) => l.remove());
+          v.filter((x) => !ones().some((c) => c.value === x)).forEach((x) => add({ code: x, name: label ? label(x) : x }, 'extra'));
+          ones().forEach((c) => { c.checked = v.includes(c.value); }); all.checked = !v.length; paint();
+        },
         get() { return all.checked ? null : ones().filter((c) => c.checked).map((c) => c.value); },
       };
     }
-    // Pole jazyků se generují: zpráva má cs a en v HTML, ostatní v „Další jazyky“; push má všech 12.
+    // Pole jazyků se generují: zpráva má cs a en v HTML, ostatní v „Další jazyky“; push má všechny.
     function langBox(prefix, l, what, rows, boxId) {
       const [flag, name] = LANG_META[l];
       const box = document.createElement('div'); if (boxId) box.id = boxId;
-      box.innerHTML = `<div class="field"><label><span class="flag">${flag} ${what === 'push' ? 'Titulek pushe' : 'Titulek'} (${name})</span><span class="count" id="c-${prefix}${l}-title"></span></label><input id="${prefix}${l}-title" maxlength="120" /></div>` +
+      box.innerHTML = `<div class="field"><label><span class="flag">${flag} ${what === 'push' ? 'Titulek pushe' : 'Titulek'} (${name})</span><span class="count" id="c-${prefix}${l}-title"></span></label><input id="${prefix}${l}-title"${what === 'push' ? ' maxlength="120"' : ''} /></div>` +
         `<div class="field"><label><span class="flag">${flag} ${what === 'push' ? 'Text pushe' : 'Text'} (${name})</span><span class="count" id="c-${prefix}${l}-body"></span></label><textarea id="${prefix}${l}-body" rows="${rows}"${what === 'push' ? ' maxlength="300"' : ''}></textarea></div>`;
       return box;
     }
     for (const l of EXTRA_LANGS) $('more-langs-box').appendChild(langBox('', l, 'notice', 4));
     for (const l of TEXT_LANGS) $('push-texts').appendChild(langBox('p-', l, 'push', 3, `push-${l}-box`));
 
-    const pLangs = buildChips('p-langs', 'Všechny jazyky', APP_LANGS.map((l) => ({ code: l, name: l })), 'p-l-all');
+    const pLangs = buildChips('p-langs', 'Všechny jazyky', APP_LANGS.map((l) => ({ code: l, name: LANG_META[l].join(' ') })), 'p-l-all');
     const pCountries = buildChips('p-countries', 'Všechny země', COUNTRIES, 'p-c-all');
     ['p-ios', 'p-android'].forEach((id) => { $(id).onchange = () => $(id).closest('.chip').classList.toggle('on', $(id).checked); });
     for (const l of TEXT_LANGS) { counter(`p-${l}-title`, `c-p-${l}-title`, 50); counter(`p-${l}-body`, `c-p-${l}-body`, 140); }
@@ -781,7 +940,7 @@
     function openPush(n) {
       pushNotice = n; lastCount = null;
       if (pushUnsub) { pushUnsub(); pushUnsub = null; }
-      $('push-for').textContent = '· k zprávě „' + ((n.text?.cs?.title) || (n.text?.en?.title) || n.id) + '"';
+      $('push-for').textContent = `· ke zprávě „${titleOf(n)}“`;
       const has = TEXT_LANGS.filter((l) => !!n.text?.[l]);
       for (const l of TEXT_LANGS) {
         const on = has.includes(l);
@@ -792,7 +951,7 @@
       }
       // Jazyky: s angličtinou míří zpráva na všechny (fallback), jinak jen na jazyky, které má.
       pLangs.set(has.includes('en') ? [] : has);
-      pCountries.set(Array.isArray(n.countries) ? n.countries : []);
+      pCountries.set(countriesOf(n), countryName);
       $('p-ios').checked = true; $('p-android').checked = true;
       ['p-ios', 'p-android'].forEach((id) => $(id).closest('.chip').classList.add('on'));
       $('p-activity').value = ''; $('p-quiet').value = '3'; $('p-max').value = '20000'; $('p-devices').value = ''; $('p-minver').value = '';
@@ -824,14 +983,18 @@
       for (const l of TEXT_LANGS) {
         if ($(`push-${l}-box`).classList.contains('hidden')) continue;
         const t = $(`p-${l}-title`).value.trim();
-        if (t) text[l] = { title: t, body: $(`p-${l}-body`).value.trim() };
+        if (t) text[pushTextKey(l)] = { title: t, body: $(`p-${l}-body`).value.trim() };
       }
       if (!Object.keys(text).length) return { error: 'Push potřebuje aspoň jeden titulek.' };
       const platforms = [$('p-ios').checked ? 'ios' : null, $('p-android').checked ? 'android' : null].filter(Boolean);
-      if (!platforms.length) return { error: 'Vyber aspoň jednu platformu.' };
+      if (!platforms.length) return { error: 'Vyberte aspoň jednu platformu.' };
       const segment = {};
-      const langs = pLangs.get(); if (langs) segment.langs = langs;
-      const countries = pCountries.get(); if (countries) segment.countries = countries;
+      const langs = pushChoice(pLangs.get(), 'Vyberte aspoň jeden jazyk, nebo „Všechny jazyky“.');
+      if (langs.error) return { error: langs.error };
+      if (langs.value) segment.langs = langs.value;
+      const countries = pushChoice(pCountries.get(), 'Zpráva míří na zemi, kterou tady nejde vybrat. Zvolte země ručně.');
+      if (countries.error) return { error: countries.error };
+      if (countries.value) segment.countries = countries.value;
       if (platforms.length < 2) segment.platforms = platforms;
       const act = $('p-activity').value;
       if (act.startsWith('active:')) segment.activeWithinDays = Number(act.split(':')[1]);
@@ -856,9 +1019,9 @@
       let schedule = null;
       if (!dryRun && $('p-when').value === 'local') {
         const localDate = $('p-date').value, localTime = $('p-time').value;
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(localDate) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(localTime)) return { error: 'Vyplň datum i čas odeslání.' };
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(localDate) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(localTime)) return { error: 'Vyplňte datum i čas odeslání.' };
         const now = pragueParts(Date.now());
-        if (`${localDate} ${localTime}` <= `${now.date} ${now.time}`) return { error: 'Čas odeslání v Praze už minul. Zvol pozdější.' };
+        if (`${localDate} ${localTime}` <= `${now.date} ${now.time}`) return { error: 'Čas odeslání v Praze už minul. Zvolte pozdější.' };
         if (localDate > pragueDate(Date.now() + 60 * 86_400_000)) return { error: 'Naplánovat jde nejvýš 60 dní dopředu.' };
         schedule = { localDate, localTime, fallbackTz: 'Europe/Prague' };
       }
@@ -875,15 +1038,14 @@
       const r = c.result || {};
       const st = c.status;
       const line = (label, v) => `<span class="stat"><b>${v ?? '–'}</b>${label}</span>`;
-      let html = `<p class="st-${st}" style="margin:0 0 6px;font-weight:700">${({ queued: 'Zařazeno…', counting: 'Počítám…', sending: 'Rozesílám…', dry: 'Spočítáno', done: 'Odesláno', failed: 'Selhalo', scheduled: 'Naplánováno', cancelled: 'Zrušeno' })[st] || st}${c.error ? ' – ' + c.error : ''}</p>`;
+      let html = `<p class="st-${escH(st)}" style="margin:0 0 6px;font-weight:700">${escH(statusCs(st))}${c.error ? ' – ' + escH(c.error) : ''}</p>`;
       if (c.schedule) html += `<p class="hint" style="margin:0 0 6px">${scheduleLine(c)}</p>`;
       if (st === 'dry' || st === 'done') {
         html += line('odpovídá segmentu', r.matched) + (r.capped ? line('po stropu', r.recipients) : '');
         if (st === 'done') html += line('doručeno do služby', r.sent) + line('selhalo', r.failed) + line('smazaných tokenů', r.pruned);
         html += line('zařízení celkem', r.totalDevices);
         // Klíče (jazyk, země, verze, chyba) pocházejí ze zařízení, do innerHTML jen escapované.
-        const escK = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-        const dict = (o) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${escK(k)} ${escK(v)}`).join(' · ') || '–';
+        const dict = (o) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${escH(k)} ${escH(v)}`).join(' · ') || '–';
         html += `<p class="hint">platforma: ${dict(r.byPlatform)}<br/>jazyk: ${dict(r.byLang)}<br/>země: ${dict(r.byCountry)}` +
           (r.byVersion ? `<br/>verze aplikace: ${dict(r.byVersion)}` : '') +
           (r.failures && Object.keys(r.failures).length ? `<br/>chyby: ${dict(r.failures)}` : '') + '</p>';
@@ -891,7 +1053,6 @@
       return html;
     }
 
-    const escH = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     /** Plán a průběh plánované kampaně (vlny po pásmech, co ještě čeká). */
     function scheduleLine(c) {
       const s = c.schedule || {}, r = c.result || {};
@@ -907,7 +1068,7 @@
     async function launch(dryRun) {
       const msg = $('p-msg'); msg.textContent = '';
       const built = buildCampaign(dryRun);
-      if (built.error) { msg.innerHTML = `<span class="err">${built.error}</span>`; return; }
+      if (built.error) { msg.innerHTML = `<span class="err">${escH(built.error)}</span>`; return; }
       const c = built.campaign;
       if (!dryRun) {
         const key = settingsKey(c);
@@ -917,15 +1078,15 @@
         // proto se s minimální verzí odesílá jen po čerstvém přepočtu, který ho obsahuje.
         if (c.segment.minAppVersion && !(fresh && fresh.byVersion)) {
           msg.innerHTML = `<span class="err">${fresh
-            ? 'Funkce na serveru filtr verze ještě nezná (přepočet nevrátil počty podle verze). Push by šel všem verzím, nejdřív nasaď functions.'
+            ? 'Funkce na serveru filtr verze ještě nezná (přepočet nevrátil počty podle verze). Push by šel všem verzím, nejdřív se musí nasadit nová verze serveru.'
             : 'S minimální verzí nejdřív „Spočítat příjemce“ (ověří i, že funkce na serveru filtr verze zná).'}</span>`;
           return;
         }
-        const kolik = fresh ? `${fresh.recipients} zařízení` : 'NEZNÁMÝ počet zařízení (nejdřív „Spočítat příjemce")';
+        const kolik = fresh ? `${fresh.recipients} zařízení` : 'NEZNÁMÝ počet zařízení (nejdřív „Spočítat příjemce“)';
         const kdy = c.schedule ? ` ${c.schedule.localDate.split('-').reverse().join('. ')} v ${c.schedule.localTime} místního času zařízení` : '';
         if (!confirm(c.schedule
-          ? `Naplánovat push „${(c.text.cs || c.text.en || Object.values(c.text)[0]).title}" na ${kolik}${kdy}?\n\nDo odeslání první vlny jde v historii zrušit.`
-          : `Odeslat push „${(c.text.cs || c.text.en || Object.values(c.text)[0]).title}" na ${kolik}?\n\nTohle už nejde vzít zpět.`)) return;
+          ? `Naplánovat push „${(c.text.cs || c.text.en || Object.values(c.text)[0]).title}“ na ${kolik}${kdy}?\n\nDo odeslání první vlny jde v historii zrušit.`
+          : `Odeslat push „${(c.text.cs || c.text.en || Object.values(c.text)[0]).title}“ na ${kolik}?\n\nTohle už nejde vzít zpět.`)) return;
         if (!fresh && !confirm('Opravdu bez spočítání? Pojistkou je jen strop příjemců.')) return;
       }
       msg.textContent = dryRun ? 'Počítám…' : 'Zakládám kampaň…';
@@ -944,7 +1105,7 @@
           }
         });
       } catch (e) {
-        msg.innerHTML = `<span class="err">Chyba: ${e.message}</span>`;
+        msg.innerHTML = `<span class="err">Chyba: ${escH(e.message)}</span>`;
         $('p-count').disabled = false; $('p-send').disabled = false;
       }
     }
@@ -964,21 +1125,22 @@
           const when = c.createdAt && typeof c.createdAt.toMillis === 'function' ? fmt(c.createdAt.toMillis()) : '…';
           const seg = c.segment || {};
           const segBits = [
-            seg.langs ? 'jazyk ' + seg.langs.join(',') : 'všechny jazyky',
-            seg.countries ? 'země ' + seg.countries.join(',') : 'všechny země',
+            Array.isArray(seg.langs) && seg.langs.length ? 'jazyky: ' + seg.langs.map(langName).join(', ') : 'všechny jazyky',
+            Array.isArray(seg.countries) && seg.countries.length ? 'země: ' + seg.countries.map(countryName).join(', ') : 'všechny země',
             seg.platforms ? seg.platforms.join('+') : 'iOS+Android',
             seg.activeWithinDays ? `aktivní ${seg.activeWithinDays} d` : '', seg.inactiveForDays ? `neaktivní ${seg.inactiveForDays}+ d` : '',
             seg.notPushedWithinDays ? `bez pushe ${seg.notPushedWithinDays} d` : '', seg.minAppVersion ? `verze ≥ ${seg.minAppVersion}` : '',
             seg.deviceIds ? `TEST ${seg.deviceIds.length} zař.` : '',
           ].filter(Boolean).join(' · ');
-          const title = (c.text?.cs?.title) || (c.text?.en?.title) || c.noticeTitle || '(bez titulku)';
-          el.innerHTML = `<div class="h-top"><div><strong>${c.dryRun ? '🔍 ' : (c.schedule ? '🕙 ' : '📣 ')}${title}</strong> <span class="st-${c.status}">${c.status}</span>${c.error ? ` <span class="err">${c.error}</span>` : ''}</div><div class="muted">${when}</div></div>
-            <div class="h-meta">${segBits}<br/>${c.dryRun ? `odpovídá: ${r.matched ?? '–'}` : `odesláno ${r.sent ?? '–'} · selhalo ${r.failed ?? '–'} · smazané tokeny ${r.pruned ?? '–'} · segment ${r.matched ?? '–'}`} · zařízení celkem ${r.totalDevices ?? '–'}${c.noticeId ? ` · zpráva ${c.noticeId}` : ''}${c.schedule ? '<br/>' + scheduleLine(c) : ''}</div>`;
+          // Přehled zařízení není ke zprávě (noticeId null) a má jen technický text, proto jeho název.
+          const title = (c.noticeId == null && c.noticeTitle) || (c.text?.cs?.title) || (c.text?.en?.title) || c.noticeTitle || '(bez titulku)';
+          el.innerHTML = `<div class="h-top"><div><strong>${escH(title)}</strong> <span class="st-${escH(c.status)}">${escH(statusCs(c.status))}</span>${c.error ? ` <span class="err">${escH(c.error)}</span>` : ''}</div><div class="muted">${when}</div></div>
+            <div class="h-meta">${escH(segBits)}<br/>${c.dryRun ? `odpovídá: ${r.matched ?? '–'}` : `odesláno ${r.sent ?? '–'} · selhalo ${r.failed ?? '–'} · smazané tokeny ${r.pruned ?? '–'} · segment ${r.matched ?? '–'}`} · zařízení celkem ${r.totalDevices ?? '–'}${c.noticeId ? ` · zpráva ${escH(c.noticeId)}` : ''}${c.schedule ? '<br/>' + scheduleLine(c) : ''}</div>`;
           if (c.status === 'scheduled') {
             const b = document.createElement('button'); b.className = 'ghost'; b.style.marginTop = '6px';
             b.textContent = 'Zrušit naplánovaný push';
             b.onclick = async () => {
-              if (!confirm(`Zrušit naplánovaný push „${title}"?\n\nVlny, které už odešly, zůstanou odeslané; další už nepůjdou.`)) return;
+              if (!confirm(`Zrušit naplánovaný push „${title}“?\n\nVlny, které už odešly, zůstanou odeslané; další už nepůjdou.`)) return;
               b.disabled = true;
               try { await updateDoc(doc(db, CAMPAIGNS, d.id), { status: 'cancelled', cancelledAt: serverTimestamp() }); }
               catch (e) { b.disabled = false; $('h-msg').innerHTML = `<span class="err">Zrušení: ${escH(e.message)}</span>`; }
@@ -987,7 +1149,7 @@
           }
           box.appendChild(el);
         });
-      }, (e) => { $('h-msg').innerHTML = `<span class="err">Historie: ${e.message}</span>`; });
+      }, (e) => { $('h-msg').innerHTML = `<span class="err">Historie: ${escH(e.message)}</span>`; });
     }
     $('h-devices').onclick = async () => {
       $('h-msg').textContent = 'Počítám…'; $('h-devices').disabled = true;
@@ -997,12 +1159,12 @@
           const d = snap.data(); if (!d) return;
           if (['dry', 'failed'].includes(d.status)) { un(); $('h-msg').textContent = ''; $('h-devices').disabled = false; $('h-devices-out').innerHTML = renderResult(d); }
         });
-      } catch (e) { $('h-msg').innerHTML = `<span class="err">${e.message}</span>`; $('h-devices').disabled = false; }
+      } catch (e) { $('h-msg').innerHTML = `<span class="err">${escH(e.message)}</span>`; $('h-devices').disabled = false; }
     };
 
     // --- init ---------------------------------------------------------------
     buildCountries();
-    for (const l of TEXT_LANGS) { counter(`${l}-title`, `c-${l}-title`, 60); counter(`${l}-body`, `c-${l}-body`, 220); }
+    for (const l of TEXT_LANGS) { counter(`${l}-title`, `c-${l}-title`, 60, MAX_TITLE); counter(`${l}-body`, `c-${l}-body`, 220, MAX_BODY); }
   </script>
 </body>
 </html>
