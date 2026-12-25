@@ -8,6 +8,8 @@ const blog = defineCollection({
     description: z.string(),
     date: z.coerce.date(),
     tag: z.string().optional(),
+    /** Sezonní článek: ve výpisu až za ostatními (src/lib/blog.ts). */
+    seasonal: z.boolean().optional(),
   }),
 });
 
