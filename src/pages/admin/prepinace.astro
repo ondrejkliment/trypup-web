@@ -1,0 +1,259 @@
+---
+// Trypup – přepínače funkcí aplikace. Čte `remote_config/pes_doma` (veřejně čitelný dokument, který si
+// aplikace stahuje v src/modules/pesdoma/remoteFlag.ts a server čte při každém volání) a mění v něm
+// JEN tři pole: `smeckaOpen`, `family` a `familySyncOff`. Ostatní příznaky jsou tu jen ke čtení.
+// Zapisovat smí jen admin s ověřeným e-mailem (Firestore rules: dokument po změně musí mít
+// `android` boolean a `iosMinVersion` text nebo null, proto zápis nikdy nenahrazuje celý dokument).
+// Skryté pro roboty (noindex + robots.txt Disallow /admin), v sitemapě není.
+//
+// Věty o tom, co se stane při vypnutí, popisují skutečné chování aplikace a serveru (ověřeno
+// 25. 12. 2026 v smecka/native.ts, smecka/gate.ts, pesdoma/family, functions/smecka.js, realFamily.js).
+// Když se chování změní, změňte i text. Logika mezi značkami SWITCHES CORE nesahá na stránku ani síť
+// a zkouší ji scripts/check-admin-switches.mjs (hlídá i to, že tu nechybí žádný příznak aplikace).
+//
+// Styly jsou is:global: karty se vykreslují z JS, scoped styly Astra by na ně neplatily.
+import AdminNav from '../../components/AdminNav.astro';
+---
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Trypup · Přepínače</title>
+  <style is:global>
+    :root { --apricot:#F2784B; --water:#3E7C8C; --bg:#1d1620; --card:#2a2230; --line:#3c3242; --muted:#a99bb0; --text:#f3ecf2; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:14px; line-height:1.45; }
+    a { color:var(--apricot); }
+    .wrap { max-width:880px; margin:0 auto; padding:24px 18px 80px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; flex-wrap:wrap; }
+    h1 { font-size:20px; margin:0; font-weight:800; }
+    h1 small { color:var(--muted); font-weight:500; font-size:13px; }
+    h2 { font-size:15px; margin:28px 0 4px; font-weight:800; }
+    h3 { font-size:15px; margin:0; font-weight:700; }
+    button { background:var(--apricot); color:#fff; border:0; border-radius:10px; padding:9px 15px; font-weight:700; cursor:pointer; }
+    button.ghost { background:transparent; color:var(--text); border:1px solid var(--line); }
+    button.sm { padding:5px 10px; font-size:12px; color:var(--muted); }
+    button:disabled { opacity:.45; cursor:not-allowed; }
+    .center { min-height:70vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; text-align:center; }
+    .logo { width:64px; height:64px; border-radius:18px; }
+    .toolbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .panel { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px; margin-top:12px; }
+    .panel p { margin:8px 0 0; }
+    .top { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .top button { margin-left:auto; }
+    .badge { font-size:12px; font-weight:700; border-radius:999px; padding:3px 10px; border:1px solid var(--line); color:var(--muted); }
+    .badge.on { background:#1c3327; color:#7dd39a; border-color:#2f5a41; }
+    .badge.off { background:#3a2020; color:#ff9d9d; border-color:#6a3636; }
+    .note { color:#e8c46a; }
+    .hidden { display:none !important; }
+    .err { color:#ff8a8a; } .ok { color:#7dd39a; }
+    .muted { color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <div id="login" class="center">
+    <img src="/icon.png" class="logo" alt="Trypup" />
+    <h1>Trypup · Přepínače</h1>
+    <p class="muted" style="max-width:320px">Zapínání a vypínání funkcí aplikace na dálku. Přihlaste se účtem správce Google.</p>
+    <button id="signin">Přihlásit přes Google</button>
+    <p id="login-err" class="err"></p>
+  </div>
+
+  <div id="app" class="wrap hidden">
+    <header>
+      <h1>Trypup · Přepínače <small id="who"></small></h1>
+      <div class="toolbar">
+        <AdminNav current="prepinace" />
+        <button id="reload" class="ghost sm">Načíst znovu</button>
+        <button id="signout" class="ghost sm">Odhlásit</button>
+      </div>
+    </header>
+    <p class="muted" style="margin:0">Změna platí pro všechny lidi. Telefon si nový stav stáhne při otevření aplikace, nejvýš jednou za 6 hodin.</p>
+    <p id="state" class="muted" role="status"></p>
+    <p id="msg" role="status"></p>
+    <div id="switches"></div>
+    <div id="readonly"></div>
+  </div>
+
+  <script type="module" is:inline>
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+      from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+    import { getFirestore, doc, getDoc, runTransaction }
+      from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+    const ADMIN_EMAIL = 'o.kliment@gmail.com';
+    const FIREBASE = { apiKey:'AIzaSyCrFi62rqFPVJuyFcS8HHuEGhZ1PfElgAs', authDomain:'trypupapp.firebaseapp.com', projectId:'trypupapp', storageBucket:'trypupapp.firebasestorage.app', messagingSenderId:'354782336728', appId:'1:354782336728:web:b14e119b183bf4d824e9ad' };
+    const app = initializeApp(FIREBASE);
+    const auth = getAuth(app); const db = getFirestore(app);
+    const $ = (id) => document.getElementById(id);
+
+    // == SWITCHES CORE START ==
+    // Čistá logika: bez stránky, sítě a Firebase. Zkouší ji scripts/check-admin-switches.mjs.
+    const MIN_NATIVE_DEFAULT = '2.2.7';
+    /** Čitelná verze („2.2.7“), nebo null. Stejné pravidlo jako appModeData.readMinVersion v aplikaci. */
+    function readVersion(v) {
+      if (typeof v !== 'string') return null;
+      const s = v.trim();
+      return /^\d{1,6}(?:\.\d{1,6}){0,3}$/.test(s) && s.split('.').some((x) => Number(x) > 0) ? s : null;
+    }
+    const partyFrom = (d) => readVersion(d.smeckaMinNative) || MIN_NATIVE_DEFAULT;
+
+    /**
+     * Přepínače. `on(d)` = funkce běží, `value(on)` = hodnota pole. `familySyncOff` je v databázi obráceně
+     * (true = pozastaveno), tady se ukazuje jako „Synchronizace rodin“ zapnuto a vypnuto.
+     * `off(d)` = co se stane při vypnutí, `turnOn` = co při zapnutí, `notes(d)` = na co si dát pozor teď.
+     */
+    const SWITCHES = [
+      {
+        key: 'smeckaOpen', title: 'Parta pro všechny',
+        on: (d) => d.smeckaOpen === true || d.smecka === true, value: (on) => on,
+        what: (d) => `Záložka Parta pro všechny, kdo mají aplikaci od verze ${partyFrom(d)}: společné venčení, fotky a Poradna.`,
+        off: (d) => 'Server začne Partu hned odmítat a aplikace napíše, že není zapnutá. Záložka zmizí, až si telefon stáhne nový stav. Party, otázky a procházky zůstanou uložené.'
+          + (d.smeckaTesting === true ? ' Testerům, správci a lidem, kteří už v nějaké partě jsou, Parta zůstane, protože běží testovací přístup. Ostatním může být záložka vidět ještě nejvýš den, nic v ní ale nenačtou.' : ''),
+        turnOn: (d) => `Partu uvidí všichni, kdo mají aplikaci od verze ${partyFrom(d)}, až si telefon stáhne nový stav.`,
+        // Vypnout `smeckaOpen`, když drží i starší `smecka`, by nic neudělalo: tlačítko se nenabízí.
+        blocked: (d) => (d.smecka === true ? 'Vypnout odsud teď nejde: Partu drží zapnutou i starší přepínač (dole). Nejdřív je potřeba vypnout ten.' : null),
+      },
+      {
+        key: 'family', title: 'Rodina: zakládání a připojování',
+        on: (d) => d.family === true, value: (on) => on,
+        what: () => 'Lidé mohou k péči o skutečného psa přizvat rodinu.',
+        off: () => 'Hned nepůjde založit rodinu, vytvořit nový kód ani se připojit (testerům ano). Rodiny, které už existují, běží dál i se synchronizací, a odejít z nich nebo je zrušit jde vždycky.',
+        turnOn: () => 'Všichni budou moci zakládat rodiny a připojovat se k nim.',
+        blocked: () => null,
+      },
+      {
+        key: 'familySyncOff', title: 'Rodina: synchronizace',
+        on: (d) => d.familySyncOff !== true, value: (on) => !on,
+        what: () => 'Telefony členů rodiny si předávají záznamy o společném psovi.',
+        off: () => 'Pojistka pro případ chyby. Až si telefon stáhne nový stav, přestane u všech rodin posílat i přijímat změny a napíše, že je Rodina dočasně pozastavená. Nic se nesmaže.',
+        turnOn: () => 'Synchronizace se u rodin sama obnoví, až si telefon stáhne nový stav.',
+        blocked: () => null,
+      },
+    ];
+
+    /** Příznaky jen ke čtení: [klíč, název, hodnota, věta]. */
+    const yesNo = (v) => (v === true ? 'zapnuto' : 'vypnuto');
+    const READONLY = [
+      ['smeckaMinNative', 'Nejnižší verze pro Partu', (d) => (readVersion(d.smeckaMinNative) || `${MIN_NATIVE_DEFAULT} (výchozí)`),
+        'Starší aplikace Partu nevidí, ani když je zapnutá pro všechny.'],
+      ['smeckaTesting', 'Parta: testovací přístup', (d) => yesNo(d.smeckaTesting),
+        'Testeři a členové part mají Partu, i když je pro ostatní vypnutá nebo mají starší aplikaci. Bez testovacího přístupu platí jen přepínač nahoře.'],
+      ['smecka', 'Parta: starší přepínač', (d) => yesNo(d.smecka),
+        'Dřívější podoba přepínače Parta pro všechny, dělá totéž. Zapnutá Parta je, když je zapnutý aspoň jeden z nich.'],
+      ['familyTesting', 'Rodina: testovací přístup', (d) => yesNo(d.familyTesting),
+        'Testerům ukáže Rodinu, i když je pro ostatní vypnutá.'],
+      ['android', 'Pes doma na Androidu', (d) => yesNo(d.android),
+        'Režim pro skutečného psa. Po vypnutí se přestane nabízet; komu se na telefonu už otevřel, tomu zůstane i s daty.'],
+      ['iosMinVersion', 'Pes doma na iPhonu', (d) => (typeof d.iosMinVersion === 'string' && d.iosMinVersion.trim() ? `od verze ${d.iosMinVersion.trim()}` : 'vypnuto'),
+        'Režim pro skutečného psa na iPhonu od této verze. Bez verze se přestane nabízet; komu se na telefonu už otevřel, tomu zůstane i s daty.'],
+    ];
+    /** Pole v dokumentu, která tahle stránka nezná (nový příznak, který sem ještě nikdo nedopsal). */
+    const unknownKeys = (d) => Object.keys(d)
+      .filter((k) => !SWITCHES.some((s) => s.key === k) && !READONLY.some((r) => r[0] === k) && !['updatedAt', 'updatedBy'].includes(k)).sort();
+
+    /**
+     * Změna jednoho přepínače nad ČERSTVÝM dokumentem → { patch } nebo { error }.
+     * `shown` = hodnota pole, kterou správce viděl: když se mezitím změnila, nic se nezapíše.
+     */
+    function planSwitch(data, key, turnOn, shown) {
+      const s = SWITCHES.find((x) => x.key === key);
+      if (!s) return { error: 'Tenhle přepínač odsud měnit nejde.' };
+      if (!data) return { error: 'Dokument s přepínači v databázi chybí.' };
+      if (typeof data.android !== 'boolean' || !(data.iosMinVersion === null || typeof data.iosMinVersion === 'string'))
+        return { error: 'Dokument s přepínači nemá očekávaný tvar, databáze by změnu odmítla.' };
+      if (data[key] !== shown) return { error: 'Přepínač mezitím změnil někdo jiný. Načtěte stav znovu.' };
+      if (!turnOn && s.blocked(data)) return { error: s.blocked(data) };
+      return { patch: { [key]: s.value(turnOn) } };
+    }
+    // == SWITCHES CORE END ==
+
+    $('signin').onclick = async () => { try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { $('login-err').textContent = e.message; } };
+    $('signout').onclick = () => signOut(auth);
+    onAuthStateChanged(auth, (user) => {
+      if (user && user.email === ADMIN_EMAIL) { $('login').classList.add('hidden'); $('app').classList.remove('hidden'); $('who').textContent = '· ' + user.email; load(); }
+      else if (user) { $('login-err').textContent = 'Účet ' + user.email + ' nemá přístup.'; signOut(auth); }
+      else { $('app').classList.add('hidden'); $('login').classList.remove('hidden'); }
+    });
+
+    const esc = (x) => String(x ?? '').replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+    const ref = () => doc(db, 'remote_config', 'pes_doma');
+    const fmt = (t) => new Date(t).toLocaleString('cs-CZ', { dateStyle: 'medium', timeStyle: 'short' });
+    let busy = false;
+
+    /** Čas poslední změny celého dokumentu. SDK ho nedává, veřejné REST čtení ano (stejné, jaké dělá aplikace). */
+    async function changedAt() {
+      try {
+        const r = await fetch(`https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/remote_config/pes_doma?mask.fieldPaths=android&key=${FIREBASE.apiKey}`);
+        const t = r.ok ? Date.parse((await r.json()).updateTime) : NaN;
+        return Number.isFinite(t) ? t : null;
+      } catch { return null; }
+    }
+
+    let loadSeq = 0;
+    async function load() {
+      const my = ++loadSeq;
+      $('switches').innerHTML = ''; $('readonly').innerHTML = ''; $('msg').textContent = '';
+      $('state').textContent = 'Načítám…';
+      try {
+        const [snap, at] = await Promise.all([getDoc(ref()), changedAt()]);
+        if (my !== loadSeq) return;
+        if (!snap.exists()) { $('state').innerHTML = '<span class="err">Dokument s přepínači v databázi chybí. Aplikace to bere jako vypnutou Partu, Rodinu i režim Pes doma.</span>'; return; }
+        $('state').textContent = at ? `Naposledy změněno ${fmt(at)}.` : '';
+        render(snap.data());
+      } catch (e) {
+        if (my !== loadSeq) return;
+        $('state').innerHTML = `<span class="err">Stav přepínačů se nepodařilo načíst: ${esc(e.message)}</span>`;
+      }
+    }
+    $('reload').onclick = () => { if (!busy) load(); };
+
+    function render(d) {
+      $('switches').innerHTML = '';
+      for (const s of SWITCHES) {
+        const on = s.on(d); const blocked = on ? s.blocked(d) : null;
+        const el = document.createElement('section'); el.className = 'panel';
+        el.innerHTML = `
+          <div class="top">
+            <h3>${esc(s.title)}</h3>
+            <span class="badge ${on ? 'on' : 'off'}">${on ? 'Zapnuto' : 'Vypnuto'}</span>
+            <button class="${on ? 'ghost' : ''}" ${blocked ? 'disabled' : ''} aria-label="${on ? 'Vypnout' : 'Zapnout'}: ${esc(s.title)}">${on ? 'Vypnout' : 'Zapnout'}</button>
+          </div>
+          <p>${esc(s.what(d))}</p>
+          <p class="muted"><strong>${on ? 'Když vypnete' : 'Když zapnete'}:</strong> ${esc(on ? s.off(d) : s.turnOn(d))}</p>
+          ${blocked ? `<p class="note">${esc(blocked)}</p>` : ''}`;
+        el.querySelector('button').onclick = () => flip(s, d, !on);
+        $('switches').appendChild(el);
+      }
+      const extra = unknownKeys(d);
+      $('readonly').innerHTML = '<h2>Jen ke čtení</h2><p class="muted" style="margin:0">Tyhle hodnoty se mění s novou verzí aplikace nebo při testování, proto odsud přepnout nejdou.</p>'
+        + READONLY.map(([, name, value, text]) => `<section class="panel"><div class="top"><h3>${esc(name)}</h3><span class="badge">${esc(value(d))}</span></div><p class="muted">${esc(text)}</p></section>`).join('')
+        + (extra.length ? `<section class="panel"><div class="top"><h3>Další pole v databázi</h3></div><p class="muted">${extra.map((k) => `${esc(k)}: ${esc(JSON.stringify(d[k]))}`).join('<br/>')}<br/>Tahle stránka je nezná.</p></section>` : '');
+    }
+
+    async function flip(s, shownDoc, turnOn) {
+      if (busy) return;
+      const text = turnOn ? s.turnOn(shownDoc) : s.off(shownDoc);
+      if (!confirm(`${turnOn ? 'Zapnout' : 'Vypnout'} „${s.title}“ pro všechny lidi?\n\n${text}`)) return;
+      busy = true; document.querySelectorAll('#switches button').forEach((b) => { b.disabled = true; });
+      $('msg').textContent = 'Ukládám…';
+      let result;
+      try {
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(ref());
+          const plan = planSwitch(snap.exists() ? snap.data() : null, s.key, turnOn, shownDoc[s.key]);
+          if (plan.error) throw new Error(plan.error);
+          tx.update(ref(), plan.patch);   // jen jedno pole, zbytek dokumentu zůstává
+        });
+        result = `<span class="ok">${turnOn ? 'Zapnuto' : 'Vypnuto'}: ${esc(s.title)}. Na telefonech se to projeví, až si stáhnou nový stav.</span>`;
+      } catch (e) { result = `<span class="err">Nezměněno: ${esc(e.message)}</span>`; }
+      busy = false;
+      await load();
+      $('msg').innerHTML = result;
+    }
+  </script>
+</body>
+</html>
