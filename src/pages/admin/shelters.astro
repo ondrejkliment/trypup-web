@@ -2,7 +2,7 @@
 // Trypup – skrytý editor odkazů na útulky (per jazyk). Píše do Firestore `shelter_links/{lang}`
 // { mapsUrl, list: [{ name, city, url }] }; aplikace (@stores/shelterLinksStore) ho čte při otevření
 // Vzdělávání a jinak použije svůj vestavěný seznam. Přístup jen admin (Firestore rules).
-// Skryté pro roboty (noindex + robots.txt Disallow /admin).
+// Skryté pro roboty (noindex a hlavička X-Robots-Tag).
 //
 // Vestavěné seznamy = src/data/shelters-bundled.json, generuje scripts/build-admin-shelters.mjs
 // z aplikace (`--check` hlídá shodu). Ručně se neupravují.

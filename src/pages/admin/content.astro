@@ -2,7 +2,7 @@
 // Trypup – skrytý editor obsahu webu. Píše do Firestore `site_content/content`
 // (mapa fields: { <key>: <text> }). Veřejné stránky to čtou a aplikují (hydratace
 // v Base.astro na elementy s data-cms="<key>"). Katalog polí = src/lib/siteContent.
-// Přístup jen admin (Firestore rules), skryté pro roboty (noindex + robots.txt).
+// Přístup jen admin (Firestore rules), skryté pro roboty (noindex a hlavička X-Robots-Tag).
 import { CMS_FIELDS } from '../../lib/siteContent';
 import AdminNav from '../../components/AdminNav.astro';
 ---

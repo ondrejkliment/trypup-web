@@ -19,7 +19,7 @@
 // vychází z původní zprávy: pole, jazyky a země, které formulář nezná, se nemažou.
 // Čistá logika je mezi značkami NOTICES CORE a zkouší ji scripts/check-admin-notices.mjs.
 //
-// Přístup jen admin (Firestore rules), skryté pro roboty (noindex + robots.txt).
+// Přístup jen admin (Firestore rules), skryté pro roboty (noindex a hlavička X-Robots-Tag).
 // POZOR: styly jsou `is:global` – seznam se vykresluje z JS, scoped styly by na něj
 // nesedly (bez data-astro-cid atributu by byl plochý).
 import AdminNav from '../../components/AdminNav.astro';

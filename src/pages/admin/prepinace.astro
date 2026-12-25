@@ -4,7 +4,7 @@
 // JEN tři pole: `smeckaOpen`, `family` a `familySyncOff`. Ostatní příznaky jsou tu jen ke čtení.
 // Zapisovat smí jen admin s ověřeným e-mailem (Firestore rules: dokument po změně musí mít
 // `android` boolean a `iosMinVersion` text nebo null, proto zápis nikdy nenahrazuje celý dokument).
-// Skryté pro roboty (noindex + robots.txt Disallow /admin), v sitemapě není.
+// Skryté pro roboty (noindex a hlavička X-Robots-Tag), v sitemapě není.
 //
 // Věty o tom, co se stane při vypnutí, popisují skutečné chování aplikace a serveru (ověřeno
 // 25. 12. 2026 v smecka/native.ts, smecka/gate.ts, pesdoma/family, functions/smecka.js, realFamily.js).
