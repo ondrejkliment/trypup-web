@@ -918,6 +918,12 @@ const labelsJson = JSON.stringify(labels).replace(/</g, '\\u003c');
     /** Klepnutí na odznak v obou tocích: detail odznaku (nový), nabídka sdílení hned (starý) i pochlubení z detailu
      *  (kdo se pochlubil, na odznak klepl, i když se dávka s badge_opened ztratila): badge.shared ⊆ badge.k. */
     const isBadgeOpened = (e) => e.name === 'badge_opened';
+    /** Rodina psa a Parta: povedená akce (událost se posílá i při chybě, výsledek je v `outcome`). */
+    const isFamilyOk = (...acts) => (e, p) => e.name === 'family' && acts.includes(p.action) && p.outcome === 'ok';
+    const isPartyOk = (...acts) => (e, p) => e.name === 'smecka' && acts.includes(p.action) && p.outcome === 'ok';
+    const isPartyOpen = (e, p) => e.name === 'smecka' && p.action === 'open';
+    /** Ukázaná procházka: `already` = odeslala se už dřív (opakované klepnutí po výpadku sítě). */
+    const isPartyWalk = (e, p) => e.name === 'smecka' && p.action === 'walk_share' && (p.outcome === 'ok' || p.outcome === 'already');
     const isBadgeTap = (e, p) => isBadgeOpened(e) || (e.name === 'share_initiated' && p.kind === 'badge');
     const BADGE_TAP_NAMES = ['badge_opened', 'share_initiated'];
     /** Skuteční aktivní za 30 dní (lastMs v okně, základ Z5), kteří mají v (from, teď] záznam akce name (název nebo
@@ -1294,7 +1300,8 @@ const labelsJson = JSON.stringify(labels).replace(/</g, '\\u003c');
           badge: { k: badgeTappers.length, n: active30.length, shared: badgeSharers.length, byId: breakdown(badgeIds), ios: { tapped: oldTapIos.length, sent: iosBadgeSent } },
           coop: { invited: active30.filter((d) => set30('coop_invite_created').has(d.id)).length, joined: active30.filter((d) => set30('coop_joined').has(d.id)).length },
           link: active30.filter((d) => d.inst.srcChannel === 'trypup_link').length,
-          family: { state: 'testers' },
+          // Rodina psa (pro všechny od 13. 12. 2026): jen povedené založení a připojení.
+          family: { created: activeWith(idx, w30, 'family', isFamilyOk('create')).length, joined: activeWith(idx, w30, 'family', isFamilyOk('join')).length },
         },
         region: geo('region'), locale: geo('locale'), deviceLocale: geo('deviceLocale'),
         storeRegion30: breakdown(storeRegion),
@@ -1475,7 +1482,7 @@ const labelsJson = JSON.stringify(labels).replace(/</g, '\\u003c');
           trainingSession: did('training', catalogSb(ci, 'training_logged', null, undefined, 312), (e) => e.name === 'training_logged' || e.name === 'training_stage_confirmed'),
           walkStarted: did('walk', walkSb, (e, p) => e.name === 'walk_started' && p.mode === 'owner'),
           walkCompleted: did('walk', walkSb, (e, p) => e.name === 'walk_completed' && p.mode === 'owner'),
-          family: { place: 'family', state: 'testers' },
+          family: did('family', catalogSb(ci, 'family', null, undefined, 345), isFamilyOk('create', 'join')),
         },
       };
 
@@ -1568,6 +1575,18 @@ const labelsJson = JSON.stringify(labels).replace(/</g, '\\u003c');
         gradShelter: active.filter((d) => has30(d, 'graduation_shelter_cta')).length,
       };
 
+      // B8 Parta (pro všechny od 15. 12. 2026): kdo otevřel záložku a komu se v ní co povedlo. Základ jsou všichni
+      // aktivní: jestli má člověk z obchodu verzi 2.2.7 (jen ta záložku ukáže), z dat poznat nejde.
+      const partyOpen = new Map(active.map((d) => [d.id, in30(d, isPartyOpen)]));
+      const partyDid = (pred) => active.filter((d) => in30(d, pred).n > 0).length;
+      const party = {
+        opened: measuredFraction(measurable(active, b30, catalogSb(ci, 'smecka', null, undefined, 365)), (d) => partyOpen.get(d.id).n > 0),
+        twoDays: twoDaysOf(active, (d) => partyOpen.get(d.id), matureAt),
+        crew: partyDid(isPartyOk('pack_create', 'pack_join', 'invite_join')), created: partyDid(isPartyOk('pack_create')), joined: partyDid(isPartyOk('pack_join', 'invite_join')),
+        walk: partyDid(isPartyWalk), walkAll: partyDid((e, p) => isPartyWalk(e, p) && p.vis === 'all'), asked: partyDid(isPartyOk('ask')),
+      };
+      const b8 = party.opened.state === 'unmeasured' ? 'Zatím neměříme' : party.opened.k < R.SMALL_N ? 'Málo dat' : 'Zjištění';
+
       // B7 odpovědi v úvodu: poslední záznam za zařízení v období (aktivní za 30 dní).
       const lastOf = (name) => active.map((d) => in30(d, isName(name)).last).filter(Boolean);
       const brk = (list, field) => { const m = new Map(); for (const e of list) addCount(m, valKey(propsOf(e)[field])); return breakdown(m); };
@@ -1620,8 +1639,8 @@ const labelsJson = JSON.stringify(labels).replace(/</g, '\\u003c');
         trialUse, owner,
         switch: { total: sw.total, onboarding: { owner: sw.onbOwner, trial: sw.onbTrial },
           later: { owner: sw.laterOwner, trial: sw.laterTrial, ownerBySource: breakdown(sw.ownerBy), trialBySource: breakdown(sw.trialBy) } },
-        entry, notif, care, mission, answers,
-        verdicts: { a1: 'Zjištění', a2: 'Zjištění', a3: 'Zjištění', a4, a5, b1: b1c.verdict, b2: 'Zjištění', b3: 'Zjištění', b4: 'Zjištění', b5, b6: 'Jen počty' },
+        entry, notif, care, mission, answers, party,
+        verdicts: { a1: 'Zjištění', a2: 'Zjištění', a3: 'Zjištění', a4, a5, b1: b1c.verdict, b2: 'Zjištění', b3: 'Zjištění', b4: 'Zjištění', b5, b6: 'Jen počty', b8 },
         whenClear: { a4: wa4, a5: wa5, b1: wb1, b5: null },
       };
     }
@@ -3949,6 +3968,7 @@ const labelsJson = JSON.stringify(labels).replace(/</g, '\\u003c');
       const S = A.share, kinds = pairsOf(S.kind), tkL = kinds[0] ? L.value('share_initiated', 'kind', kinds[0][0], 'cs') : null;
       const tk = tkL && tkL.known ? kinds[0] : null;
       const inv = num(S.coop.invited) ?? 0, joi = num(S.coop.joined) ?? 0;
+      const fCr = num(S.family.created) ?? 0, fJo = num(S.family.joined) ?? 0;
       const vytvorilo = (n) => pl(n, 'vytvořilo', 'vytvořila', 'vytvořilo'), pripojilo = (n) => pl(n, 'připojilo se', 'připojila se', 'připojilo se');
       // Sdílení i moment jsou bez klepnutí na odznak (rozhodnutí 20. 11.), odznak sdílený tlačítkem v detailu je moment
       // Odznak; když nikdo nesdílel, věta to řekne slovy, ne „0 ze 168“.
@@ -3991,7 +4011,8 @@ const labelsJson = JSON.stringify(labels).replace(/</g, '\\u003c');
             `<p class="ilist">iPhone: sdíleli&nbsp;<b>${nf(S.ios.shared)}</b>, opravdu odeslali&nbsp;<b>${nf(S.ios.sent)}</b></p>` +
             `<p class="ilist">${badgeLine}</p>` +
             `<p class="ilist">Pozvánka parťáka: ${vytvorilo(inv)}&nbsp;<b>${nf(inv)}</b> · ${pripojilo(joi)}&nbsp;<b>${nf(joi)}</b></p>` +
-            `<p class="ilist">Instalace přes náš odkaz:&nbsp;<b>${nf(S.link)}</b> <span class="muted">(měří se jen na Androidu od 18. 11.)</span> · Rodina: zatím jen testeři</p>`,
+            `<p class="ilist">Instalace přes náš odkaz:&nbsp;<b>${nf(S.link)}</b> <span class="muted">(měří se jen na Androidu od 18. 11.)</span></p>` +
+            `<p class="ilist">Rodina psa: ${pl(fCr, 'založilo', 'založila', 'založilo')}&nbsp;<b>${nf(fCr)}</b> · ${pripojilo(fJo)}&nbsp;<b>${nf(fJo)}</b> <span class="muted">(pro všechny od 13. 12.)</span></p>`,
           how: z5how, foot: z5foot,
         });
 
@@ -4165,7 +4186,7 @@ const labelsJson = JSON.stringify(labels).replace(/</g, '\\u003c');
         a5Body = waitBox(abSt, abDays);
       } else {
         s5 = V.a5 === 'Málo dat'
-          ? `Zatím zařazeno A ${nf(vA ? vA.assigned : 0)}, B ${nf(vB ? vB.assigned : 0)}; každá varianta potřebuje aspoň 30 lidí. Vyhodnocení je naplánované na 14. 12.`
+          ? `Zatím zařazeno A ${nf(vA ? vA.assigned : 0)}, B ${nf(vB ? vB.assigned : 0)}; na první srovnání potřebuje každá varianta aspoň 30 lidí.`
           : `Další den se vrátilo A ${kzn(vA && vA.d1)}, B ${kzn(vB && vB.d1)}: ${esc(V.a5)}.`;
         const d1Txt = (v) => (num(v.d1 && v.d1.n) > 0
           ? `další den ${pl(v.d1.k, 'se vrátil', 'se vrátili', 'se vrátilo')} ${kzn(v.d1)}${V.a5 !== 'Málo dat' && v.d1Range ? ` (${rangeTxt(v.d1Range)})` : ''}`
@@ -4175,14 +4196,15 @@ const labelsJson = JSON.stringify(labels).replace(/</g, '\\u003c');
           return kvRow(lv('experiment_assigned', 'variant', k), `<b>${nf(v.assigned)}</b> · ${k === 'b' ? `klepli na kartu ${ml('„Začni snídaní“', '“Start with breakfast”', 'home_banner · kind = first_care · action = tap')} ${nf(v.tapped)}&nbsp;${zz(v.assigned)} · ` : ''}${d1Txt(v)}`);
         }).join('') +
           kvRow('K ověření (stejný model jako označený tester nebo nákup bez záznamu v RevenueCatu)', `<b>${nf(AB.review)}</b>&nbsp;${zz(abTotal)}`) +
-          // Tempo zařazování se odhadnout nedá, dokud se verze s testem k novým lidem teprve dostává (texty-13).
-          (WC.a5 && (WC.a5.state === 'young' || WC.a5.state === 'unknown') ? '<p class="muted">Tempo zařazování zatím nejde odhadnout: verze 2.2.3 se k novým lidem teprve dostává.</p>'
+          // Bez přírůstku za poslední týden se tempo zařazování odhadnout nedá.
+          (WC.a5 && WC.a5.state === 'unknown' ? '<p class="muted">Za posledních 7 dní do testu nikdo nepřibyl, tempo proto nejde odhadnout.</p>'
+            : WC.a5 && WC.a5.state === 'young' ? '<p class="muted">Tempo zařazování zatím nejde odhadnout.</p>'
             : whenTxt(WC.a5, today) ? `<p class="muted">${endDot(cap(whenTxt(WC.a5, today)))}</p>` : '');
       }
       const a5 = card({
         q: 'Zabírá varianta B testu první péče?', verdict: V.a5, sentence: s5, body: a5Body,
-        how: 'A = průvodce aplikací (dosavadní úvod), B = rovnou Domů s kartou „Začni snídaní“. Do testu jdou jen nové instalace při založení prvního psa, napůl. K novým lidem se dostane s verzí 2.2.3 (Android od 19. 11., iPhone po schválení Applem). Rozdíl pár procent u desítek lidí bývá náhoda, proto ukazujeme rozpětí.',
-        foot: 'Měří se od 16. 11. 2026 (verze 344) · bez testerů a robotů · rozhodnutí až od 30 lidí v každé variantě',
+        how: 'A = průvodce aplikací (dosavadní úvod), B = rovnou Domů s kartou „Začni snídaní“. Do testu jdou jen nové instalace při založení prvního psa, napůl. Test běží u nových instalací od verze 2.2.3 (listopad 2026). Průběžně jsme ho vyhodnotili 14. 12. 2026: B se vracelo líp, ale rozdíl mohl být náhoda. Běží proto dál, dokud nebude v každé variantě kolem 170 lidí; konečné vyhodnocení je v plánu na 6. 2. 2027. Rozdíl pár procent u desítek lidí bývá náhoda, proto ukazujeme rozpětí.',
+        foot: 'Měří se od 16. 11. 2026 (verze 344) · bez testerů a robotů · srovnání od 30 lidí v každé variantě, rozhodnutí kolem 170',
       });
 
       // B1 Kolik aktivních lidí je v kterém režimu?
@@ -4256,12 +4278,12 @@ const labelsJson = JSON.stringify(labels).replace(/</g, '\\u003c');
         ['entry', () => ml('zápis do deníku nebo váhy', 'diary or weight entry', 'diary_entry | weight_entry')], ['document', () => ml('nahraný dokument', 'document uploaded', 'dog_document · action = added | attached')],
         ['trainingSession', () => ml('uložené sezení výcviku', 'training session saved', 'training_logged | training_stage_confirmed')],
         ['walkStarted', () => ml('zahájená procházka', 'walk started', 'walk_started · mode = owner')], ['walkCompleted', () => ml('dokončená procházka', 'walk completed', 'walk_completed · mode = owner')],
-        ['family', () => evLc('family')]];
+        ['family', () => ml('založení rodiny nebo připojení k ní', 'family created or joined', 'family · action = create | join · outcome = ok')]];
       const rows3 = PLACES_B3.map((p) => {
         const op = own(OW.opened, p), td = own(OW.twoDays, p);
         if (!op) return '';
         const did = DIDS.filter(([k]) => own(OW.did, k) && OW.did[k].place === p).map(([k, lf]) => `<div>${lf()} ${mfrac(OW.did[k])}</div>`).join('') || '<span class="muted">jen obrazovky</span>';
-        return `<tr><td>${L.html(L.place(p))}</td><td data-label="Otevřeli (${zz(OW.base)})" class="n">${p === 'family' ? nf(op.k) : kpct(op)}</td>` +
+        return `<tr><td>${L.html(L.place(p))}</td><td data-label="Otevřeli (${zz(OW.base)})" class="n">${kpct(op)}</td>` +
           `<td data-label="Aspoň 2 různé dny" class="n">${kzn(td)}</td><td data-label="Udělali">${did}</td></tr>`;
       }).join('');
       let topPl = null;
@@ -4280,6 +4302,24 @@ const labelsJson = JSON.stringify(labels).replace(/</g, '\\u003c');
           '<p class="muted">Detail psa a úpravu údajů nepočítáme: projde jimi každý při založení psa.</p>',
         how: 'Otevřeli = obrazovka se aspoň jednou ukázala, ještě to neznamená, že tam něco udělali. Udělali = akce, kterou aplikace posílá jen od určité verze, proto má vlastní základ „měřitelné u X z Y“. Detail psa a úpravu údajů nepočítáme: projde jimi každý při založení psa. Jeden telefon = jeden majitel i s víc psy.',
         foot: 'Majitelé aktivní za 30 dní · obrazovky od 23. 10. 2026, akce od 15. 11. 2026 · bez testerů a robotů',
+      });
+
+      // B8 Používají lidé Partu? (pro všechny od 15. 12. 2026)
+      const PA = J.party, paOp = PA.opened, paN = num(paOp.k) ?? 0;
+      const sB8 = paOp.state === 'unmeasured' ? `Otevření Party ${unmeasuredTxt(paOp)} aktivních.`
+        : paN === 0 ? 'Záložku Parta za 30 dní zatím nikdo neotevřel.'
+        : `Záložku Parta za 30 dní ${pl(paN, 'otevřelo', 'otevřela', 'otevřelo')} ${nf(paN)} zařízení${pctPar(paOp)}. Do party ${pl(PA.crew, 'se dostalo', 'se dostala', 'se dostalo')} ${nf(PA.crew)}, procházku ${pl(PA.walk, 'ukázalo', 'ukázala', 'ukázalo')} ${nf(PA.walk)}.`;
+      const cnt8 = (n, extra = '') => `<b>${nf(n)}</b>${extra}`;
+      const b8 = card({
+        q: 'Používají lidé Partu?', verdict: V.b8, sentence: sB8,
+        body: kvRow(ml('Otevřeli záložku Parta', 'Opened the Crew tab', 'smecka · action = open'), mfrac(paOp)) +
+          kvRow('Otevřeli ji aspoň 2 různé dny', num(PA.twoDays.n) > 0 ? kzn(PA.twoDays) : 'zatím nejde říct') +
+          kvRow(ml('Založili partu', 'Created a crew', 'smecka · action = pack_create · outcome = ok'), cnt8(PA.created)) +
+          kvRow(ml('Přidali se do party', 'Joined a crew', 'smecka · action = pack_join | invite_join · outcome = ok'), cnt8(PA.joined)) +
+          kvRow(ml('Ukázali procházku', 'Shared a walk', 'smecka · action = walk_share · outcome = ok | already'), cnt8(PA.walk, PA.walkAll > 0 ? ` <span class="muted">(z toho i pro Všichni ${nf(PA.walkAll)})</span>` : '')) +
+          kvRow(ml('Zeptali se v Poradně', 'Asked for advice', 'smecka · action = ask · outcome = ok'), cnt8(PA.asked)),
+        how: 'Počty zařízení, ne klepnutí, a jen akce, které se povedly. Záložku ukazuje až aplikace z obchodu od verze 2.2.7 a kolik lidí ji už má, z dat nepoznáme: podíl ze všech aktivních proto vychází nižší než mezi těmi, kdo Partu vidí. „Aspoň 2 různé dny“ počítáme jen z těch, kdo záložku poprvé otevřeli aspoň před týdnem. Poradna je jen česky a slovensky.',
+        foot: 'Aktivní za 30 dní · měří se od 8. 12. 2026 (verze 365), pro všechny od 15. 12. 2026 · bez testerů a robotů',
       });
 
       // B4 Přecházejí lidé mezi režimy?
@@ -4380,7 +4420,7 @@ const labelsJson = JSON.stringify(labels).replace(/</g, '\\u003c');
 
       root.innerHTML = tabHead(title, meta) + takeaways(c0) +
         `<h2 class="qsec">A&nbsp; Noví lidé <span class="muted">(první spuštění za posledních 30 dní)</span></h2><div class="qcards">${a1}${a2}${a3}${a4}${a5}</div>` +
-        `<h2 class="qsec">B&nbsp; Aktivní lidé <span class="muted">(posledních 30 dní, ${nf(MD.active)} zařízení)</span></h2><div class="qcards">${b1}${b2}${b3}${b4}${b5}${b6}${b7}</div>`;
+        `<h2 class="qsec">B&nbsp; Aktivní lidé <span class="muted">(posledních 30 dní, ${nf(MD.active)} zařízení)</span></h2><div class="qcards">${b1}${b2}${b3}${b8}${b4}${b5}${b6}${b7}</div>`;
       bindPane(root);
     }
 

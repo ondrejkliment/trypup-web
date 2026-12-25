@@ -134,6 +134,19 @@ CATALOG = {
     'coop_invite_created': ('social', 284, '2026-10-07'),
     'coop_joined': ('social', 284, '2026-10-07'),
     'badge_opened': ('social', 355, '2026-11-22'),  # detail odznaku (OTA 22. 11.); st live (není za příznakem testera)
+    'smecka': ('social', 365, '2026-12-08'),        # Parta; pro všechny od 15. 12. (nativní 2.2.7), st live
+    'surprise_opened': ('care', 380, '2026-12-13'),
+    'surprise_shown': ('care', 380, '2026-12-13'),
+    'surprise_choice': ('care', 380, '2026-12-13'),
+    'surprise_missed': ('care', 380, '2026-12-13'),
+    'pregnancy_guide': ('owner', 380, '2026-12-13'),
+    'level_up_offer': ('money', 356, '2026-11-24'),
+    'purchase_retry_offer': ('money', 359, '2026-11-25'),
+    'care_log_preview': ('money', 384, '2026-12-16'),
+    'quiz_theme_started': ('learning', 383, '2026-12-16'),
+    'quiz_theme_completed': ('learning', 384, '2026-12-16'),
+    'upcoming_events': ('learning', 384, '2026-12-16'),
+    'notice_link_opened': ('learning', 384, '2026-12-16'),
     'paywall_viewed': ('money', 40, '2026-06-02'),
     'purchase_started': ('money', 40, '2026-06-02'),
     'purchase_completed': ('money', 40, '2026-06-02'),
@@ -165,12 +178,12 @@ CATALOG = {
 }
 AUTO = {'app_open', 'app_entry', 'session_end', 'screen_view', 'install_source', 'day_advanced', 'level_up',
         'achievement_unlocked', 'restore_key_result', 'store_rating_blocked', 'experiment_assigned'}
-STATUS = {'app_error': 'removed', 'account_signup': 'removed', 'family': 'testers'}
+STATUS = {'app_error': 'removed', 'account_signup': 'removed'}
 
 # Měřitelnost (R8) akcí v řádcích Cesty – `sb` podle SPEC D.1 / B3.
 SB = {
     'plan_item': 337, 'calendar_event_opened': 292, 'diary_weight': 337, 'dog_document': 304,
-    'training_session': 312, 'walk_owner': 338, 'app_entry': 342, 'care_reminder': 335, 'notification_permission': 288,
+    'training_session': 312, 'walk_owner': 338, 'family': 345, 'smecka': 365, 'app_entry': 342, 'care_reminder': 335, 'notification_permission': 288,
 }
 
 # ───────────────────────── pomocné funkce ─────────────────────────
@@ -1120,6 +1133,11 @@ def bragged_ev(e):
     return e['name'] == 'share_initiated' and is_badge(e) and from_detail(e)
 
 
+def family_ok(e, *acts):
+    """Rodina psa: povedená akce (`outcome` přesně 'ok'; událost se posílá i při chybě)."""
+    return e['name'] == 'family' and P(e).get('action') in acts and P(e).get('outcome') == 'ok'
+
+
 share = devices_with(A30, share_ev)
 kinds = Counter()
 for i in share:
@@ -1148,7 +1166,8 @@ acq['share'] = {
     'coop': {'invited': len(devices_with(A30, lambda e: e['name'] == 'coop_invite_created')),
              'joined': len(devices_with(A30, lambda e: e['name'] == 'coop_joined'))},
     'link': sum(1 for i in A30 if REAL[i].get('srcChannel') == 'trypup_link'),
-    'family': {'state': 'testers'},
+    'family': {'created': len(devices_with(A30, lambda e: family_ok(e, 'create'))),
+               'joined': len(devices_with(A30, lambda e: family_ok(e, 'join')))},
 }
 AV['z5'] = 'Zjištění'
 AV['z6'] = 'Zjištění'
@@ -1471,6 +1490,7 @@ DID = [
     ('trainingSession', 'training', SB['training_session'], lambda e: e['name'] in ('training_logged', 'training_stage_confirmed')),
     ('walkStarted', 'walk', SB['walk_owner'], lambda e: e['name'] == 'walk_started' and MODE_OWNER(e)),
     ('walkCompleted', 'walk', SB['walk_owner'], lambda e: e['name'] == 'walk_completed' and MODE_OWNER(e)),
+    ('family', 'family', SB['family'], lambda e: family_ok(e, 'create', 'join')),
 ]
 ow = {'base': len(O), 'opened': {}, 'twoDays': {}, 'did': {}}
 for key, pred in PLACES:
@@ -1479,7 +1499,6 @@ for key, pred in PLACES:
     ow['twoDays'][key] = frac(len(r), len(mat))
 for key, place, sb, pred in DID:
     ow['did'][key] = {'place': place, 'sb': sb, **r8_frac(O, sb, pred, w30)}
-ow['did']['family'] = {'place': 'family', 'state': 'testers'}
 JV['b3'] = 'Zjištění'
 jr['owner'] = ow
 
@@ -1611,6 +1630,33 @@ jr['mission'] = {
     'gradShelter': count_dev('graduation_shelter_cta'),
 }
 JV['b6'] = 'Jen počty'   # SPEC B6 / C0 bod 5; ve slovníku verdiktů C.0 chybí
+
+# --- B8 Parta ---
+
+
+def party(e, acts, outcomes=('ok',)):
+    return e['name'] == 'smecka' and P(e).get('action') in acts and P(e).get('outcome') in outcomes
+
+
+def party_open(e):
+    return e['name'] == 'smecka' and P(e).get('action') == 'open'
+
+
+WALK_OK = ('ok', 'already')
+_, pm, pr = feature(A30, party_open)
+count_pred = lambda pred: len(devices_with(A30, pred))
+jr['party'] = {
+    'opened': r8_frac(A30, SB['smecka'], party_open, w30),
+    'twoDays': frac(len(pr), len(pm)),
+    'crew': count_pred(lambda e: party(e, ('pack_create', 'pack_join', 'invite_join'))),
+    'created': count_pred(lambda e: party(e, ('pack_create',))),
+    'joined': count_pred(lambda e: party(e, ('pack_join', 'invite_join'))),
+    'walk': count_pred(lambda e: party(e, ('walk_share',), WALK_OK)),
+    'walkAll': count_pred(lambda e: party(e, ('walk_share',), WALK_OK) and P(e).get('vis') == 'all'),
+    'asked': count_pred(lambda e: party(e, ('ask',))),
+}
+_op = jr['party']['opened']
+JV['b8'] = 'Zatím neměříme' if _op.get('state') == 'unmeasured' else 'Málo dat' if _op['k'] < SMALL_N else 'Zjištění'
 
 # --- B7 odpovědi v úvodu (poslední záznam za zařízení, 30 dní) ---
 
