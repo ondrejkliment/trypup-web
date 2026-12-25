@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 
 // Úvod s misí „Méně psů v útulcích“, překlad české stránky (zakladatel 11. 12. 2026).
-// Bez blogu, bez Party a bez zmínky o ČT24 v hero. Recenze = skutečné z App Store (CZ, 5★), přeložené.
+// Bez blogu a bez zmínky o ČT24 v hero. Recenze = skutečné z App Store (CZ, 5★), přeložené.
 ---
 <Base
   title="Trypup – pies na próbę"
@@ -68,12 +68,13 @@ import Base from '../../layouts/Base.astro';
           <img class="phone" src="/screens/pl-trial-home-300.webp" srcset="/screens/pl-trial-home-300.webp 300w, /screens/pl-trial-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Ekran psa na próbę: pies Rex, wyzwanie dzień 4 z 30, trening na dziś i lista codziennych zadań" />
         </figure>
         <ul class="mode-list">
-          <li>24 rasy, z&nbsp;czego 4 za darmo, w&nbsp;tym kundelek ze schroniska</li>
+          <li>29 ras, z&nbsp;czego 4 za darmo, w&nbsp;tym kundelek ze schroniska</li>
           <li>Spacery mierzone przez GPS, trasa zostaje w&nbsp;Twoim telefonie</li>
           <li>Karmienie, zabawa, pielęgnacja sierści i&nbsp;odpoczynek</li>
           <li>Trening 9 komend, każda rasa uczy się we własnym tempie</li>
           <li>Kalendarz szczepień i&nbsp;koszty utrzymania psa według cen w&nbsp;Czechach, przeliczone na Twoją walutę</li>
-          <li>Quizy, „Prawda czy mit?” o&nbsp;rasach i&nbsp;artykuły o&nbsp;adopcji</li>
+          <li>Niespodziewane zdarzenia: coś się dzieje, a&nbsp;Ty decydujesz, co zrobić</li>
+          <li>Quizy o&nbsp;mowie ciała i&nbsp;pierwszej pomocy, „Prawda czy mit?” o&nbsp;rasach i&nbsp;artykuły o&nbsp;adopcji</li>
           <li>Wspólna opieka: jeden pies dla maksymalnie 4 osób (założenie w&nbsp;Premium)</li>
         </ul>
       </div>
@@ -86,13 +87,37 @@ import Base from '../../layouts/Base.astro';
         <ul class="mode-list">
           <li>Plan opieki z&nbsp;przypomnieniami: szczepienia, odrobaczanie, kleszcze, badanie</li>
           <li>Książeczkę szczepień odczytasz ze zdjęcia</li>
-          <li>Dziennik: weterynarz, leki, waga, objawy i&nbsp;spacery</li>
+          <li>Dziennik: weterynarz, leki, waga, objawy i&nbsp;spacery mierzone przez GPS</li>
+          <li>Trening krok po kroku: 6 umiejętności, na przykład przywołanie albo chodzenie na luźnej smyczy</li>
           <li>Paszport psa z&nbsp;czipem i&nbsp;kontaktami dla opiekuna</li>
           <li>Lecznica na jedno dotknięcie, całodobowe pogotowie na mapie i&nbsp;pierwsza pomoc</li>
+          <li>Dla suczki przewodnik po ciąży i&nbsp;opiece nad szczeniętami</li>
+          <li>Rodzina: ten sam dziennik, paszport psa i&nbsp;plan opieki dla maksymalnie 6 osób (założenie w&nbsp;Premium)</li>
           <li>Imiona, imieniny i&nbsp;rocznica przybycia do domu</li>
         </ul>
         <p class="mode-note"><strong>Wpisy o&nbsp;jednym psie za darmo.</strong> Dane Twoich psów nigdy nie zostaną zablokowane, nawet po zakończeniu Premium.</p>
         <p class="mode-note vet-note">Trypup nie zastępuje weterynarza. W&nbsp;razie jakichkolwiek wątpliwości co do zdrowia psa zadzwoń do swojego weterynarza.</p>
+      </div>
+    </div>
+  </section>
+
+  {/* Parta: zdarma, v obou režimech, od verze 2.2.7. Tvrzení ověřená v aplikaci (src/locales/smecka, docs/SMECKA_SPEC.md);
+      Poradna je jen v češtině a slovenštině, tady se o ní nepíše. */}
+  <section id="crew" class="section wrap">
+    <h2 class="section-title">Ekipa: spacery ze znajomymi</h2>
+    <p class="section-sub">Ekipa jest za darmo, potrzebujesz tylko konta. Możesz dołączyć z&nbsp;prawdziwym psem albo z&nbsp;psem na próbę. Od 16 lat.</p>
+    <div class="grid owner-grid">
+      <div class="card">
+        <h3>Twoja ekipa</h3>
+        <p>Zakładasz ekipę i&nbsp;zapraszasz znajomych linkiem albo kodem. Pokazujecie sobie spacery, które sami wybierzecie, dopingujecie się łapkami i&nbsp;razem realizujecie cel tygodnia.</p>
+      </div>
+      <div class="card">
+        <h3>Spacer razem</h3>
+        <p>Proponujesz dzień, godzinę i&nbsp;miejsce spotkania z&nbsp;psami. Propozycję widzi tylko Twoja ekipa, a&nbsp;kto dołączy, dostanie wcześniej przypomnienie.</p>
+      </div>
+      <div class="card">
+        <h3>Wszyscy</h3>
+        <p>Jeśli chcesz, pokażesz spacer wszystkim, a&nbsp;Twój pies pojawi się w&nbsp;rankingu tygodnia. Liczą się dni z&nbsp;osiągniętym celem, a&nbsp;nie kilometry. Nikt nie zobaczy tu trasy, lokalizacji ani Twojego pseudonimu.</p>
       </div>
     </div>
   </section>
@@ -125,18 +150,21 @@ import Base from '../../layouts/Base.astro';
           <li>Spacery GPS, codzienna opieka i trening 9 komend</li>
           <li>Kalendarz szczepień i przegląd kosztów utrzymania psa</li>
           <li>Artykuły edukacyjne i quizy</li>
-          <li>Dołączenie do wspólnego psa na próbę (wspólna opieka)</li>
-          <li>Pies w domu dla jednego psa: paszport psa, dziennik, plan opieki z przypomnieniami, pierwsza pomoc i 3 dokumenty</li>
+          <li>Dołączenie do wspólnego psa na próbę (wspólna opieka) i&nbsp;do Rodziny</li>
+          <li>Pies w&nbsp;domu dla jednego psa: paszport psa, dziennik, spacery GPS, trening, plan opieki z&nbsp;przypomnieniami, pierwsza pomoc i&nbsp;3 dokumenty</li>
+          <li>Ekipa: spacery ze znajomymi (potrzebujesz konta)</li>
         </ul>
       </div>
       <div class="card plan plan-premium">
         <h3>Premium <span class="plan-tag">opcjonalnie</span></h3>
         <ul>
-          <li>Kolejnych 20 ras – border collie, husky syberyjski, owczarek niemiecki i inne. Można też kupić tylko jedną rasę.</li>
+          <li>Kolejnych 25 ras – border collie, husky syberyjski, owczarek niemiecki i inne. Można też kupić tylko jedną rasę.</li>
           <li>Założenie wspólnej opieki nad psem na próbę: jeden pies dla maksymalnie 4 osób, pozostałe osoby dołączają za darmo</li>
           <li>3 artykuły premium o socjalizacji, treningu i wizytach u weterynarza (odblokuje je też 7 dni opieki z rzędu)</li>
-          <li>Oś czasu opieki nad psem na próbę: kamienie milowe i szczepienia w jednym miejscu</li>
+          <li>Cały Dziennik opieki nad psem na próbę: dzień po dniu i&nbsp;raport dla rodziny</li>
           <li>Pies w domu dla większej liczby psów i nieograniczona liczba dokumentów dla każdego psa. Dane Twoich psów nigdy nie zostaną zablokowane, nawet po zakończeniu Premium.</li>
+          <li>Założenie Rodziny w&nbsp;trybie Pies w&nbsp;domu: te same wpisy o&nbsp;psie dla maksymalnie 6 osób, pozostałe osoby dołączają za darmo</li>
+          <li>Do 5 zdjęć do jednego spaceru w&nbsp;Ekipie (jedno jest za darmo)</li>
         </ul>
       </div>
     </div>
@@ -149,7 +177,7 @@ import Base from '../../layouts/Base.astro';
     <div class="faq">
       <details>
         <summary>Czy Trypup jest darmowy?</summary>
-        <p>Tak. Aplikację pobierzesz za darmo, a całe 30-dniowe wyzwanie z oceną przejdziesz bez płacenia. W trybie Pies w domu wpisy o jednym psie są za darmo. Premium jest opcjonalne: przy psie na próbę dodaje kolejne rasy, zakładanie wspólnej opieki i oś czasu opieki, a w trybie Pies w domu kolejne psy i nieograniczoną liczbę dokumentów. Odblokowuje też trzy artykuły premium.</p>
+        <p>Tak. Aplikację pobierzesz za darmo, a&nbsp;całe 30-dniowe wyzwanie z&nbsp;oceną przejdziesz bez płacenia. W&nbsp;trybie Pies w&nbsp;domu wpisy o&nbsp;jednym psie są za darmo, podobnie jak Ekipa. Premium jest opcjonalne: przy psie na próbę dodaje kolejne rasy, zakładanie wspólnej opieki i&nbsp;cały Dziennik opieki, a&nbsp;w&nbsp;trybie Pies w&nbsp;domu kolejne psy, nieograniczoną liczbę dokumentów i&nbsp;założenie Rodziny. Do spaceru w&nbsp;Ekipie dodasz z&nbsp;nim do 5 zdjęć. Odblokowuje też trzy artykuły premium.</p>
       </details>
       <details>
         <summary>Mam już psa. Do czego przyda mi się Trypup?</summary>
@@ -157,7 +185,15 @@ import Base from '../../layouts/Base.astro';
       </details>
       <details>
         <summary>Jak włączyć tryb Pies w domu?</summary>
-        <p>W Ustawieniach, w sekcji „Jak używasz Trypup”, przełącz na tryb Pies w domu. Przy nowej instalacji możesz też na początku wybrać „Mam już psa”. Wirtualny pies w tym czasie poczeka, a jego czas się zatrzyma – nadal aktywny jest tylko wspólny pies. Trwające 30-dniowe wyzwanie zakończy się jako „Pies trafił do domu wcześniej”, bez oceny. Pies w domu jest w aplikacji od wersji 2.0. Jeśli jeszcze go nie widzisz, zaktualizuj aplikację.</p>
+        <p>W Ustawieniach, w sekcji „Jak używasz Trypup”, przełącz na tryb Pies w domu. Przy nowej instalacji możesz też na początku wybrać „Tak, mam psa”. Wirtualny pies w tym czasie poczeka, a jego czas się zatrzyma – nadal aktywny jest tylko wspólny pies. Trwające 30-dniowe wyzwanie zakończy się jako „Pies trafił do domu wcześniej”, bez oceny. Pies w domu jest w aplikacji od wersji 2.0. Jeśli jeszcze go nie widzisz, zaktualizuj aplikację.</p>
+      </details>
+      <details>
+        <summary>Co to jest Ekipa?</summary>
+        <p>Ekipa to miejsce na spacery ze znajomymi. Zapraszasz ich linkiem albo kodem, zmieści się do 20 osób i&nbsp;możesz być tylko w&nbsp;jednej ekipie. Inni widzą tylko te spacery, które im pokażesz. Ekipa jest za darmo, potrzebujesz konta i&nbsp;aplikacji w&nbsp;wersji co najmniej 2.2.7. Trzeba mieć ukończone 16 lat.</p>
+      </details>
+      <details>
+        <summary>Czym różnią się wspólna opieka, Rodzina i&nbsp;Ekipa?</summary>
+        <p>We wspólnej opiece maksymalnie cztery osoby zajmują się jednym psem na próbę. W&nbsp;Rodzinie maksymalnie sześć osób ma te same wpisy o&nbsp;swoim prawdziwym psie. Jedno i&nbsp;drugie zakłada osoba z&nbsp;Premium, pozostałe dołączają za darmo. W&nbsp;Ekipie każdy chodzi ze swoim psem i&nbsp;pokazuje spacery znajomym. Jest za darmo i&nbsp;mieści do 20 osób.</p>
       </details>
       <details>
         <summary>Czy Trypup zastąpi weterynarza?</summary>
@@ -165,11 +201,11 @@ import Base from '../../layouts/Base.astro';
       </details>
       <details>
         <summary>Czy naprawdę muszę wychodzić na dwór? Czy Trypup działa bez lokalizacji?</summary>
-        <p>Spacery są prawdziwe: aplikacja mierzy je przez GPS, a trasa zostaje tylko w Twoim telefonie. Jeśli nie zezwolisz na dostęp do lokalizacji albo na spacer pójdzie ktoś inny, możesz zapisać go ręcznie – pies go zaliczy, tylko nie zmierzy go GPS.</p>
+        <p>Spacery są prawdziwe: aplikacja mierzy je przez GPS, a&nbsp;lokalizacja i&nbsp;zapisana trasa zostają w&nbsp;Twoim telefonie. Gdy pokażesz spacer swojej ekipie, zobaczy też zarys trasy, bez mapy i&nbsp;bez okolic startu i&nbsp;mety. Przed wysłaniem możesz go wyłączyć. Jeśli nie zezwolisz na dostęp do lokalizacji albo na spacer pójdzie ktoś inny, możesz zapisać go ręcznie&nbsp;– pies go zaliczy, tylko nie zmierzy go GPS.</p>
       </details>
       <details>
         <summary>Czy Trypup nadaje się dla dzieci?</summary>
-        <p>Trypup jest dla każdego, kto poważnie myśli o psie, i sprawdzi się też w rodzinach, które decydują wspólnie. Aplikacja jest przeznaczona dla użytkowników od 13 lat; młodszym dzieciom polecamy korzystać z niej tylko razem z rodzicem. Gdy przy pierwszym uruchomieniu wybierzesz „Mniej niż 16 lat”, aplikacja nie zbiera danych analitycznych, nie oferuje żadnych zakupów i nie wysyła powiadomień push.</p>
+        <p>Trypup jest dla każdego, kto poważnie myśli o psie, i sprawdzi się też w rodzinach, które decydują wspólnie. Aplikacja jest przeznaczona dla użytkowników od 13 lat; młodszym dzieciom polecamy korzystać z niej tylko razem z rodzicem. Gdy przy pierwszym uruchomieniu odpowiesz, że nie masz jeszcze 16 lat, aplikacja nie zbiera danych analitycznych, nie oferuje żadnych zakupów i nie wysyła powiadomień push.</p>
       </details>
       <details>
         <summary>Co się stanie, jeśli nie zadbam o psa?</summary>
@@ -177,7 +213,7 @@ import Base from '../../layouts/Base.astro';
       </details>
       <details>
         <summary>Czy potrzebuję konta?</summary>
-        <p>Nie. Trypup działa też bez konta i wtedy wszystko zostaje tylko w Twoim telefonie. Konto jest opcjonalne: tworzy w chmurze w UE kopię zapasową Twojego psa na próbę i psów z trybu Pies w domu, dzięki czemu przywrócisz je także na nowym telefonie. Potrzebujesz go również, jeśli chcesz opiekować się psem na próbę razem z rodziną.</p>
+        <p>Nie. Trypup działa też bez konta i&nbsp;wtedy dane o&nbsp;Twoich psach zostają tylko w&nbsp;Twoim telefonie. Konto jest opcjonalne: tworzy w&nbsp;chmurze w&nbsp;UE kopię zapasową Twojego psa na próbę i&nbsp;psów z&nbsp;trybu Pies w&nbsp;domu, dzięki czemu przywrócisz je także na nowym telefonie. Potrzebujesz go jednak do wspólnej opieki nad psem na próbę, do Rodziny i&nbsp;do Ekipy.</p>
       </details>
       <details>
         <summary>A jeśli chcę kontynuować po 30&nbsp;dniach?</summary>
