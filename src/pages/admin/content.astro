@@ -4,6 +4,7 @@
 // v Base.astro na elementy s data-cms="<key>"). Katalog polí = src/lib/siteContent.
 // Přístup jen admin (Firestore rules), skryté pro roboty (noindex + robots.txt).
 import { CMS_FIELDS } from '../../lib/siteContent';
+import AdminNav from '../../components/AdminNav.astro';
 ---
 <!doctype html>
 <html lang="cs">
@@ -59,10 +60,7 @@ import { CMS_FIELDS } from '../../lib/siteContent';
     <header>
       <h1>Trypup · Obsah webu <small id="who"></small></h1>
       <div class="toolbar">
-        <a href="/admin" class="muted">← Analytika</a>
-        <a href="/admin/shelters" class="muted">🐾 Útulky</a>
-        <a href="/admin/articles" class="muted">📚 Články a zdroje</a>
-        <a href="/admin/names" class="muted">🐶 Jména pro psa</a>
+        <AdminNav current="obsah" />
         <button id="signout" class="ghost sm">Odhlásit</button>
       </div>
     </header>

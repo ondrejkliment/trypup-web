@@ -13,6 +13,7 @@
 // klíč → stejné datum, nic se nemůže posunout. Ukrajinský a bulharský tvar (cyrilice) jen ručně
 // ověřený: automatický přepis anglických jmen (Sunny, Shaggy) by vyšel špatně.
 import data from '../../data/dog-names.json';
+import AdminNav from '../../components/AdminNav.astro';
 
 type E = { id: string; forms: Record<string, string>; sex: string; aliases?: string[]; date: string; reasonKey?: string; dateChosen?: boolean };
 // r = datum s důvodem (slavný pes, mění se jen v kódu aplikace), c = datum zvolil zakladatel
@@ -88,8 +89,7 @@ const builtinJson = JSON.stringify({ app: data._appCommit, names: BUILTIN }).rep
     <header>
       <h1>Trypup · Jména pro psa <small id="who"></small></h1>
       <div class="toolbar">
-        <a href="/admin" class="muted">← Analytika</a>
-        <a href="/admin/content" class="muted">✏️ Obsah webu</a>
+        <AdminNav current="jmena" />
         <a href="/jmena-pro-psa/" target="_blank" class="muted">Web ↗</a>
         <button id="signout" class="ghost sm">Odhlásit</button>
       </div>

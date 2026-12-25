@@ -1,5 +1,6 @@
 ---
 import labels from '../data/admin-labels.json';
+import AdminNav from '../components/AdminNav.astro';
 // Trypup – skrytá analytika (cross-device).
 // Čte kolekci `analytics_events` z Firestore (projekt trypupapp). Přístup jen pro
 // admin účet (Firestore rules: read jen pro o.kliment@gmail.com). Skryté pro roboty
@@ -275,12 +276,7 @@ const labelsJson = JSON.stringify(labels).replace(/</g, '\\u003c');
     <header>
       <h1>Trypup · Analytika <small id="who"></small></h1>
       <div class="toolbar">
-        <a href="/admin/content" class="pill" style="text-decoration:none">Obsah webu</a>
-        <a href="/admin/shelters" class="pill" style="text-decoration:none">Útulky</a>
-        <a href="/admin/notices" class="pill" style="text-decoration:none">Novinky a akce</a>
-        <a href="/admin/articles" class="pill" style="text-decoration:none">Články a zdroje</a>
-        <a href="/admin/names" class="pill" style="text-decoration:none">Jména pro psa</a>
-        <a href="/admin/smecka" class="pill" style="text-decoration:none">Parta</a>
+        <AdminNav current="analytika" />
         <span class="langsw" id="langsw" role="group" aria-label="Popisky akcí">Popisky:
           <button type="button" data-lang="cs" aria-pressed="true">Čeština</button><span aria-hidden="true">·</span>
           <button type="button" data-lang="en" aria-pressed="false">English</button><span aria-hidden="true">·</span>

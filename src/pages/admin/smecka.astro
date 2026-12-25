@@ -41,6 +41,7 @@
 // locales/smecka/cs.ts): při změně tam uprav i tady. Plemena z breed-icons.json (scripts/gen-breed-icons.mjs).
 // Soukromé procházky a fotky z part tu schválně nejsou: vidí je jen členové, dokud je někdo nenahlásí.
 import breeds from '../../data/breed-icons.json';
+import AdminNav from '../../components/AdminNav.astro';
 
 // Články aplikace (src/data/articles.ts, ARTICLE_META) s českým názvem z locale aplikace (adoption.articles.*.title).
 const ARTICLES = [
@@ -220,8 +221,7 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
     <header>
       <h1>Trypup · Parta <small id="who"></small></h1>
       <div class="toolbar">
-        <a href="/admin" class="muted">← Analytika</a>
-        <a href="/admin/names" class="muted">🐶 Jména pro psa</a>
+        <AdminNav current="parta" />
         <button id="claude" class="sm hidden">Projít otázky s Claude</button>
         <button id="reload" class="ghost sm">Načíst znovu</button>
         <button id="signout" class="ghost sm">Odhlásit</button>
