@@ -1,39 +1,9 @@
 ---
-import Base from '../../layouts/Base.astro';
-import { getCollection, render } from 'astro:content';
-import { operator } from '../../lib/operator';
+import BlogPostPage from '../../components/BlogPostPage.astro';
+import { postsIn, postSlug } from '../../lib/blog';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('blog');
-  return posts.map((post) => ({
-    params: { slug: post.id },
-    props: { post },
-  }));
+  return (await postsIn('cs')).map((post) => ({ params: { slug: postSlug(post) }, props: { post } }));
 }
-
-const { post } = Astro.props;
-const { Content } = await render(post);
-const url = `https://trypup.life/blog/${post.id}/`;
-const structuredData = {
-  '@context': 'https://schema.org',
-  '@type': 'BlogPosting',
-  headline: post.data.title,
-  description: post.data.description,
-  datePublished: post.data.date.toISOString().slice(0, 10),
-  inLanguage: 'cs',
-  mainEntityOfPage: url,
-  image: 'https://trypup.life/og.png',
-  author: { '@type': 'Organization', name: 'Trypup', url: 'https://trypup.life' },
-  publisher: { '@type': 'Organization', name: operator.firma, url: 'https://trypup.life' },
-};
 ---
-<Base title={`${post.data.title} – Trypup`} description={post.data.description} ogType="article" structuredData={structuredData}>
-  <section class="section wrap">
-    <article class="prose">
-      <h1>{post.data.title}</h1>
-      <div class="meta">{post.data.tag ? post.data.tag + ' · ' : ''}{post.data.date.toLocaleDateString('cs-CZ')}</div>
-      <Content />
-      <p class="mt"><a href="/blog/">← Zpět na blog</a></p>
-    </article>
-  </section>
-</Base>
+<BlogPostPage post={Astro.props.post} />

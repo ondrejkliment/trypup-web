@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import BlogList from '../../components/BlogList.astro';
 
 // Úvod s misí „Méně psů v útulcích“ (zakladatel 11.–12. 12. 2026), stejná struktura jako cs (src/pages/index.astro).
 // Citát autora = přeložená slova z reportáže ČT24; recenze = přeložené české recenze z App Store, bez jmen.
@@ -220,6 +221,14 @@ import Base from '../../layouts/Base.astro';
         <summary>What if I want to keep going after 30&nbsp;days?</summary>
         <p>You can. After the evaluation and final quiz, you simply keep caring for your dog. And if you'd rather skip the challenge, choose Classic care (“For life”) when you set up your dog: it grows up with you at its own pace, with no final quiz. Both options are free.</p>
       </details>
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <h2 class="section-title">From the blog</h2>
+    <p class="section-sub">Facts and tips on responsible dog care and adoption.</p>
+    <div class="posts">
+      <BlogList lang="en" limit={3} />
     </div>
   </section>
 

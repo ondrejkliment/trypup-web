@@ -1,0 +1,14 @@
+---
+// Výpis článků blogu v jednom jazyce (stránka blogu i úvodní stránka).
+import { postsIn, postPath, formatDate, type BlogLang } from '../lib/blog';
+interface Props { lang: BlogLang; limit?: number; }
+const { lang, limit } = Astro.props;
+const posts = (await postsIn(lang)).slice(0, limit);
+---
+{posts.map((p) => (
+  <a class="post-row" href={postPath(p)}>
+    <h3>{p.data.title}</h3>
+    <div class="meta">{p.data.tag ? p.data.tag + ' · ' : ''}{formatDate(p.data.date, lang)}</div>
+    <p>{p.data.description}</p>
+  </a>
+))}

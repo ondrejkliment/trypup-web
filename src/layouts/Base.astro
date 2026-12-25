@@ -4,6 +4,7 @@ import { operator, operatorLabels, type Lang } from '../lib/operator';
 import { base as jaBase } from '../lib/strings/ja';
 import { base as ptBrBase } from '../lib/strings/pt-br';
 import { ALL_LANGS, langPrefix, pagePath, hreflangSet, LOCALIZED_PAGES, SITE, type LocalizedPage } from '../lib/routes';
+import { alternatesHreflang, type Alternate } from '../lib/blog';
 
 type PageKey = LocalizedPage | 'join';
 
@@ -18,6 +19,8 @@ interface Props {
    * jazycích, takže jen ty dostanou plné jazykové menu (viz `langLinks` níže). Ostatní
    * stránky (blog, admin, smazání účtu…) nemají všechny mutace → zůstává starý CZ/EN přepínač. */
   pageKey?: PageKey;
+  /** Jazykové verze stránky mimo pageKey (blog cs/en/de): naplní přepínač jazyka i hreflang. */
+  alternates?: Alternate[];
   /** Stránka nesmí do vyhledávačů (pozvánka /join nese v URL kód = přístupový token ke psovi). */
   noindex?: boolean;
   /** Typ stránky pro náhledy na sítích (og:type); články blogu 'article'. */
@@ -32,6 +35,7 @@ const {
   lang = 'cs',
   alt,
   pageKey,
+  alternates,
   noindex = false,
   ogType = 'website',
   structuredData,
@@ -50,9 +54,8 @@ const canonical = new URL(Astro.url.pathname, site).href;
 // Neutrální odkaz na "kde aplikaci získat" tenhle problém neřeší jen na 6 stránkách,
 // řeší ho úplně — banner je teď bezpečné zobrazit všude. Od 11. 9. má homepage +
 // About vlastní verzi ve všech 14 jazycích aplikace (dřív jen cs+en, ostatní mířily do
-// /en/ — matlo to, viz "Über uns" → anglická stránka). Blog je JEN česky
-// (anglický neexistuje, /en/blog/ = 404) — roste a nemá stejný právní tlak jako
-// Zásady/Podmínky/Podpora, plošný překlad zatím neplánujeme.
+// /en/ — matlo to, viz "Über uns" → anglická stránka). Blog je česky, anglicky a německy
+// (src/lib/blog.ts, zakladatel 25. 12. 2026), jinde neexistuje.
 const dlAnchor = lang === 'cs' ? '/#stahnout' : `${langPrefix(lang)}/#get`;
 // Sekce režimu Pes doma na úvodní stránce (odkaz z lišty nahoře).
 const ownerAnchor = lang === 'cs' ? 'pes-doma' : 'dog-at-home';
@@ -73,10 +76,10 @@ type Strings = {
 };
 
 // Nav na home/about míří do VLASTNÍHO jazyka (od 11. 9. má každý jazyk svou
-// verzi). Blog je JEN česky → odkaz Blog se v hlavičce i patičce ukazuje jen na cs
-// a sk stránkách (Slováci češtině rozumí; rozhodnutí zakladatele 11. 10. 2026).
-// Jinde blogHref = null (dřív vedl /en/, /de/… na český blog).
-const enNav = { howHref: '/en/#how-it-works', aboutHref: '/en/about/', blogHref: null, homeHref: '/en/' };
+// verzi). Blog je česky, anglicky a německy → odkaz Blog se v hlavičce i patičce ukazuje jen na cs, en, de
+// a sk stránkách (sk na český, Slováci češtině rozumí; rozhodnutí zakladatele 11. 10. 2026).
+// Jinde blogHref = null.
+const enNav = { howHref: '/en/#how-it-works', aboutHref: '/en/about/', blogHref: '/en/blog/', homeHref: '/en/' };
 const csNav = { howHref: '/#jak-to-funguje', aboutHref: '/o-aplikaci/', blogHref: '/blog/', homeHref: '/' };
 
 const STRINGS: Record<Lang, Strings> = {
@@ -108,7 +111,7 @@ const STRINGS: Record<Lang, Strings> = {
     howItWorks: 'Wie es funktioniert', about: 'Über uns', blog: 'Blog',
     privacy: 'Datenschutz', terms: 'Nutzungsbedingungen', support: 'Support', contact: 'Kontakt',
     switchLabel: 'EN', switchHref: alt ?? '/en/',
-    howHref: '/de/#how-it-works', aboutHref: '/de/about/', blogHref: null, homeHref: '/de/',
+    howHref: '/de/#how-it-works', aboutHref: '/de/about/', blogHref: '/de/blog/', homeHref: '/de/',
     privacyHref: '/de/privacy/', termsHref: '/de/terms/', supportHref: '/de/support/', joinHref: '/de/join/',
     ogLocale: 'de_DE',
     announcePre: '📱 Trypup ist jetzt verfügbar für ', announcePost: '! Folge uns auf ', announceBoth: 'iPhone und Android',
@@ -255,13 +258,14 @@ const LANG_NAME: Record<Lang, string> = { cs: 'Čeština', en: 'English', de: 'D
 const PAGE_HREF_KEY: Record<Exclude<PageKey, 'deleteAccount'>, keyof Strings> = { home: 'homeHref', about: 'aboutHref', privacy: 'privacyHref', terms: 'termsHref', support: 'supportHref', join: 'joinHref' };
 // Smazání účtu v navigaci není (nemá položku ve STRINGS), cestu zná jen routes.ts.
 const pageHref = (key: PageKey, code: Lang) => key === 'deleteAccount' ? pagePath(key, code) : STRINGS[code][PAGE_HREF_KEY[key]] as string;
-const langLinks = pageKey ? ALL_LANGS.map((code) => ({ code, name: LANG_NAME[code], href: pageHref(pageKey, code) })) : null;
+const langLinks = pageKey ? ALL_LANGS.map((code) => ({ code, name: LANG_NAME[code], href: pageHref(pageKey, code) }))
+  : alternates && alternates.length > 1 ? alternates.map((a) => ({ code: a.lang, name: LANG_NAME[a.lang], href: a.href })) : null;
 
 // hreflang: stránky ve všech 14 jazycích dostanou plnou sadu + x-default (= /en/),
-// ostatní (blog, join, admin) nic.
+// blog jen verze, které má (`alternates`), ostatní (join, admin) nic.
 // `join` záměrně ne — má noindex (kód pozvánky v URL). V robots.txt NENÍ zakázaný: zákaz
 // procházení by robotům noindex skryl a holá adresa s kódem by se mohla do výsledků dostat i tak.
-let hreflangLinks: { hreflang: string; href: string }[] = [];
+let hreflangLinks: { hreflang: string; href: string }[] = alternates ? alternatesHreflang(alternates) : [];
 if (pageKey && (LOCALIZED_PAGES as string[]).includes(pageKey)) {
   const page = pageKey as LocalizedPage;
   // Pojistka proti rozjetí navigace a hreflang/sitemap: build spadne, když se cesty liší.

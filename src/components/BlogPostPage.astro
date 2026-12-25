@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import BlogCta from './BlogCta.astro';
+import { render, type CollectionEntry } from 'astro:content';
+import { operator } from '../lib/operator';
+import { SITE } from '../lib/routes';
+import { blogHome, formatDate, postAlternates, postLang, postPath, TEXTS } from '../lib/blog';
+
+interface Props { post: CollectionEntry<'blog'>; }
+const { post } = Astro.props;
+const lang = postLang(post);
+const { Content } = await render(post);
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: iso(post.data.date),
+  ...(post.data.updated ? { dateModified: iso(post.data.updated) } : {}),
+  inLanguage: lang,
+  mainEntityOfPage: SITE + postPath(post),
+  image: 'https://trypup.life/og.png',
+  author: { '@type': 'Organization', name: 'Trypup', url: 'https://trypup.life' },
+  publisher: { '@type': 'Organization', name: operator.firma, url: 'https://trypup.life' },
+};
+---
+<Base title={`${post.data.title} – Trypup`} description={post.data.description} lang={lang} ogType="article" structuredData={structuredData} alternates={await postAlternates(post)}>
+  <section class="section wrap">
+    <article class="prose">
+      <h1>{post.data.title}</h1>
+      <div class="meta">{post.data.tag ? post.data.tag + ' · ' : ''}{formatDate(post.data.date, lang)}</div>
+      <Content />
+      {lang !== 'cs' && <BlogCta lang={lang} />}
+      <p class="mt"><a href={blogHome(lang)}>{TEXTS[lang].back}</a></p>
+    </article>
+  </section>
+</Base>

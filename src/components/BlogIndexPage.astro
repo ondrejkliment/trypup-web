@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import BlogList from './BlogList.astro';
+import { homeAlternates, TEXTS, type BlogLang } from '../lib/blog';
+interface Props { lang: BlogLang; }
+const { lang } = Astro.props;
+const t = TEXTS[lang];
+---
+<Base title={t.title} description={t.description} lang={lang} alternates={homeAlternates}>
+  <section class="section wrap">
+    <h1 class="section-title">Blog</h1>
+    <p class="section-sub">{t.sub}</p>
+    <div class="posts" style="max-width:720px;margin:0 auto">
+      <BlogList lang={lang} />
+    </div>
+  </section>
+</Base>

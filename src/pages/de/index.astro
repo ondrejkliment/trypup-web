@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import BlogList from '../../components/BlogList.astro';
 
 // Úvod s misí „Méně psů v útulcích“ (zakladatel 11.–12. 12. 2026), stejná struktura jako cs (src/pages/index.astro).
 // Citát autora = přeložená slova z reportáže ČT24; recenze = přeložené české recenze z App Store, bez jmen.
@@ -220,6 +221,14 @@ import Base from '../../layouts/Base.astro';
         <summary>Was, wenn ich nach 30&nbsp;Tagen weitermachen möchte?</summary>
         <p>Das geht. Nach dem Ergebnis und dem Abschlusstest kümmern Sie sich weiter um Ihren Hund. Und wenn Sie keine Challenge möchten, wählen Sie beim Anlegen des Hundes die klassische Pflege „Fürs Leben“: Der Hund wächst in seinem eigenen Tempo mit Ihnen auf, ohne Abschlusstest. Beides ist kostenlos.</p>
       </details>
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <h2 class="section-title">Aus dem Blog</h2>
+    <p class="section-sub">Fakten und Tipps zu verantwortungsvoller Pflege und Adoption.</p>
+    <div class="posts">
+      <BlogList lang="de" limit={3} />
     </div>
   </section>
 

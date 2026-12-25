@@ -1,9 +1,9 @@
 // sitemap.xml — statický endpoint (output: static → dist/sitemap.xml), bez integrace
 // @astrojs/sitemap (žádný npm install). Obsah: 6 typů stránek × 14 jazyků s hreflang
-// alternativami, české stránky (jména pro psa) a český blog. /join a /admin (noindex) ne.
+// alternativami, české stránky (jména pro psa) a blog (cs, en, de; hreflang podle skutečných překladů). /join a /admin (noindex) ne.
 import type { APIRoute } from 'astro';
-import { getCollection } from 'astro:content';
 import { SITE, ALL_LANGS, LOCALIZED_PAGES, pagePath, hreflangSet, CS_ONLY_PAGES } from '../lib/routes';
+import { BLOG_LANGS, alternatesHreflang, blogHome, homeAlternates, postAlternates, postPath, postsIn } from '../lib/blog';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const alt = (links: { hreflang: string; href: string }[]) =>
@@ -22,11 +22,12 @@ export const GET: APIRoute = async () => {
   // Stránky jen česky (jména pro psa) → bez hreflang.
   for (const p of CS_ONLY_PAGES) urls.push(`  <url>\n    <loc>${esc(SITE + p)}</loc>\n  </url>`);
 
-  // Blog je jen česky → bez hreflang. lastmod = datum článku (jiné spolehlivé nemáme).
-  const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-  urls.push(`  <url>\n    <loc>${SITE}/blog/</loc>\n  </url>`);
-  for (const p of posts) {
-    urls.push(`  <url>\n    <loc>${esc(`${SITE}/blog/${p.id}/`)}</loc>\n    <lastmod>${p.data.date.toISOString().slice(0, 10)}</lastmod>\n  </url>`);
+  // Blog: lastmod = datum poslední změny, jinak vydání (jiné spolehlivé nemáme).
+  const entry = (href: string, links: { hreflang: string; href: string }[], mod?: Date) =>
+    `  <url>\n    <loc>${esc(SITE + href)}</loc>\n${mod ? `    <lastmod>${mod.toISOString().slice(0, 10)}</lastmod>\n` : ''}${links.length ? alt(links) + '\n' : ''}  </url>`;
+  for (const lang of BLOG_LANGS) {
+    urls.push(entry(blogHome(lang), alternatesHreflang(homeAlternates)));
+    for (const p of await postsIn(lang)) urls.push(entry(postPath(p), alternatesHreflang(await postAlternates(p)), p.data.updated ?? p.data.date));
   }
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

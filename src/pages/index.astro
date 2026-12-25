@@ -1,9 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { getCollection } from 'astro:content';
-import { byBlogOrder } from '../lib/blog';
-
-const posts = (await getCollection('blog')).sort(byBlogOrder).slice(0, 3);
+import BlogList from '../components/BlogList.astro';
 
 // Úvod s misí „Méně psů v útulcích“ (zakladatel 11. 12. 2026). Struktura: mise → slova autora z ČT24 →
 // jak k misi přispívá aplikace → co v ní najdete (oba režimy) → recenze → zdarma/Premium → otázky.
@@ -230,21 +227,13 @@ const posts = (await getCollection('blog')).sort(byBlogOrder).slice(0, 3);
     </div>
   </section>
 
-  {posts.length > 0 && (
-    <section class="section wrap">
-      <h2 class="section-title">Z blogu</h2>
-      <p class="section-sub">Fakta a tipy o zodpovědné péči a adopci.</p>
-      <div class="posts">
-        {posts.map((p) => (
-          <a class="post-row" href={`/blog/${p.id}/`}>
-            <h3>{p.data.title}</h3>
-            <div class="meta">{p.data.tag ? p.data.tag + ' · ' : ''}{p.data.date.toLocaleDateString('cs-CZ')}</div>
-            <p>{p.data.description}</p>
-          </a>
-        ))}
-      </div>
-    </section>
-  )}
+  <section class="section wrap">
+    <h2 class="section-title">Z blogu</h2>
+    <p class="section-sub">Fakta a tipy o zodpovědné péči a adopci.</p>
+    <div class="posts">
+      <BlogList lang="cs" limit={3} />
+    </div>
+  </section>
 
   <section id="stahnout" class="section wrap center">
     <h2 class="section-title" data-cms="home.cs.dl.title">Stáhnout Trypup</h2>

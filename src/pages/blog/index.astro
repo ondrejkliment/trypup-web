@@ -1,22 +1,4 @@
 ---
-import Base from '../../layouts/Base.astro';
-import { getCollection } from 'astro:content';
-import { byBlogOrder } from '../../lib/blog';
-
-const posts = (await getCollection('blog')).sort(byBlogOrder);
+import BlogIndexPage from '../../components/BlogIndexPage.astro';
 ---
-<Base title="Blog – Trypup" description="Články o zodpovědné péči o psa, adopci a o tom, jak poznat, jestli na psa máte.">
-  <section class="section wrap">
-    <h1 class="section-title">Blog</h1>
-    <p class="section-sub">Fakta a tipy o zodpovědné péči a adopci.</p>
-    <div class="posts" style="max-width:720px;margin:0 auto">
-      {posts.map((p) => (
-        <a class="post-row" href={`/blog/${p.id}/`}>
-          <h3>{p.data.title}</h3>
-          <div class="meta">{p.data.tag ? p.data.tag + ' · ' : ''}{p.data.date.toLocaleDateString('cs-CZ')}</div>
-          <p>{p.data.description}</p>
-        </a>
-      ))}
-    </div>
-  </section>
-</Base>
+<BlogIndexPage lang="cs" />

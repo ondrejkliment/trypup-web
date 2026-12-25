@@ -1,0 +1,33 @@
+---
+// Výzva ke stažení pod přeloženými články (české ji mají přímo v textu).
+const TEXT = {
+  en: {
+    title: 'A dog on trial, for practice, in your phone',
+    body: 'Take the 30-day challenge with a virtual dog and find out if you are really ready, with no consequences for a living animal. Free for iPhone and Android.',
+    play: 'Get it on Google Play', store: 'Download on the App Store', qr: 'QR code',
+  },
+  de: {
+    title: 'Ein Hund auf Probe in Ihrem Handy',
+    body: 'Machen Sie die 30-Tage-Challenge mit einem virtuellen Hund und finden Sie heraus, ob Sie wirklich bereit sind, ohne Folgen für ein lebendes Tier. Kostenlos für iPhone und Android.',
+    play: 'Jetzt bei Google Play', store: 'Laden im App Store', qr: 'QR-Code',
+  },
+};
+interface Props { lang: keyof typeof TEXT; }
+const t = TEXT[Astro.props.lang];
+const play = 'https://play.google.com/store/apps/details?id=app.trypup.mobile&pcampaignid=blog';
+const store = 'https://apps.apple.com/app/trypup-try-a-dog-first/id6775990135';
+---
+<div class="app-cta">
+  <div>
+    <strong>{t.title}</strong>
+    <p>{t.body}</p>
+    <div class="app-cta-badges">
+      <a class="store-badge gp" href={play} target="_blank" rel="noopener"><img src="/badges/google-play-en.png" alt={t.play} width="478" height="142" /></a>
+      <a class="store-badge as" href={store} target="_blank" rel="noopener"><img src="/badges/app-store-en.svg" alt={t.store} width="120" height="40" /></a>
+    </div>
+  </div>
+  <div class="app-cta-qrs">
+    <a class="app-cta-qr" href={play} target="_blank" rel="noopener"><img src="/qr-blog-play.png" alt={`${t.qr} – Google Play`} width="480" height="480" /><span>Google Play</span></a>
+    <a class="app-cta-qr" href={store} target="_blank" rel="noopener"><img src="/qr-blog-appstore.png" alt={`${t.qr} – App Store`} width="480" height="480" /><span>App Store</span></a>
+  </div>
+</div>
