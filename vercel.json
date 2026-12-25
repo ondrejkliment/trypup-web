@@ -23,6 +23,14 @@
   ],
   "headers": [
     {
+      "source": "/(.*)",
+      "headers": [{ "key": "X-Content-Type-Options", "value": "nosniff" }]
+    },
+    {
+      "source": "/admin(.*)",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
       "source": "/:lang([a-z]{2})?/join{/}?",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
     },
@@ -54,20 +62,20 @@
       "permanent": false
     },
     {
-      "source": "/v/:k(tz|utulky|blog|igad)",
+      "source": "/v/:k(tz|utulky|blog|igad){/}?",
       "has": [{ "type": "header", "key": "user-agent", "value": ".*(iPhone|iPad|iPod).*" }],
-      "destination": "https://apps.apple.com/app/trypup-try-a-dog-first/id6775990135?pt=128985087&ct=:k-vanoce2026&mt=8",
+      "destination": "https://apps.apple.com/app/trypup-try-a-dog-first/id6775990135?pt=128985087&ct=:k-odkaz&mt=8",
       "permanent": false
     },
     {
-      "source": "/v/:k(tz|utulky|blog|igad)",
+      "source": "/v/:k(tz|utulky|blog|igad){/}?",
       "has": [{ "type": "header", "key": "user-agent", "value": ".*Android.*" }],
-      "destination": "https://play.google.com/store/apps/details?id=app.trypup.mobile&referrer=utm_source%3D:k%26utm_medium%3Dkampan%26utm_campaign%3Dvanoce2026",
+      "destination": "https://play.google.com/store/apps/details?id=app.trypup.mobile&referrer=utm_source%3D:k%26utm_medium%3Dkampan%26utm_campaign%3Dodkaz",
       "permanent": false
     },
     {
-      "source": "/v/:k(tz|utulky|blog|igad)",
-      "destination": "/?utm_source=:k&utm_medium=kampan&utm_campaign=vanoce2026#stahnout",
+      "source": "/v/:k(tz|utulky|blog|igad){/}?",
+      "destination": "/?utm_source=:k&utm_medium=kampan&utm_campaign=odkaz#stahnout",
       "permanent": false
     },
     {

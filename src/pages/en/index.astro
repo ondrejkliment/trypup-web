@@ -69,12 +69,13 @@ import Base from '../../layouts/Base.astro';
           <img class="phone" src="/screens/en-trial-home-300.webp" srcset="/screens/en-trial-home-300.webp 300w, /screens/en-trial-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Dog on trial screen: Rex the dog, challenge day 4 of 30, today's training and the list of daily tasks" />
         </figure>
         <ul class="mode-list">
-          <li>24 breeds, 4 of them free, including the Shelter Mix</li>
+          <li>29 breeds, 4 of them free, including the Shelter Mix</li>
           <li>Walks measured by GPS; your route stays on your phone</li>
           <li>Feeding, play, grooming and rest</li>
           <li>Training with 9 commands; each breed learns at its own pace</li>
           <li>Vaccination schedule and dog costs based on Czech prices (converted)</li>
-          <li>Quizzes, “True or myth?” about breeds, and articles on adoption</li>
+          <li>Unexpected events: something happens and you decide what to do</li>
+          <li>Quizzes on body language and first aid, “True or myth?” about breeds, and articles on adoption</li>
           <li>Shared care: one dog for up to 4 people (starting it is Premium)</li>
         </ul>
       </div>
@@ -87,13 +88,37 @@ import Base from '../../layouts/Base.astro';
         <ul class="mode-list">
           <li>A care plan with reminders: vaccinations, deworming, ticks, health checks</li>
           <li>Read the vaccination booklet from a photo</li>
-          <li>Diary: vet visits, medication, weight, symptoms and walks</li>
+          <li>Diary: vet visits, medication, weight, symptoms and walks measured by GPS</li>
+          <li>Step-by-step training: 6 skills, such as recall and loose-leash walking</li>
           <li>Dog passport with the microchip number and contacts for pet sitters</li>
           <li>Your vet one tap away, emergency vets on the map and first aid</li>
+          <li>For a female dog, a guide to pregnancy and puppy care</li>
+          <li>Family: the same diary, dog passport and care plan for up to 6 people (starting one is Premium)</li>
           <li>Names, name days and the anniversary of coming home</li>
         </ul>
         <p class="mode-note"><strong>Records for one dog are free.</strong> Your dogs' data never gets locked, not even after Premium ends.</p>
         <p class="mode-note vet-note">Trypup does not replace a vet. If you have any doubt about your dog's health, call your vet.</p>
+      </div>
+    </div>
+  </section>
+
+  {/* Parta: zdarma, v obou režimech, od verze 2.2.7. Tvrzení ověřená v aplikaci (src/locales/smecka, docs/SMECKA_SPEC.md);
+      Poradna je jen v češtině a slovenštině, tady se o ní nepíše. */}
+  <section id="crew" class="section wrap">
+    <h2 class="section-title">Crew: walks with friends</h2>
+    <p class="section-sub">The Crew tab is free; you just need an account. You can join with your real dog or with a dog on trial. For ages 16 and over.</p>
+    <div class="grid owner-grid">
+      <div class="card">
+        <h3>Your crew</h3>
+        <p>Start a crew and invite friends with a link or a code. You show each other the walks you choose, cheer each other on with paws and work towards a shared weekly goal.</p>
+      </div>
+      <div class="card">
+        <h3>Walking together</h3>
+        <p>Suggest a day, time and place to meet with your dogs. Only your crew sees the suggestion, and anyone who joins gets a reminder beforehand.</p>
+      </div>
+      <div class="card">
+        <h3>Everyone</h3>
+        <p>If you like, show a walk to everyone and your dog appears on the weekly leaderboard. Days with the goal met count, not distance. Nobody here sees your route, location or nickname.</p>
       </div>
     </div>
   </section>
@@ -126,18 +151,21 @@ import Base from '../../layouts/Base.astro';
           <li>GPS walks, daily care and training with 9 commands</li>
           <li>Vaccination schedule and an overview of dog costs</li>
           <li>Educational articles and quizzes</li>
-          <li>Joining a shared dog on trial (shared care)</li>
-          <li>Dog at home for one dog: dog passport, diary, care plan with reminders, first aid and 3 documents</li>
+          <li>Joining a shared dog on trial (shared care) or a Family</li>
+          <li>Dog at home for one dog: dog passport, diary, GPS walks, training, care plan with reminders, first aid and 3 documents</li>
+          <li>Crew: walks with friends (needs an account)</li>
         </ul>
       </div>
       <div class="card plan plan-premium">
         <h3>Premium <span class="plan-tag">optional</span></h3>
         <ul>
-          <li>20 more breeds — Border Collie, Siberian Husky, German Shepherd and others. You can also buy just one breed.</li>
+          <li>25 more breeds — Border Collie, Siberian Husky, German Shepherd and others. You can also buy just one breed.</li>
           <li>Starting shared care for the dog on trial: one dog for up to 4 people, the others join for free</li>
           <li>3 premium articles on socialization, training and vet care (a 7-day care streak unlocks them too)</li>
-          <li>Care timeline for the dog on trial: milestones and vaccinations in one place</li>
+          <li>The full Care diary for the dog on trial: day by day and a family report</li>
           <li>Dog at home for more dogs and unlimited documents for each dog. Your dogs' data never gets locked, not even after Premium ends.</li>
+          <li>Starting a Family in Dog at home mode: the same records for up to 6 people, the others join for free</li>
+          <li>Up to 5 photos with one walk in the Crew (one is free)</li>
         </ul>
       </div>
     </div>
@@ -150,7 +178,7 @@ import Base from '../../layouts/Base.astro';
     <div class="faq">
       <details>
         <summary>Is Trypup free?</summary>
-        <p>Yes. The app is free to download and you can complete the whole 30-day challenge, including the evaluation, without paying. In Dog at home mode, the records for one dog are free. Premium is optional: for the dog on trial it adds more breeds, starting shared care and the care timeline; in Dog at home mode it adds more dogs and unlimited documents. It also unlocks three premium articles.</p>
+        <p>Yes. The app is free to download and you can complete the whole 30-day challenge, including the evaluation, without paying. In Dog at home mode, the records for one dog are free, and so is the Crew. Premium is optional: for the dog on trial it adds more breeds, starting shared care and the full Care diary; in Dog at home mode it adds more dogs, unlimited documents and starting a Family. With Premium you can add up to 5 photos to a walk in the Crew. It also unlocks three premium articles.</p>
       </details>
       <details>
         <summary>I already have a dog. How can Trypup help me?</summary>
@@ -158,7 +186,15 @@ import Base from '../../layouts/Base.astro';
       </details>
       <details>
         <summary>How do I turn on Dog at home mode?</summary>
-        <p>When you first open the app, choose “I already have a dog”. If you already use the app, switch to Dog at home in Settings under “How you use Trypup”. Your virtual dog waits in the meantime, with its time paused; only a dog in shared care keeps going. An ongoing 30-day challenge ends as “The dog came home early”, with no evaluation. Dog at home has been in the app since version 2.0. If you don't see it yet, update the app.</p>
+        <p>When you first open the app, choose “Yes, I have a dog”. If you already use the app, switch to Dog at home in Settings under “How you use Trypup”. Your virtual dog waits in the meantime, with its time paused; only a dog in shared care keeps going. An ongoing 30-day challenge ends as “The dog came home early”, with no evaluation. Dog at home has been in the app since version 2.0. If you don't see it yet, update the app.</p>
+      </details>
+      <details>
+        <summary>What is the Crew?</summary>
+        <p>The Crew is a place for walks with friends. You invite them with a link or a code; a crew can have up to 20 people and you can be in one crew at a time. The others only see the walks you show them. It is free, and you need an account and app version 2.2.7 or later. It is for ages 16 and over.</p>
+      </details>
+      <details>
+        <summary>What is the difference between shared care, a Family and the Crew?</summary>
+        <p>In shared care, up to four people look after one dog on trial. In a Family, up to six people share the records of their real dog. Both are started by someone with Premium, and the others join for free. In the Crew, everyone walks their own dog and you show your walks to friends. It is free, for up to 20 people.</p>
       </details>
       <details>
         <summary>Does Trypup replace a vet?</summary>
@@ -166,11 +202,11 @@ import Base from '../../layouts/Base.astro';
       </details>
       <details>
         <summary>Do I really have to go outside? Does Trypup work without location?</summary>
-        <p>Walks are real: the app measures them with GPS and your route stays only on your phone. If you don't allow location, or someone else walks the dog, you can log the walk manually — the dog gets its walk, it just isn't measured by GPS.</p>
+        <p>Walks are real: the app measures them with GPS, and your location and the recorded route stay on your phone. When you show a walk to your crew, they also see an outline of the route, with no map and without the area around the start and finish. You can turn it off before sending. If you don't allow location, or someone else walks the dog, you can log the walk manually — the dog gets its walk, it just isn't measured by GPS.</p>
       </details>
       <details>
         <summary>Is Trypup suitable for children?</summary>
-        <p>Trypup is for anyone seriously thinking about getting a dog, including families deciding together. The app is intended for users aged 13 and over; we recommend that younger children use it only together with a parent. If you choose “Under 16” on first launch, the app collects no analytics, offers no purchases and sends no push notifications.</p>
+        <p>Trypup is for anyone seriously thinking about getting a dog, including families deciding together. The app is intended for users aged 13 and over; we recommend that younger children use it only together with a parent. If you say on first launch that you are under 16, the app collects no analytics, offers no purchases and sends no push notifications.</p>
       </details>
       <details>
         <summary>What happens if I don't take care of the dog?</summary>
@@ -178,7 +214,7 @@ import Base from '../../layouts/Base.astro';
       </details>
       <details>
         <summary>Do I need an account?</summary>
-        <p>No. Trypup works without an account, and everything then stays only on your phone. An account is optional: it backs up your dog on trial and your dogs in Dog at home mode to the cloud in the EU, so you can restore them on a new phone. You also need one if you want to care for the dog on trial together with your family.</p>
+        <p>No. Trypup works without an account, and your dogs' data then stays only on your phone. An account is optional: it backs up your dog on trial and your dogs in Dog at home mode to the cloud in the EU, so you can restore them on a new phone. You do need one for shared care of the dog on trial, for a Family and for the Crew.</p>
       </details>
       <details>
         <summary>What if I want to keep going after 30&nbsp;days?</summary>

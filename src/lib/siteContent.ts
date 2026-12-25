@@ -58,13 +58,13 @@ export const CMS_FIELDS: CmsField[] = [
   // ─────────────────────────── O aplikaci (CZ) ───────────────────────────
   { key: 'about.cs.title', group: 'O aplikaci CZ', type: 'text', label: 'Nadpis', default: 'O aplikaci' },
   { key: 'about.cs.meta', group: 'O aplikaci CZ', type: 'text', label: 'Meta řádek', default: 'Pes na zkoušku · zodpovědné rozhodnutí · Pes doma' },
-  { key: 'about.cs.intro', group: 'O aplikaci CZ', type: 'textarea', label: 'Úvodní odstavec', default: 'Trypup je edukativní simulátor péče o psa pro každého, kdo vážně uvažuje o pořízení skutečného psa – pro dospělé i rodiny s dětmi. Cílem je snížit počty psů v útulcích tím, že lidi přiměje přemýšlet PŘED rozhodnutím – ne po něm. Od verze 2.0 pomáhá Trypup v režimu Pes doma i těm, kdo už psa mají.' },
+  { key: 'about.cs.intro', group: 'O aplikaci CZ', type: 'textarea', label: 'Úvodní odstavec', default: 'Trypup je edukativní simulátor péče o psa pro každého, kdo vážně uvažuje o pořízení skutečného psa – pro dospělé i rodiny s dětmi. Cílem je snížit počty psů v útulcích tím, že lidi přiměje přemýšlet PŘED rozhodnutím – ne po něm. Od verze 2.0 pomáhá Trypup v režimu Pes doma i těm, kdo už psa mají.' },
   { key: 'about.cs.whyTitle', group: 'O aplikaci CZ', type: 'text', label: 'Nadpis „Proč vznikl"', default: 'Proč Trypup vznikl' },
-  { key: 'about.cs.whyText', group: 'O aplikaci CZ', type: 'textarea', label: 'Text „Proč vznikl"', default: 'Psi většinou nekončí v útulku kvůli své povaze, ale kvůli okolnostem na straně lidí – čas, peníze, bydlení, životní změny. Trypup vás každodenní rutinou provede nanečisto, bez následků pro živé zvíře.' },
+  { key: 'about.cs.whyText', group: 'O aplikaci CZ', type: 'textarea', label: 'Text „Proč vznikl"', default: 'Psi většinou nekončí v útulku kvůli své povaze, ale kvůli okolnostem na straně lidí – čas, peníze, bydlení, životní změny. Trypup vás každodenní rutinou provede nanečisto, bez následků pro živé zvíře.' },
   { key: 'about.cs.breedsTitle', group: 'O aplikaci CZ', type: 'text', label: 'Nadpis „Plemena"', default: 'Plemena' },
-  { key: 'about.cs.breedsText', group: 'O aplikaci CZ', type: 'textarea', label: 'Text „Plemena"', default: 'Pro psa na zkoušku jsou zdarma čtyři plemena – jedno od každého vzrůstu (malé, střední, velké) a navíc voříšek z útulku – a další jako Premium (Border kolie, Sibiřský husky, Německý ovčák, Zlatý retrívr, Bernský salašnický pes a další).' },
+  { key: 'about.cs.breedsText', group: 'O aplikaci CZ', type: 'textarea', label: 'Text „Plemena"', default: 'Pro psa na zkoušku jsou zdarma čtyři plemena – jedno od každého vzrůstu (malé, střední, velké) a navíc voříšek z útulku – a další jako Premium (Border kolie, Sibiřský husky, Německý ovčák, Zlatý retrívr, Bernský salašnický pes a další).' },
   { key: 'about.cs.commitTitle', group: 'O aplikaci CZ', type: 'text', label: 'Nadpis „Upřímná zkouška"', default: 'Upřímná zkouška' },
-  { key: 'about.cs.commitText', group: 'O aplikaci CZ', type: 'textarea', label: 'Text „Upřímná zkouška"', default: 'Trypup není hra na výhru – je to upřímná zkouška, jestli na psa máte.' },
+  { key: 'about.cs.commitText', group: 'O aplikaci CZ', type: 'textarea', label: 'Text „Upřímná zkouška"', default: 'Trypup není hra na výhru – je to upřímná zkouška, jestli na psa máte.' },
   { key: 'about.cs.cta', group: 'O aplikaci CZ', type: 'text', label: 'Tlačítko dole', default: 'Vyzkoušet Trypup' },
 
   // ─────────────────────────── O aplikaci (EN) ───────────────────────────

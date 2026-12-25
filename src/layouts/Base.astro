@@ -18,6 +18,10 @@ interface Props {
   pageKey?: PageKey;
   /** Stránka nesmí do vyhledávačů (pozvánka /join nese v URL kód = přístupový token ke psovi). */
   noindex?: boolean;
+  /** Typ stránky pro náhledy na sítích (og:type); články blogu 'article'. */
+  ogType?: 'website' | 'article';
+  /** Strukturovaná data stránky navíc (JSON-LD), např. BlogPosting. */
+  structuredData?: Record<string, unknown>;
 }
 const {
   title = 'Trypup – pes na zkoušku',
@@ -27,9 +31,12 @@ const {
   alt,
   pageKey,
   noindex = false,
+  ogType = 'website',
+  structuredData,
 } = Astro.props;
 
-const year = 2026;
+// Rok sestavení webu: web je statický, po Novém roce stačí nové nasazení.
+const year = new Date().getFullYear();
 const playUrl = 'https://play.google.com/store/apps/details?id=app.trypup.mobile&pcampaignid=web_trypup';
 const appStoreUrl = 'https://apps.apple.com/app/trypup-try-a-dog-first/id6775990135';
 const site = Astro.site ?? new URL('https://trypup.life');
@@ -317,7 +324,7 @@ const jsonLd = pageKey === 'home' ? {
     {hreflangLinks.map((l) => <link rel="alternate" hreflang={l.hreflang} href={l.href} />)}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     {!noindex && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
@@ -330,6 +337,7 @@ const jsonLd = pageKey === 'home' ? {
     <meta name="twitter:image" content={ogImage} />
     <meta name="theme-color" content="#FDF4EF" />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
+    {structuredData && <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />}
     <!-- Favicon = samotná hlava psa na PRŮHLEDNÉM pozadí (2. 10. 2026, třetí pokus).
          Proč ne dlaždice aplikace: Safari 26 v tmavém režimu vyhodnotí tmavou (švestkovou)
          ikonu jako málo kontrastní a podloží ji vlastní bílou destičkou → bílý rámeček
@@ -543,18 +551,6 @@ const jsonLd = pageKey === 'home' ? {
       })();
     </script>
 
-    <!-- Vánoční blok na úvodu: ceny platí od 5. 11. (zakladatel posunul z 16. 11.) do 24. 12.
-         ?vanoce=nahled = kontrola před začátkem. -->
-    <script is:inline>
-      (function () {
-        var el = document.querySelector('[data-xmas]');
-        if (!el) return;
-        var now = Date.now(), preview = location.search.indexOf('vanoce=nahled') !== -1;
-        if (!preview && (now < Date.parse('2026-11-05T00:00:00+01:00') || now >= Date.parse('2026-12-25T00:00:00+01:00'))) return;
-        el.removeAttribute('hidden');
-      })();
-    </script>
-
     <!-- Placené hledání (Google, Sklik): značky v odkazech na obchody spočítají instalace bez SDK v aplikaci. -->
     <script is:inline>
       (function () {
@@ -564,10 +560,10 @@ const jsonLd = pageKey === 'home' ? {
           var u = new URL(a.href);
           if (u.hostname === 'apps.apple.com') {
             u.searchParams.set('pt', '128985087');
-            u.searchParams.set('ct', m[1] + '-vanoce2026');
+            u.searchParams.set('ct', m[1] + '-hledani');
             u.searchParams.set('mt', '8');
           } else {
-            u.searchParams.set('referrer', 'utm_source=' + m[1] + '&utm_medium=cpc&utm_campaign=vanoce2026');
+            u.searchParams.set('referrer', 'utm_source=' + m[1] + '&utm_medium=cpc&utm_campaign=hledani');
           }
           a.href = u.toString();
         });

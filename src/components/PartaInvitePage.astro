@@ -16,13 +16,19 @@ type PartaLang = 'cs' | 'sk' | 'en' | 'de' | 'fr' | 'pl' | 'es' | 'it' | 'nl' | 
 interface Props { lang: PartaLang }
 const { lang } = Astro.props;
 
-const APP_STORE = 'https://apps.apple.com/app/trypup-try-a-dog-first/id6775990135';
+const APP_STORE = 'https://apps.apple.com/app/trypup-try-a-dog-first/id6775990135?pt=128985087&ct=pozvanka-parta&mt=8';
 const PLAY = 'https://play.google.com/store/apps/details?id=app.trypup.mobile&pcampaignid=web_trypup_parta';
 
 type Strings = {
   title: string; description: string; h1: string; meta: string; codeLabel: string;
   openApp: string; noApp: string; fallback: string; noCode: string; age: string;
   inAppIos: string; inAppAndroid: string;
+  /** Cesta bez odkazu: opsat kód v aplikaci. Popisky podle aplikace (src/locales/smecka: tab, joinCode…). */
+  manual: string;
+  /** Počítač: tlačítko „Otevřít v aplikaci“ tam nic neotevře, pozvánka se otevírá v telefonu. */
+  desktop: string;
+  /** iPhone na go.trypup.life: sem se člověk dostane, když Universal Link aplikaci neotevřel. */
+  goHint: string;
 };
 
 // [as]…[/as] = App Store, [gp]…[/gp] = Google Play, [open] = text tlačítka openApp.
@@ -36,7 +42,10 @@ const T: Record<PartaLang, Strings> = {
     openApp: 'Otevřít v aplikaci Trypup',
     noApp: 'Nemáte aplikaci? Stáhněte si ji z [as]App Store[/as] nebo [gp]Google Play[/gp] a nastavte ji. Pak se vraťte sem a klepněte na „[open]“ znovu.',
     fallback: 'Vypadá to, že Trypup ještě nemáte nainstalovaný. Stáhněte si aplikaci z [as]App Store[/as] nebo [gp]Google Play[/gp], nastavte ji a pak se vraťte sem a klepněte na „[open]“ znovu.',
-    noCode: 'Odkaz nemá platný kód party – požádejte o nový odkaz.',
+    manual: 'Nebo v aplikaci otevřete záložku Parta, přihlaste se, klepněte na „Přidat se kódem“ a opište kód party.',
+    desktop: 'Parta je v aplikaci Trypup pro telefon. Stáhněte si aplikaci z [as]App Store[/as] nebo [gp]Google Play[/gp], nastavte ji a pozvánku pak otevřete v telefonu.',
+    goHint: 'Aplikace se neotevřela? Pokud ji ještě nemáte, stáhněte si ji z [as]App Store[/as], nastavte ji a pak znovu klepněte na odkaz z pozvánky.',
+    noCode: 'Odkaz nemá platný kód party – požádejte o nový odkaz.',
     age: 'Parta je od 16 let a potřebuje účet v Trypup.',
     inAppIos: 'Aplikace se neotevřela? Některé prohlížeče (třeba ten v Messengeru) otevírání aplikací blokují. Klepněte vpravo nahoře na ⋯ nebo ↗, zvolte „Otevřít v Safari“ nebo „Otevřít v prohlížeči“ a tam klepněte na „[open]“.',
     inAppAndroid: 'Aplikace se neotevřela? Některé prohlížeče (třeba ten v Messengeru) otevírání aplikací blokují. Klepněte vpravo nahoře na ⋮, zvolte „Otevřít v Chrome“ nebo „Otevřít v prohlížeči“ a tam klepněte na „[open]“.',
@@ -50,7 +59,10 @@ const T: Record<PartaLang, Strings> = {
     openApp: 'Otvoriť v aplikácii Trypup',
     noApp: 'Nemáte aplikáciu? Stiahnite si ju z [as]App Store[/as] alebo [gp]Google Play[/gp] a nastavte ju. Potom sa vráťte sem a ťuknite na „[open]“ znova.',
     fallback: 'Vyzerá to, že Trypup ešte nemáte nainštalovaný. Stiahnite si aplikáciu z [as]App Store[/as] alebo [gp]Google Play[/gp], nastavte ju a potom sa vráťte sem a ťuknite na „[open]“ znova.',
-    noCode: 'Odkaz nemá platný kód partie – požiadajte o nový odkaz.',
+    manual: 'Alebo v aplikácii otvorte záložku Partia, prihláste sa, ťuknite na „Pridať sa kódom“ a opíšte kód partie.',
+    desktop: 'Partia je v aplikácii Trypup pre telefón. Stiahnite si aplikáciu z [as]App Store[/as] alebo [gp]Google Play[/gp], nastavte ju a pozvánku potom otvorte v telefóne.',
+    goHint: 'Aplikácia sa neotvorila? Ak ju ešte nemáte, stiahnite si ju z [as]App Store[/as], nastavte ju a potom znova ťuknite na odkaz z pozvánky.',
+    noCode: 'Odkaz nemá platný kód partie – požiadajte o nový odkaz.',
     age: 'Partia je od 16 rokov a potrebuje účet v Trypup.',
     inAppIos: 'Aplikácia sa neotvorila? Niektoré prehliadače (napríklad ten v Messengeri) otváranie aplikácií blokujú. Ťuknite vpravo hore na ⋯ alebo ↗, zvoľte „Otvoriť v Safari“ alebo „Otvoriť v prehliadači“ a tam ťuknite na „[open]“.',
     inAppAndroid: 'Aplikácia sa neotvorila? Niektoré prehliadače (napríklad ten v Messengeri) otváranie aplikácií blokujú. Ťuknite vpravo hore na ⋮, zvoľte „Otvoriť v Chrome“ alebo „Otvoriť v prehliadači“ a tam ťuknite na „[open]“.',
@@ -64,6 +76,9 @@ const T: Record<PartaLang, Strings> = {
     openApp: 'Open in the Trypup app',
     noApp: "Don't have the app? Get it from the [as]App Store[/as] or [gp]Google Play[/gp] and set it up. Then come back here and tap “[open]” again.",
     fallback: "It looks like Trypup isn't installed yet. Get it from the [as]App Store[/as] or [gp]Google Play[/gp], set it up, then come back here and tap “[open]” again.",
+    manual: 'Or open the Crew tab in the app, sign in, tap “Join with a code” and enter the crew code.',
+    desktop: 'The crew is in the Trypup phone app. Get the app from the [as]App Store[/as] or [gp]Google Play[/gp], set it up, then open the invitation on your phone.',
+    goHint: 'The app didn’t open? If you don’t have it yet, get it from the [as]App Store[/as], set it up, then tap the link in the invitation again.',
     noCode: 'This link has no valid crew code — ask for a new link.',
     age: 'The crew is for ages 16 and over and needs a Trypup account.',
     inAppIos: 'The app didn’t open? Some browsers (like the one in Messenger) block opening apps. Tap ⋯ or ↗ in the top corner, choose “Open in Safari” or “Open in browser” and tap “[open]” there.',
@@ -78,6 +93,9 @@ const T: Record<PartaLang, Strings> = {
     openApp: 'In der Trypup-App öffnen',
     noApp: 'Sie haben die App noch nicht? Laden Sie sie im [as]App Store[/as] oder bei [gp]Google Play[/gp] herunter und richten Sie sie ein. Kommen Sie dann hierher zurück und tippen Sie noch einmal auf „[open]“.',
     fallback: 'Trypup scheint noch nicht installiert zu sein. Laden Sie die App im [as]App Store[/as] oder bei [gp]Google Play[/gp] herunter, richten Sie sie ein, kommen Sie dann hierher zurück und tippen Sie noch einmal auf „[open]“.',
+    manual: 'Oder öffnen Sie in der App den Tab Truppe, melden Sie sich an, tippen Sie auf „Mit Code beitreten“ und geben Sie den Truppen-Code ein.',
+    desktop: 'Die Truppe gibt es in der Trypup-App für das Handy. Laden Sie die App im [as]App Store[/as] oder bei [gp]Google Play[/gp] herunter, richten Sie sie ein und öffnen Sie die Einladung dann auf dem Handy.',
+    goHint: 'Die App hat sich nicht geöffnet? Falls Sie sie noch nicht haben, laden Sie sie im [as]App Store[/as] herunter, richten Sie sie ein und tippen Sie dann noch einmal auf den Link aus der Einladung.',
     noCode: 'Dieser Link enthält keinen gültigen Truppen-Code – bitten Sie um einen neuen Link.',
     age: 'Die Truppe ist ab 16 Jahren und erfordert ein Trypup-Konto.',
     inAppIos: 'Die App hat sich nicht geöffnet? Manche Browser (zum Beispiel der in Messenger) blockieren das Öffnen von Apps. Tippen Sie oben rechts auf ⋯ oder ↗, wählen Sie „In Safari öffnen“ oder „Im Browser öffnen“ und tippen Sie dort auf „[open]“.',
@@ -92,6 +110,9 @@ const T: Record<PartaLang, Strings> = {
     openApp: 'Ouvrir dans l’application Trypup',
     noApp: 'Vous n’avez pas l’application ? Téléchargez-la sur l’[as]App Store[/as] ou sur [gp]Google Play[/gp] et configurez-la. Revenez ensuite ici et touchez à nouveau « [open] ».',
     fallback: 'Il semble que Trypup ne soit pas encore installé. Téléchargez l’application sur l’[as]App Store[/as] ou sur [gp]Google Play[/gp], configurez-la, puis revenez ici et touchez à nouveau « [open] ».',
+    manual: 'Ou ouvrez l’onglet Bande dans l’application, connectez-vous, touchez « Rejoindre avec un code » et saisissez le code de la bande.',
+    desktop: 'La bande se trouve dans l’application mobile Trypup. Téléchargez l’application sur l’[as]App Store[/as] ou sur [gp]Google Play[/gp], configurez-la, puis ouvrez l’invitation sur votre téléphone.',
+    goHint: 'L’application ne s’est pas ouverte ? Si vous ne l’avez pas encore, téléchargez-la sur l’[as]App Store[/as], configurez-la, puis touchez à nouveau le lien de l’invitation.',
     noCode: 'Ce lien ne contient pas de code de bande valide — demandez un nouveau lien.',
     age: 'La bande est accessible dès 16 ans et nécessite un compte Trypup.',
     inAppIos: 'L’application ne s’est pas ouverte ? Certains navigateurs (comme celui de Messenger) bloquent l’ouverture des applications. Touchez ⋯ ou ↗ en haut à droite, choisissez « Ouvrir dans Safari » ou « Ouvrir dans le navigateur » et touchez-y « [open] ».',
@@ -106,6 +127,9 @@ const T: Record<PartaLang, Strings> = {
     openApp: 'Otwórz w aplikacji Trypup',
     noApp: 'Nie masz aplikacji? Pobierz ją z [as]App Store[/as] lub [gp]Google Play[/gp] i skonfiguruj. Potem wróć tutaj i stuknij „[open]” jeszcze raz.',
     fallback: 'Wygląda na to, że nie masz jeszcze zainstalowanej aplikacji Trypup. Pobierz ją z [as]App Store[/as] lub [gp]Google Play[/gp], skonfiguruj, a potem wróć tutaj i stuknij „[open]” jeszcze raz.',
+    manual: 'Albo otwórz w aplikacji kartę Ekipa, zaloguj się, wybierz „Dołącz kodem” i wpisz kod ekipy.',
+    desktop: 'Ekipa jest w aplikacji Trypup na telefon. Pobierz aplikację z [as]App Store[/as] lub [gp]Google Play[/gp], skonfiguruj ją, a potem otwórz zaproszenie w telefonie.',
+    goHint: 'Aplikacja się nie otworzyła? Jeśli jeszcze jej nie masz, pobierz ją z [as]App Store[/as], skonfiguruj, a potem stuknij jeszcze raz link z zaproszenia.',
     noCode: 'Ten link nie zawiera prawidłowego kodu ekipy – poproś o nowy link.',
     age: 'Ekipa jest od 16 lat i wymaga konta w Trypup.',
     inAppIos: 'Aplikacja się nie otworzyła? Niektóre przeglądarki (np. ta w Messengerze) blokują otwieranie aplikacji. Stuknij ⋯ lub ↗ w prawym górnym rogu, wybierz „Otwórz w Safari” lub „Otwórz w przeglądarce” i tam stuknij „[open]”.',
@@ -120,6 +144,9 @@ const T: Record<PartaLang, Strings> = {
     openApp: 'Abrir en la aplicación Trypup',
     noApp: '¿No tiene la aplicación? Descárguela en el [as]App Store[/as] o en [gp]Google Play[/gp] y configúrela. Después vuelva aquí y toque «[open]» otra vez.',
     fallback: 'Parece que aún no tiene instalada la aplicación Trypup. Descárguela en el [as]App Store[/as] o en [gp]Google Play[/gp], configúrela y después vuelva aquí y toque «[open]» otra vez.',
+    manual: 'O abra la pestaña Pandilla en la aplicación, inicie sesión, toque «Unirme con un código» y escriba el código de la pandilla.',
+    desktop: 'La pandilla está en la aplicación Trypup para el móvil. Descargue la aplicación en el [as]App Store[/as] o en [gp]Google Play[/gp], configúrela y después abra la invitación en el móvil.',
+    goHint: '¿No se ha abierto la aplicación? Si aún no la tiene, descárguela en el [as]App Store[/as], configúrela y después toque otra vez el enlace de la invitación.',
     noCode: 'Este enlace no tiene un código de pandilla válido: pida un enlace nuevo.',
     age: 'La pandilla es a partir de 16 años y requiere una cuenta de Trypup.',
     inAppIos: '¿No se ha abierto la aplicación? Algunos navegadores (como el de Messenger) bloquean la apertura de aplicaciones. Toque ⋯ o ↗ arriba a la derecha, elija «Abrir en Safari» o «Abrir en el navegador» y allí toque «[open]».',
@@ -134,6 +161,9 @@ const T: Record<PartaLang, Strings> = {
     openApp: 'Apri nell’app Trypup',
     noApp: 'Non hai l’app? Scaricala dall’[as]App Store[/as] o da [gp]Google Play[/gp] e configurala. Poi torna qui e tocca di nuovo «[open]».',
     fallback: 'Sembra che l’app Trypup non sia ancora installata. Scaricala dall’[as]App Store[/as] o da [gp]Google Play[/gp], configurala, poi torna qui e tocca di nuovo «[open]».',
+    manual: 'Oppure apri nell’app la scheda Gruppo, accedi, tocca «Entra con un codice» e scrivi il codice del gruppo.',
+    desktop: 'Il gruppo si trova nell’app Trypup per il telefono. Scarica l’app dall’[as]App Store[/as] o da [gp]Google Play[/gp], configurala e poi apri l’invito sul telefono.',
+    goHint: 'L’app non si è aperta? Se non ce l’hai ancora, scaricala dall’[as]App Store[/as], configurala e poi tocca di nuovo il link dell’invito.',
     noCode: 'Questo link non contiene un codice di gruppo valido: chiedi un nuovo link.',
     age: 'Il gruppo è dai 16 anni in su e richiede un account Trypup.',
     inAppIos: 'L’app non si è aperta? Alcuni browser (come quello di Messenger) bloccano l’apertura delle app. Tocca ⋯ o ↗ in alto a destra, scegli «Apri in Safari» o «Apri nel browser» e lì tocca «[open]».',
@@ -148,6 +178,9 @@ const T: Record<PartaLang, Strings> = {
     openApp: 'Openen in de Trypup-app',
     noApp: 'Heeft u de app nog niet? Download hem in de [as]App Store[/as] of via [gp]Google Play[/gp] en stel hem in. Kom daarna hier terug en tik nog een keer op “[open]”.',
     fallback: 'Het lijkt erop dat Trypup nog niet is geïnstalleerd. Download de app in de [as]App Store[/as] of via [gp]Google Play[/gp], stel hem in, kom daarna hier terug en tik nog een keer op “[open]”.',
+    manual: 'Of open in de app het tabblad Club, log in, tik op “Meedoen met code” en voer de clubcode in.',
+    desktop: 'De club zit in de Trypup-app voor de telefoon. Download de app in de [as]App Store[/as] of via [gp]Google Play[/gp], stel hem in en open de uitnodiging daarna op uw telefoon.',
+    goHint: 'Ging de app niet open? Als u hem nog niet heeft, download hem dan in de [as]App Store[/as], stel hem in en tik daarna nog een keer op de link uit de uitnodiging.',
     noCode: 'Deze link heeft geen geldige clubcode – vraag om een nieuwe link.',
     age: 'De club is vanaf 16 jaar en vereist een Trypup-account.',
     inAppIos: 'Ging de app niet open? Sommige browsers (zoals die in Messenger) blokkeren het openen van apps. Tik rechtsboven op ⋯ of ↗, kies “Openen in Safari” of “Openen in browser” en tik daar op “[open]”.',
@@ -155,15 +188,18 @@ const T: Record<PartaLang, Strings> = {
   },
   pt: {
     title: 'Convite para um grupo canino – Trypup',
-    description: 'Junte-se a um grupo na Trypup: partilhe os passeios com o seu cão e cumpram em conjunto um objetivo semanal.',
+    description: 'Junte-se a um grupo no Trypup: partilhe os passeios com o seu cão e cumpram em conjunto um objetivo semanal.',
     h1: 'Convite para um grupo canino',
-    meta: 'Alguém lhe enviou um convite para um grupo na Trypup. No grupo, os membros partilham os passeios com o cão, apoiam-se com patas e cumprem em conjunto um objetivo semanal.',
+    meta: 'Alguém lhe enviou um convite para um grupo no Trypup. No grupo, os membros partilham os passeios com o cão, apoiam-se com patas e cumprem em conjunto um objetivo semanal.',
     codeLabel: 'Código do grupo',
     openApp: 'Abrir na aplicação Trypup',
     noApp: 'Ainda não tem a aplicação? Descarregue-a na [as]App Store[/as] ou no [gp]Google Play[/gp] e configure-a. Depois volte aqui e toque novamente em «[open]».',
-    fallback: 'Parece que a Trypup ainda não está instalada. Descarregue a aplicação na [as]App Store[/as] ou no [gp]Google Play[/gp], configure-a e depois volte aqui e toque novamente em «[open]».',
+    fallback: 'Parece que o Trypup ainda não está instalado. Descarregue a aplicação na [as]App Store[/as] ou no [gp]Google Play[/gp], configure-a e depois volte aqui e toque novamente em «[open]».',
+    manual: 'Ou abra o separador Grupo na aplicação, inicie sessão, toque em «Entrar com código» e escreva o código do grupo.',
+    desktop: 'O grupo está na aplicação Trypup para telemóvel. Descarregue a aplicação na [as]App Store[/as] ou no [gp]Google Play[/gp], configure-a e depois abra o convite no telemóvel.',
+    goHint: 'A aplicação não abriu? Se ainda não a tem, descarregue-a na [as]App Store[/as], configure-a e depois toque novamente na ligação do convite.',
     noCode: 'Esta ligação não tem um código de grupo válido — peça uma nova ligação.',
-    age: 'O grupo é a partir dos 16 anos e requer uma conta na Trypup.',
+    age: 'O grupo é a partir dos 16 anos e requer uma conta no Trypup.',
     inAppIos: 'A aplicação não abriu? Alguns navegadores (como o do Messenger) bloqueiam a abertura de aplicações. Toque em ⋯ ou ↗ no canto superior direito, escolha «Abrir no Safari» ou «Abrir no navegador» e aí toque em «[open]».',
     inAppAndroid: 'A aplicação não abriu? Alguns navegadores (como o do Messenger) bloqueiam a abertura de aplicações. Toque em ⋮ no canto superior direito, escolha «Abrir no Chrome» ou «Abrir no navegador» e aí toque em «[open]».',
   },
@@ -176,6 +212,9 @@ const T: Record<PartaLang, Strings> = {
     openApp: 'Отваряне в приложението Trypup',
     noApp: 'Нямате приложението? Изтеглете го от [as]App Store[/as] или [gp]Google Play[/gp] и го настройте. След това се върнете тук и докоснете „[open]“ отново.',
     fallback: 'Изглежда, че Trypup все още не е инсталиран. Изтеглете приложението от [as]App Store[/as] или [gp]Google Play[/gp], настройте го, след това се върнете тук и докоснете „[open]“ отново.',
+    manual: 'Или отворете в приложението раздела „Тайфа“, влезте в акаунта си, докоснете „Влез с код“ и въведете кода на тайфата.',
+    desktop: 'Тайфата е в приложението Trypup за телефон. Изтеглете приложението от [as]App Store[/as] или [gp]Google Play[/gp], настройте го и след това отворете поканата на телефона си.',
+    goHint: 'Приложението не се отвори? Ако още го нямате, изтеглете го от [as]App Store[/as], настройте го и след това докоснете отново връзката от поканата.',
     noCode: 'Връзката няма валиден код на тайфа — поискайте нова връзка.',
     age: 'Тайфата е от 16 години нагоре и изисква акаунт в Trypup.',
     inAppIos: 'Приложението не се отвори? Някои браузъри (например този в Messenger) блокират отварянето на приложения. Докоснете ⋯ или ↗ горе вдясно, изберете „Отваряне в Safari“ или „Отваряне в браузъра“ и там докоснете „[open]“.',
@@ -190,6 +229,9 @@ const T: Record<PartaLang, Strings> = {
     openApp: 'Відкрити в застосунку Trypup',
     noApp: 'Немає застосунку? Завантажте його з [as]App Store[/as] або [gp]Google Play[/gp] і налаштуйте. Потім поверніться сюди й знову торкніться «[open]».',
     fallback: 'Схоже, Trypup ще не встановлено. Завантажте застосунок з [as]App Store[/as] або [gp]Google Play[/gp], налаштуйте його, а потім поверніться сюди й знову торкніться «[open]».',
+    manual: 'Або відкрийте в застосунку вкладку «Ватага», увійдіть, торкніться «Приєднатися за кодом» і введіть код ватаги.',
+    desktop: 'Ватага є в застосунку Trypup для телефону. Завантажте застосунок з [as]App Store[/as] або [gp]Google Play[/gp], налаштуйте його, а потім відкрийте запрошення на телефоні.',
+    goHint: 'Застосунок не відкрився? Якщо його ще немає, завантажте його з [as]App Store[/as], налаштуйте, а потім знову торкніться посилання із запрошення.',
     noCode: 'Посилання не містить дійсного коду ватаги — попросіть нове посилання.',
     age: 'Ватага доступна з 16 років, і для неї потрібен акаунт у Trypup.',
     inAppIos: 'Застосунок не відкрився? Деякі браузери (наприклад, той, що в Messenger) блокують відкриття застосунків. Торкніться ⋯ або ↗ угорі праворуч, виберіть «Відкрити в Safari» чи «Відкрити в браузері» і там торкніться «[open]».',
@@ -198,13 +240,16 @@ const T: Record<PartaLang, Strings> = {
 };
 
 const t = T[lang];
-const link = (href: string, text: string) => `<a href="${href.replace(/&/g, '&amp;')}" style="color:#F2784B;font-weight:600;">${text}</a>`;
+const link = (href: string, text: string) => `<a href="${href.replace(/&/g, '&amp;')}" style="color:#4A2B45;text-decoration:underline;font-weight:600;">${text}</a>`;
 const fill = (s: string) => s
   .replace(/\[as\](.*?)\[\/as\]/g, (_m, x) => link(APP_STORE, x))
   .replace(/\[gp\](.*?)\[\/gp\]/g, (_m, x) => link(PLAY, x))
   .replace(/\[open\]/g, t.openApp);
 // Přepínač jazyka (bez plného menu): en → cs, všechny ostatní jazyky → en. Skript doplní kód do cesty.
 const alt = lang === 'en' ? '/join/p/' : '/en/join/p/';
+const badge = lang === 'cs'
+  ? { as: '/badges/app-store-cs.svg', asAlt: 'Stáhnout v App Store', gp: '/badges/google-play-cs.png', gpAlt: 'Ke stažení na Google Play' }
+  : { as: '/badges/app-store-en.svg', asAlt: 'Download on the App Store', gp: '/badges/google-play-en.png', gpAlt: 'Get it on Google Play' };
 ---
 <Base title={t.title} description={t.description} lang={lang} alt={alt} noindex>
   <section class="section wrap" style="text-align:center; max-width: 560px; margin-inline: auto;">
@@ -222,9 +267,24 @@ const alt = lang === 'en' ? '/join/p/' : '/en/join/p/';
 
     <a id="open-app" href="#" data-play={PLAY} style="display: inline-block; background: #F2784B; color: #fff; border-radius: 999px; padding: .9rem 2rem; font-weight: 700; text-decoration: none; margin-bottom: 1rem;">{t.openApp}</a>
 
-    <p id="join-help" style="font-size: .9rem; opacity: .75; line-height: 1.5;" set:html={fill(t.noApp)} />
-    <p id="install-fallback" hidden style="background:#FDF4EF; border:1px solid #F2784B; border-radius:12px; padding:.9rem 1.1rem; font-size:.9rem; color:#4A2B45; line-height:1.5;" set:html={fill(t.fallback)} />
-    <p id="age-note" style="font-size: .8rem; opacity: .6; line-height: 1.5; margin-top: 1rem;">{t.age}</p>
+    <div id="get-app">
+      <!-- Kdo aplikaci nemá, vidí hned pod tlačítkem, kde ji stáhnout. iPhone jen App Store, Android jen Google Play, počítač obojí (skript níž). -->
+      <div class="store-btns" style="margin: 0 0 1.2rem;">
+        <a class="store-badge as" id="badge-ios" href={APP_STORE}>
+          <img src={badge.as} alt={badge.asAlt} width="120" height="40" />
+        </a>
+        <a class="store-badge gp" id="badge-android" href={PLAY}>
+          <img src={badge.gp} alt={badge.gpAlt} width="478" height="142" />
+        </a>
+      </div>
+
+      <p id="go-hint" hidden style="background:#FDF4EF; border:1px solid #F2784B; border-radius:12px; padding:.9rem 1.1rem; font-size:.95rem; color:#4A2B45; line-height:1.5; margin-bottom:1rem;" set:html={fill(t.goHint)} />
+      <p id="join-help" style="font-size: .95rem; line-height: 1.5;" set:html={fill(t.noApp)} />
+      <p id="desktop-help" hidden style="font-size: .95rem; line-height: 1.5;" set:html={fill(t.desktop)} />
+      <p id="manual" style="font-size: .95rem; line-height: 1.5; margin-top: .8rem;">{t.manual}</p>
+      <p id="install-fallback" hidden style="background:#FDF4EF; border:1px solid #F2784B; border-radius:12px; padding:.9rem 1.1rem; font-size:.9rem; color:#4A2B45; line-height:1.5; margin-top:1rem;" set:html={fill(t.fallback)} />
+    </div>
+    <p id="age-note" style="font-size: .85rem; line-height: 1.5; margin-top: 1rem;">{t.age}</p>
   </section>
 </Base>
 
@@ -253,6 +313,24 @@ const alt = lang === 'en' ? '/join/p/' : '/en/join/p/';
     const goUrl = `https://go.trypup.life${langPrefix}/join/p/${raw}`;
     openEl.href = isAndroid ? intentUrl : isIOS && !onGo ? goUrl : appUrl;
     const inAppBox = inApp ? document.getElementById(isIOS ? 'in-app-ios' : isAndroid ? 'in-app-android' : '') : null;
+    const hide = (id: string) => { const el = document.getElementById(id); if (el) el.style.display = 'none'; };
+    const show = (id: string) => document.getElementById(id)?.removeAttribute('hidden');
+    // Odznak jen toho obchodu, který v zařízení funguje.
+    if (isIOS) hide('badge-android');
+    if (isAndroid) hide('badge-ios');
+    // Počítač: trypup:// tam nic neotevře → bez tlačítka, s návodem otevřít pozvánku v telefonu.
+    if (!isIOS && !isAndroid) {
+      hide('open-app');
+      hide('join-help');
+      show('desktop-help');
+    }
+    // iPhone na go.trypup.life = tlačítko z trypup.life aplikaci neotevřelo (nejspíš chybí) → návod hned,
+    // ne až po dalším klepnutí. Ve vestavěných prohlížečích platí rámeček in-app-ios.
+    const goHint = isIOS && onGo && !inApp;
+    if (goHint) {
+      show('go-hint');
+      hide('join-help');
+    }
     // Přepínač jazyka si kód nechá.
     document.querySelectorAll<HTMLAnchorElement>('a.lang-switch').forEach((a) => {
       const href = a.getAttribute('href') ?? '';
@@ -268,12 +346,12 @@ const alt = lang === 'en' ? '/join/p/' : '/en/join/p/';
         if (inAppBox) {
           inAppBox.removeAttribute('hidden');
           inAppBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        } else document.getElementById('install-fallback')?.removeAttribute('hidden');
+        } else if (!goHint) show('install-fallback');
       }, 1400);
     });
   } else {
     document.getElementById('code-card')?.setAttribute('hidden', '');
-    document.getElementById('join-help')?.setAttribute('hidden', '');
+    document.getElementById('get-app')?.setAttribute('hidden', '');
     if (openEl) openEl.style.display = 'none';
     document.getElementById('no-code')?.removeAttribute('hidden');
   }

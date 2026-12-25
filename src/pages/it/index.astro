@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 
 // Úvod s misí „Méně psů v útulcích“ podle schváleného českého originálu (src/pages/index.astro, 12/2026).
 // Struktura: mise → slova autora z ČT24 → jak Trypup přispívá → oba režimy → recenze → zdarma/Premium → otázky.
-// Citát i recenze přeložené z češtiny (uvedeno u nich). O darech útulkům nic, Parta tu není.
+// Citát i recenze přeložené z češtiny (uvedeno u nich). O darech útulkům nic.
 ---
 <Base
   title="Trypup – un cane alla prova"
@@ -70,12 +70,13 @@ import Base from '../../layouts/Base.astro';
           <img class="phone" src="/screens/it-trial-home-300.webp" srcset="/screens/it-trial-home-300.webp 300w, /screens/it-trial-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Schermata del cane alla prova: il cane Rex, sfida giorno 4 di 30, addestramento di oggi ed elenco dei compiti quotidiani" />
         </figure>
         <ul class="mode-list">
-          <li>24 razze, di cui 4 gratis, compreso il meticcio del canile</li>
+          <li>29 razze, di cui 4 gratis, compreso il meticcio del canile</li>
           <li>Passeggiate misurate con il GPS, il percorso resta nel tuo telefono</li>
           <li>Pappa, gioco, toelettatura e riposo</li>
           <li>Addestramento con 9 comandi, ogni razza impara al suo ritmo</li>
           <li>Calendario vaccinale e costi del cane calcolati sui prezzi cechi (convertiti)</li>
-          <li>Quiz, «Vero o mito?» sulle razze e articoli sull'adozione</li>
+          <li>Imprevisti: succede qualcosa e decidi tu cosa fare</li>
+          <li>Quiz sul linguaggio del corpo e sul primo soccorso, «Vero o mito?» sulle razze e articoli sull'adozione</li>
           <li>Cura condivisa: un cane per un massimo di 4 persone (avviarla fa parte di Premium)</li>
         </ul>
       </div>
@@ -88,13 +89,37 @@ import Base from '../../layouts/Base.astro';
         <ul class="mode-list">
           <li>Piano di cura con promemoria: vaccinazioni, sverminazione, zecche, visita di controllo</li>
           <li>Il libretto delle vaccinazioni lo leggi da una foto</li>
-          <li>Diario: veterinario, farmaci, peso, sintomi e passeggiate</li>
+          <li>Diario: veterinario, farmaci, peso, sintomi e passeggiate misurate con il GPS</li>
+          <li>Addestramento passo dopo passo: 6 esercizi, per esempio il richiamo o la camminata al guinzaglio lento</li>
           <li>Passaporto del cane con microchip e contatti per il dog sitter</li>
           <li>Il veterinario a un tocco, le urgenze sulla mappa e il primo soccorso</li>
+          <li>Per una femmina, una guida alla gravidanza e alla cura dei cuccioli</li>
+          <li>Famiglia: lo stesso diario, passaporto del cane e piano di cura per un massimo di 6 persone (crearla fa parte di Premium)</li>
           <li>Nomi, onomastico e anniversario dell'arrivo a casa</li>
         </ul>
         <p class="mode-note"><strong>Tenere i dati di un cane è gratis.</strong> I dati dei tuoi cani non vengono mai bloccati, nemmeno dopo la fine di Premium.</p>
         <p class="mode-note vet-note">Trypup non sostituisce il veterinario. Per qualsiasi dubbio sulla salute del tuo cane, chiama il tuo veterinario.</p>
+      </div>
+    </div>
+  </section>
+
+  {/* Parta: zdarma, v obou režimech, od verze 2.2.7. Tvrzení ověřená v aplikaci (src/locales/smecka, docs/SMECKA_SPEC.md);
+      Poradna je jen v češtině a slovenštině, tady se o ní nepíše. */}
+  <section id="crew" class="section wrap">
+    <h2 class="section-title">Gruppo: passeggiate con gli amici</h2>
+    <p class="section-sub">Il Gruppo è gratis, ti serve solo un account. Puoi partecipare con il tuo cane vero o con un cane alla prova. Dai 16 anni in su.</p>
+    <div class="grid owner-grid">
+      <div class="card">
+        <h3>Il tuo gruppo</h3>
+        <p>Crei un gruppo e inviti gli amici con un link o un codice. Vi mostrate le passeggiate che scegliete voi, fate il tifo l'uno per l'altro con le zampe e raggiungete insieme l'obiettivo della settimana.</p>
+      </div>
+      <div class="card">
+        <h3>Passeggiata insieme</h3>
+        <p>Proponi giorno, ora e luogo per incontrarvi con i cani. La proposta la vede solo il tuo gruppo, e chi si unisce riceve prima un promemoria.</p>
+      </div>
+      <div class="card">
+        <h3>Tutti</h3>
+        <p>Se vuoi, mostri una passeggiata a tutti e il tuo cane compare nella classifica della settimana. Contano i giorni con l'obiettivo raggiunto, non i chilometri. Qui nessuno vede il percorso, la posizione o il tuo soprannome.</p>
       </div>
     </div>
   </section>
@@ -127,18 +152,21 @@ import Base from '../../layouts/Base.astro';
           <li>Passeggiate GPS, cura quotidiana e addestramento con 9 comandi</li>
           <li>Calendario vaccinale e panoramica dei costi stimati del cane</li>
           <li>Articoli e quiz educativi</li>
-          <li>Partecipare alla cura condivisa di un cane alla prova</li>
-          <li>Cane a casa per un cane: passaporto del cane, diario, piano di cura con promemoria, primo soccorso e 3 documenti</li>
+          <li>Partecipare alla cura condivisa di un cane alla prova o a una Famiglia</li>
+          <li>Cane a casa per un cane: passaporto del cane, diario, passeggiate GPS, addestramento, piano di cura con promemoria, primo soccorso e 3 documenti</li>
+          <li>Gruppo: passeggiate con gli amici (serve un account)</li>
         </ul>
       </div>
       <div class="card plan plan-premium">
         <h3>Premium <span class="plan-tag">facoltativo</span></h3>
         <ul>
-          <li>Altre 20 razze – Border Collie, Siberian Husky, Pastore Tedesco e altre. Puoi acquistare anche una sola razza.</li>
+          <li>Altre 25 razze – Border Collie, Siberian Husky, Pastore Tedesco e altre. Puoi acquistare anche una sola razza.</li>
           <li>Avviare la cura condivisa del cane alla prova: un cane per un massimo di 4 persone, gli altri partecipano gratis</li>
           <li>3 articoli premium su socializzazione, addestramento e visite dal veterinario (li sblocchi anche con 7 giorni di cura di fila)</li>
-          <li>Cronologia della cura del cane alla prova: tappe e vaccinazioni in un unico posto</li>
+          <li>Il Diario della cura completo del cane alla prova: giorno per giorno e un resoconto per la famiglia</li>
           <li>Cane a casa per più cani e documenti illimitati per ogni cane. I dati dei tuoi cani non vengono mai bloccati, nemmeno dopo la fine di Premium.</li>
+          <li>Creare una Famiglia nella modalità Cane a casa: gli stessi dati del cane per un massimo di 6 persone, gli altri si uniscono gratis</li>
+          <li>Fino a 5 foto per una passeggiata nel Gruppo (una è gratis)</li>
         </ul>
       </div>
     </div>
@@ -151,7 +179,7 @@ import Base from '../../layouts/Base.astro';
     <div class="faq">
       <details>
         <summary>Trypup è gratis?</summary>
-        <p>Sì. Scarichi l'app gratis e completi l'intera sfida di 30 giorni, valutazione compresa, senza pagare. Nella modalità Cane a casa, tenere i dati di un cane è gratis. Premium è facoltativo: per il cane alla prova aggiunge altre razze, l'avvio della cura condivisa e la cronologia della cura; nella modalità Cane a casa, altri cani e documenti illimitati. Sblocca anche tre articoli premium.</p>
+        <p>Sì. Scarichi l'app gratis e completi l'intera sfida di 30 giorni, valutazione compresa, senza pagare. Nella modalità Cane a casa, tenere i dati di un cane è gratis, e anche il Gruppo lo è. Premium è facoltativo: per il cane alla prova aggiunge altre razze, l'avvio della cura condivisa e il Diario della cura completo; nella modalità Cane a casa, altri cani, documenti illimitati e la creazione di una Famiglia. A una passeggiata nel Gruppo aggiungi fino a 5 foto. Sblocca anche tre articoli premium.</p>
       </details>
       <details>
         <summary>Ho già un cane. A cosa mi serve Trypup?</summary>
@@ -159,7 +187,15 @@ import Base from '../../layouts/Base.astro';
       </details>
       <details>
         <summary>Come attivo la modalità Cane a casa?</summary>
-        <p>In Impostazioni, nella sezione «Come usi Trypup», passa alla modalità Cane a casa. Nel frattempo il cane virtuale ti aspetta e il suo tempo si ferma; continua solo il cane in cura condivisa. Una sfida di 30 giorni in corso termina come «Il cane è arrivato in anticipo», senza valutazione. Cane a casa è nell'app dalla versione 2.0. Se ancora non lo vedi, aggiorna l'app.</p>
+        <p>In Impostazioni, nella sezione «Come usi Trypup», passa alla modalità Cane a casa. Se installi l'app da zero, puoi anche scegliere «Sì, ho un cane» al primo avvio. Nel frattempo il cane virtuale ti aspetta e il suo tempo si ferma; continua solo il cane in cura condivisa. Una sfida di 30 giorni in corso termina come «Il cane è arrivato in anticipo», senza valutazione. Cane a casa è nell'app dalla versione 2.0. Se ancora non lo vedi, aggiorna l'app.</p>
+      </details>
+      <details>
+        <summary>Che cos'è il Gruppo?</summary>
+        <p>Il Gruppo è il posto per le passeggiate con gli amici. Li inviti con un link o un codice; in un gruppo ci stanno fino a 20 persone e puoi far parte di un solo gruppo. Gli altri vedono solo le passeggiate che gli mostri. È gratis; ti servono un account, l'app dalla versione 2.2.7 e almeno 16 anni.</p>
+      </details>
+      <details>
+        <summary>Che differenza c'è tra cura condivisa, Famiglia e Gruppo?</summary>
+        <p>Nella cura condivisa fino a quattro persone si occupano dello stesso cane alla prova. Nella Famiglia fino a sei persone condividono i dati del loro cane vero. Entrambe le crea chi ha Premium, gli altri si uniscono gratis. Nel Gruppo ognuno passeggia con il proprio cane e mostra le passeggiate agli amici. È gratis e ci stanno fino a 20 persone.</p>
       </details>
       <details>
         <summary>Trypup sostituisce il veterinario?</summary>
@@ -167,11 +203,11 @@ import Base from '../../layouts/Base.astro';
       </details>
       <details>
         <summary>Devo uscire davvero? Trypup funziona anche senza posizione?</summary>
-        <p>Le passeggiate sono reali: l'app le misura con il GPS e il percorso resta solo nel tuo telefono. Se non consenti l'accesso alla posizione o la passeggiata la fa qualcun altro, puoi registrarla a mano – per il cane conta lo stesso, solo che non viene misurata con il GPS.</p>
+        <p>Le passeggiate sono reali: l'app le misura con il GPS, e la posizione e il percorso registrato restano nel tuo telefono. Quando mostri una passeggiata al tuo gruppo, vede anche il contorno del percorso, senza mappa e senza la zona di partenza e di arrivo. Puoi disattivarlo prima dell'invio. Se non consenti l'accesso alla posizione o la passeggiata la fa qualcun altro, puoi registrarla a mano&nbsp;– per il cane conta lo stesso, solo che non viene misurata con il GPS.</p>
       </details>
       <details>
         <summary>Trypup è adatto ai bambini?</summary>
-        <p>Trypup è per chiunque stia pensando seriamente a un cane ed è adatto anche alle famiglie che decidono insieme. L'app è destinata a utenti dai 13 anni; ai bambini più piccoli consigliamo di usarla solo insieme a un genitore. Se al primo avvio scegli «Meno di 16 anni», l'app non raccoglie dati analitici, non propone acquisti e non invia notifiche push.</p>
+        <p>Trypup è per chiunque stia pensando seriamente a un cane ed è adatto anche alle famiglie che decidono insieme. L'app è destinata a utenti dai 13 anni; ai bambini più piccoli consigliamo di usarla solo insieme a un genitore. Se al primo avvio rispondi che non hai ancora 16 anni, l'app non raccoglie dati analitici, non propone acquisti e non invia notifiche push.</p>
       </details>
       <details>
         <summary>Cosa succede se non mi prendo cura del cane?</summary>
@@ -179,7 +215,7 @@ import Base from '../../layouts/Base.astro';
       </details>
       <details>
         <summary>Mi serve un account?</summary>
-        <p>No. Trypup funziona anche senza account e tutto resta solo nel tuo telefono. L'account è facoltativo: salva nel cloud nell'UE il tuo cane alla prova e i cani della modalità Cane a casa, così puoi ripristinarli anche su un nuovo telefono. Ti serve anche se vuoi prenderti cura del cane alla prova insieme alla famiglia.</p>
+        <p>No. Trypup funziona anche senza account e in quel caso i dati dei tuoi cani restano solo nel tuo telefono. L'account è facoltativo: salva nel cloud nell'UE il tuo cane alla prova e i cani della modalità Cane a casa, così puoi ripristinarli anche su un nuovo telefono. Ti serve però per la cura condivisa del cane alla prova, per una Famiglia e per il Gruppo.</p>
       </details>
       <details>
         <summary>E se voglio continuare dopo 30&nbsp;giorni?</summary>

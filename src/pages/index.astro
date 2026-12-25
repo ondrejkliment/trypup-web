@@ -1,15 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
 import { getCollection } from 'astro:content';
+import { byBlogOrder } from '../lib/blog';
 
-const posts = (await getCollection('blog')).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
-).slice(0, 3);
+const posts = (await getCollection('blog')).sort(byBlogOrder).slice(0, 3);
 
 // Úvod s misí „Méně psů v útulcích“ (zakladatel 11. 12. 2026). Struktura: mise → slova autora z ČT24 →
 // jak k misi přispívá aplikace → co v ní najdete (oba režimy) → recenze → zdarma/Premium → otázky.
 // Tvrzení o útulcích jen ověřená (docs/content/article-sources.json v aplikaci); o darech útulkům nic.
-// Parta tu zatím není (jen testeři). Recenze = skutečné z App Store (CZ, 5★), citované doslova.
+// Recenze = skutečné z App Store (CZ, 5★), citované doslova.
 ---
 <Base alt="/en/" pageKey="home" description="Méně psů v útulcích. V Trypup si 30 dní vyzkoušíte péči o psa nanečisto, dřív než si pořídíte skutečného. Psa už máte? Režim Pes doma pohlídá očkování, odčervení i prohlídky.">
   <section class="hero wrap">
@@ -27,15 +26,6 @@ const posts = (await getCollection('blog')).sort(
       <span class="tv-play" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M5 3.2v9.6L12.6 8z" fill="currentColor"/></svg></span>
       <span>Natáčela o nás ČT24<span class="tv-sep"> · </span><strong>Pustit reportáž (10 min)</strong></span>
     </a>
-  </section>
-
-  {/* Vánoční kampaň 2026 (Claude Docs „Promo kampaň Trypup“). Ukáže se až s platnou cenou a po 24. 12. sama zmizí; bez JS skrytá. */}
-  <section class="xmas wrap" data-xmas hidden>
-    <div class="xmas-card">
-      <h2>Štěně pod stromeček? Nejdřív si vyzkoušejte 30 dní péče.</h2>
-      <p>Vánoční cena do 24. 12.: Premium Navždy 990 Kč místo 1 490 Kč, Všechna plemena 199 Kč místo 299 Kč.</p>
-      <p class="xmas-links"><a href="/blog/stene-pod-stromecek/">Proč si dát 30 dní na rozmyšlenou</a></p>
-    </div>
   </section>
 
   {/* Slova autora z reportáže ČT24 (přepis vysílání, zkráceno o úvod moderátora). Znění schvaluje zakladatel. */}
@@ -85,12 +75,13 @@ const posts = (await getCollection('blog')).sort(
           <img class="phone" src="/screens/cs-trial-home-300.webp" srcset="/screens/cs-trial-home-300.webp 300w, /screens/cs-trial-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Obrazovka psa na zkoušku: pes Rex, výzva den 4 z 30, výcvik na dnes a seznam denních úkolů" />
         </figure>
         <ul class="mode-list">
-          <li>24 plemen, z toho 4 zdarma včetně voříška z útulku</li>
+          <li>29 plemen, z toho 4 zdarma včetně voříška z útulku</li>
           <li>Procházky měřené přes GPS, trasa zůstává ve vašem telefonu</li>
           <li>Krmení, hra, péče o srst a odpočinek</li>
           <li>Výcvik 9 povelů, každé plemeno se učí jinak rychle</li>
           <li>Očkovací kalendář a náklady na psa podle českých cen</li>
-          <li>Kvízy, „Pravda, nebo mýtus?“ k plemenům a články o adopci</li>
+          <li>Nečekané události: něco se stane a&nbsp;vy rozhodnete, co uděláte</li>
+          <li>Kvízy o&nbsp;řeči těla i&nbsp;první pomoci, „Pravda, nebo mýtus?“ k&nbsp;plemenům a&nbsp;články o&nbsp;adopci</li>
           <li>Společná péče: jeden pes až pro 4 lidi (založení v Premium)</li>
         </ul>
       </div>
@@ -103,15 +94,40 @@ const posts = (await getCollection('blog')).sort(
         <ul class="mode-list">
           <li>Plán péče s připomínkami: očkování, odčervení, klíšťata, prohlídka</li>
           <li>Očkovací průkaz načtete z fotky</li>
-          <li>Deník: veterina, léky, váha, příznaky i procházky</li>
+          <li>Deník: veterina, léky, váha, příznaky a&nbsp;procházky změřené přes GPS</li>
+          <li>Výcvik krok za krokem: 6 dovedností, třeba přivolání nebo chůze na volném vodítku</li>
           <li>Psí pas s čipem a kontakty pro hlídání</li>
           <li>Veterina na jedno klepnutí, pohotovost na mapě a první pomoc</li>
+          <li>U&nbsp;feny průvodce březostí a&nbsp;péčí o&nbsp;štěňata</li>
+          <li>Rodina: stejný deník, psí pas a&nbsp;plán péče až pro 6 lidí (založení v&nbsp;Premium)</li>
           <li>Jména, jmeniny a výročí příchodu domů</li>
         </ul>
         <p class="mode-note"><strong>Záznamy o jednom psovi zdarma.</strong> Data vašich psů se nikdy nezamknou, ani po konci Premium.</p>
         <p class="mode-note vet-note">Trypup nenahrazuje veterináře. Při jakékoli pochybnosti o zdraví psa zavolejte své veterině.</p>
       </div>
     </div>
+  </section>
+
+  {/* Parta: zdarma, v obou režimech, od verze 2.2.7. Tvrzení ověřená v aplikaci (src/locales/smecka, docs/SMECKA_SPEC.md);
+      Poradna je jen v češtině a slovenštině, lhůtu odpovědi neslibovat. */}
+  <section id="parta" class="section wrap">
+    <h2 class="section-title">Parta: procházky s&nbsp;kamarády</h2>
+    <p class="section-sub">Parta je zdarma, potřebujete jen účet. Přidat se můžete se skutečným psem i&nbsp;se psem na zkoušku. Procházky v&nbsp;ní jsou od 16 let.</p>
+    <div class="grid owner-grid">
+      <div class="card">
+        <h3>Vaše parta</h3>
+        <p>Založíte ji a&nbsp;kamarády pozvete odkazem nebo kódem. Ukazujete si procházky, které sami vyberete, fandíte si tlapkami a&nbsp;plníte společný týdenní cíl.</p>
+      </div>
+      <div class="card">
+        <h3>Venčení spolu</h3>
+        <p>Navrhnete den, čas a&nbsp;místo, kde se se psy sejdete. Návrh vidí jen vaše parta, a&nbsp;kdo se přidá, dostane předem připomínku.</p>
+      </div>
+      <div class="card">
+        <h3>Všichni</h3>
+        <p>Kdo chce, ukáže procházku všem a&nbsp;jeho pes se objeví v&nbsp;žebříčku týdne. Počítají se dny se splněným cílem, ne kilometry. Trasu, polohu ani vaši přezdívku tu nikdo neuvidí.</p>
+      </div>
+    </div>
+    <p class="plans-note">V&nbsp;Partě najdete i&nbsp;Poradnu. Zeptat se můžete na cokoli kolem psa, odpovídá tým Trypup. Ptát se mohou i&nbsp;mladší než 16 let, jejich otázky před zveřejněním zkontrolujeme. Veterináře Poradna nenahrazuje.</p>
   </section>
 
   {/* Skutečné recenze z App Store (CZ, 5★), citované doslova, bez přezdívek autorů (zakladatel 12. 12.). */}
@@ -142,18 +158,21 @@ const posts = (await getCollection('blog')).sort(
           <li>GPS procházky, denní péče a výcvik 9 povelů</li>
           <li>Očkovací kalendář a přehled nákladů na psa</li>
           <li>Vzdělávací články a kvízy</li>
-          <li>Připojení ke sdílenému psovi na zkoušku (společná péče)</li>
-          <li>Pes doma pro jednoho psa: psí pas, deník, plán péče s připomínkami, první pomoc a 3 dokumenty</li>
+          <li>Připojení ke sdílenému psovi na zkoušku (společná péče) i&nbsp;k&nbsp;Rodině</li>
+          <li>Pes doma pro jednoho psa: psí pas, deník, GPS procházky, výcvik, plán péče s&nbsp;připomínkami, první pomoc a&nbsp;3 dokumenty</li>
+          <li>Parta: procházky s&nbsp;kamarády a&nbsp;Poradna (potřebujete účet)</li>
         </ul>
       </div>
       <div class="card plan plan-premium">
         <h3>Premium <span class="plan-tag">volitelné</span></h3>
         <ul>
-          <li>Dalších 20 plemen – Border kolie, Sibiřský husky, Německý ovčák a další. Koupit jde i jen jedno plemeno.</li>
+          <li>Dalších 25 plemen – Border kolie, Sibiřský husky, Německý ovčák a další. Koupit jde i jen jedno plemeno.</li>
           <li>Založení společné péče o psa na zkoušku: jeden pes až pro 4 lidi, ostatní se připojí zdarma</li>
           <li>3 prémiové články o socializaci, výcviku a péči u veterináře (odemkne je i 7 dní péče v řadě)</li>
-          <li>Časová osa péče o psa na zkoušku: milníky a očkování na jednom místě</li>
+          <li>Celý Deník péče o&nbsp;psa na zkoušku: den po dni a&nbsp;zpráva pro rodinu</li>
           <li>Pes doma pro víc psů a neomezený počet dokumentů u každého psa. Data vašich psů se nikdy nezamknou, ani po konci Premium.</li>
+          <li>Založení Rodiny v&nbsp;režimu Pes doma: stejné záznamy o&nbsp;psovi až pro 6 lidí, ostatní se připojí zdarma</li>
+          <li>Až 5 fotek k&nbsp;jedné procházce v&nbsp;Partě (jedna je zdarma)</li>
         </ul>
       </div>
     </div>
@@ -166,7 +185,7 @@ const posts = (await getCollection('blog')).sort(
     <div class="faq">
       <details>
         <summary>Je Trypup zdarma?</summary>
-        <p>Ano. Aplikaci stáhnete zdarma a celou 30denní výzvu včetně vyhodnocení projdete bez placení. V režimu Pes doma máte zdarma záznamy o jednom psovi. Premium je volitelné: u psa na zkoušku přidá další plemena, založení společné péče a časovou osu péče, v režimu Pes doma další psy a neomezený počet dokumentů. Odemkne také tři prémiové články.</p>
+        <p>Ano. Aplikaci stáhnete zdarma a&nbsp;celou 30denní výzvu včetně vyhodnocení projdete bez placení. V&nbsp;režimu Pes doma máte zdarma záznamy o&nbsp;jednom psovi, zdarma je i&nbsp;Parta. Premium je volitelné: u&nbsp;psa na zkoušku přidá další plemena, založení společné péče a&nbsp;celý Deník péče, v&nbsp;režimu Pes doma další psy, neomezený počet dokumentů a&nbsp;založení Rodiny. K&nbsp;procházce v&nbsp;Partě s&nbsp;ním přidáte až 5 fotek. Odemkne také tři prémiové články.</p>
       </details>
       <details>
         <summary>Psa už mám. K čemu mi Trypup je?</summary>
@@ -174,7 +193,15 @@ const posts = (await getCollection('blog')).sort(
       </details>
       <details>
         <summary>Jak zapnu režim Pes doma?</summary>
-        <p>Při prvním spuštění zvolte „Psa už mám“. Pokud aplikaci už používáte, přepněte v Nastavení v části „Jak Trypup používáš“ na režim Pes doma. Virtuální pes mezitím počká a čas se mu zastaví, jen pes ve společné péči běží dál. Probíhající 30denní výzva skončí jako „Pes přišel domů dřív“, bez vyhodnocení. Pes doma je v aplikaci od verze 2.0. Pokud ho ještě nevidíte, aktualizujte aplikaci.</p>
+        <p>Při prvním spuštění zvolte „Ano, mám psa“. Pokud aplikaci už používáte, přepněte v Nastavení v části „Jak Trypup používáš“ na režim Pes doma. Virtuální pes mezitím počká a čas se mu zastaví, jen pes ve společné péči běží dál. Probíhající 30denní výzva skončí jako „Pes přišel domů dřív“, bez vyhodnocení. Pes doma je v aplikaci od verze 2.0. Pokud ho ještě nevidíte, aktualizujte aplikaci.</p>
+      </details>
+      <details>
+        <summary>Co je Parta?</summary>
+        <p>Parta je místo pro procházky s&nbsp;kamarády. Pozvete je odkazem nebo kódem, vejde se vás až 20 a&nbsp;být můžete jen v&nbsp;jedné partě. Ostatní vidí jen procházky, které jim sami ukážete. Parta je zdarma, potřebujete účet a&nbsp;verzi aplikace aspoň 2.2.7. Procházky v&nbsp;Partě jsou od 16 let, do Poradny se mohou ptát i&nbsp;mladší.</p>
+      </details>
+      <details>
+        <summary>Jaký je rozdíl mezi společnou péčí, Rodinou a&nbsp;Partou?</summary>
+        <p>Ve společné péči se staráte o&nbsp;jednoho psa na zkoušku, až čtyři lidé. V&nbsp;Rodině sdílíte záznamy o&nbsp;svém skutečném psovi, až šest lidí. Obojí zakládá ten, kdo má Premium, ostatní se připojí zdarma. V&nbsp;Partě chodí každý se svým psem a&nbsp;s&nbsp;kamarády si ukazujete procházky. Je zdarma a&nbsp;vejde se vás až 20.</p>
       </details>
       <details>
         <summary>Nahradí Trypup veterináře?</summary>
@@ -182,11 +209,11 @@ const posts = (await getCollection('blog')).sort(
       </details>
       <details>
         <summary>Musím opravdu chodit ven? Funguje Trypup i bez polohy?</summary>
-        <p>Procházky jsou skutečné: aplikace je měří přes GPS a trasa zůstává jen ve vašem telefonu. Pokud polohu nepovolíte nebo procházku ujde někdo jiný, můžete ji zaznamenat ručně – pes ji dostane, jen ji neměří GPS.</p>
+        <p>Procházky jsou skutečné: aplikace je měří přes GPS a&nbsp;poloha i&nbsp;zaznamenaná trasa zůstávají ve vašem telefonu. Když procházku ukážete své partě, uvidí i&nbsp;obrys trasy bez mapy a&nbsp;bez okolí startu a&nbsp;cíle. Před odesláním ho můžete vypnout. Pokud polohu nepovolíte nebo procházku ujde někdo jiný, můžete ji zaznamenat ručně&nbsp;– pes ji dostane, jen ji neměří GPS.</p>
       </details>
       <details>
         <summary>Je Trypup vhodný pro děti?</summary>
-        <p>Trypup je pro každého, kdo o psovi vážně přemýšlí, a hodí se i pro rodiny, které se rozhodují společně. Aplikace je určena uživatelům od 13 let; mladším dětem doporučujeme používat ji jen spolu s rodičem. Když při prvním spuštění zvolíte „Méně než 16 let“, aplikace nesbírá analytická data, nenabízí žádné nákupy a neposílá push oznámení.</p>
+        <p>Trypup je pro každého, kdo o psovi vážně přemýšlí, a hodí se i pro rodiny, které se rozhodují společně. Aplikace je určena uživatelům od 13 let; mladším dětem doporučujeme používat ji jen spolu s rodičem. Když při prvním spuštění odpovíte, že vám ještě není 16 let, aplikace nesbírá analytická data, nenabízí žádné nákupy a neposílá push oznámení.</p>
       </details>
       <details>
         <summary>Co se stane, když se o psa nepostarám?</summary>
@@ -194,7 +221,7 @@ const posts = (await getCollection('blog')).sort(
       </details>
       <details>
         <summary>Potřebuji účet?</summary>
-        <p>Ne. Trypup funguje i bez účtu a vše pak zůstává jen ve vašem telefonu. Účet je volitelný: zálohuje do cloudu v EU vašeho psa na zkoušku i psy v režimu Pes doma, takže je obnovíte i v novém telefonu. Potřebujete ho také, pokud chcete o psa na zkoušku pečovat společně s rodinou.</p>
+        <p>Ne. Trypup funguje i&nbsp;bez účtu a&nbsp;údaje o&nbsp;vašich psech pak zůstávají jen ve vašem telefonu. Účet je volitelný: zálohuje do cloudu v&nbsp;EU vašeho psa na zkoušku i&nbsp;psy v&nbsp;režimu Pes doma, takže je obnovíte i&nbsp;v&nbsp;novém telefonu. Potřebujete ho ale pro společnou péči o&nbsp;psa na zkoušku, pro Rodinu a&nbsp;pro Partu.</p>
       </details>
       <details>
         <summary>Co když chci pokračovat i po 30&nbsp;dnech?</summary>

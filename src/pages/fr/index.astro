@@ -70,12 +70,13 @@ import Base from '../../layouts/Base.astro';
           <img class="phone" src="/screens/fr-trial-home-300.webp" srcset="/screens/fr-trial-home-300.webp 300w, /screens/fr-trial-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Écran du chien à l’essai : le chien Rex, défi jour 4 sur 30, dressage du jour et liste des tâches quotidiennes" />
         </figure>
         <ul class="mode-list">
-          <li>24 races, dont 4 gratuites, y compris le Croisé de refuge</li>
+          <li>29 races, dont 4 gratuites, y compris le Croisé de refuge</li>
           <li>Promenades mesurées par GPS, le trajet reste dans votre téléphone</li>
           <li>Repas, jeu, toilettage et repos</li>
           <li>Dressage de 9 commandes, chaque race apprend à son propre rythme</li>
           <li>Calendrier de vaccination et coûts d’un chien d’après les prix tchèques (convertis)</li>
-          <li>Quiz, « Vrai ou mythe ? » sur les races et articles sur l’adoption</li>
+          <li>Événements imprévus : il se passe quelque chose et vous décidez quoi faire</li>
+          <li>Quiz sur le langage corporel et les premiers secours, « Vrai ou mythe ? » sur les races et articles sur l’adoption</li>
           <li>Garde partagée : un chien pour 4 personnes maximum (création avec Premium)</li>
         </ul>
       </div>
@@ -88,13 +89,37 @@ import Base from '../../layouts/Base.astro';
         <ul class="mode-list">
           <li>Plan de soins avec rappels : vaccination, vermifuge, tiques, bilan de santé</li>
           <li>Lisez le carnet de vaccination depuis une photo</li>
-          <li>Journal : vétérinaire, médicaments, poids, symptômes et promenades</li>
+          <li>Journal : vétérinaire, médicaments, poids, symptômes et promenades mesurées par GPS</li>
+          <li>Dressage pas à pas : 6 exercices, par exemple le rappel ou la marche en laisse détendue</li>
           <li>Passeport canin avec puce et contacts pour la garde</li>
           <li>Votre vétérinaire en un clic, les urgences sur la carte et les premiers secours</li>
+          <li>Pour une femelle, un guide de la gestation et des soins aux chiots</li>
+          <li>Famille : le même journal, passeport canin et plan de soins pour 6 personnes maximum (création avec Premium)</li>
           <li>Noms, fêtes et anniversaire d’arrivée à la maison</li>
         </ul>
         <p class="mode-note"><strong>Le suivi d’un chien est gratuit.</strong> Les données de vos chiens ne sont jamais verrouillées, même après la fin de Premium.</p>
         <p class="mode-note vet-note">Trypup ne remplace pas un vétérinaire. Au moindre doute sur la santé de votre chien, appelez votre vétérinaire.</p>
+      </div>
+    </div>
+  </section>
+
+  {/* Parta: zdarma, v obou režimech, od verze 2.2.7. Tvrzení ověřená v aplikaci (src/locales/smecka, docs/SMECKA_SPEC.md);
+      Poradna je jen v češtině a slovenštině, tady se o ní nepíše. */}
+  <section id="crew" class="section wrap">
+    <h2 class="section-title">La Bande : des promenades entre amis</h2>
+    <p class="section-sub">La Bande est gratuite, il vous faut seulement un compte. Vous pouvez y participer avec votre vrai chien ou avec un chien à l’essai. À partir de 16 ans.</p>
+    <div class="grid owner-grid">
+      <div class="card">
+        <h3>Votre bande</h3>
+        <p>Vous créez une bande et invitez vos amis par lien ou par code. Vous vous montrez les promenades que vous choisissez, vous vous encouragez avec des pattes et vous avancez vers un objectif commun pour la semaine.</p>
+      </div>
+      <div class="card">
+        <h3>Promenade ensemble</h3>
+        <p>Vous proposez un jour, une heure et un lieu pour vous retrouver avec vos chiens. Seule votre bande voit la proposition, et ceux qui se joignent à vous reçoivent un rappel avant.</p>
+      </div>
+      <div class="card">
+        <h3>Tous</h3>
+        <p>Si vous le souhaitez, vous montrez une promenade à tout le monde et votre chien apparaît dans le classement de la semaine. Ce sont les jours avec l’objectif atteint qui comptent, pas les kilomètres. Personne n’y voit votre trajet, votre position ni votre pseudo.</p>
       </div>
     </div>
   </section>
@@ -127,18 +152,21 @@ import Base from '../../layouts/Base.astro';
           <li>Promenades GPS, soins quotidiens et dressage de 9 commandes</li>
           <li>Calendrier de vaccination et aperçu des coûts d’un chien</li>
           <li>Articles et quiz éducatifs</li>
-          <li>Rejoindre un chien à l’essai partagé (garde partagée)</li>
-          <li>« Chien à la maison » pour un chien : passeport canin, journal, plan de soins avec rappels, premiers secours et 3 documents</li>
+          <li>Rejoindre un chien à l’essai partagé (garde partagée) ou une Famille</li>
+          <li>« Chien à la maison » pour un chien : passeport canin, journal, promenades GPS, dressage, plan de soins avec rappels, premiers secours et 3 documents</li>
+          <li>La Bande : des promenades entre amis (compte nécessaire)</li>
         </ul>
       </div>
       <div class="card plan plan-premium">
         <h3>Premium <span class="plan-tag">facultatif</span></h3>
         <ul>
-          <li>20 races supplémentaires — Border Collie, Husky Sibérien, Berger Allemand et d’autres. Vous pouvez aussi acheter une seule race.</li>
+          <li>25 races supplémentaires — Border Collie, Husky Sibérien, Berger Allemand et d’autres. Vous pouvez aussi acheter une seule race.</li>
           <li>Créer une garde partagée du chien à l’essai : un chien pour 4 personnes maximum, les autres la rejoignent gratuitement</li>
           <li>3 articles premium sur la socialisation, le dressage et les soins chez le vétérinaire (7 jours de soins d’affilée les débloquent aussi)</li>
-          <li>Chronologie des soins du chien à l’essai : étapes et vaccinations au même endroit</li>
+          <li>Le Journal de soins complet du chien à l’essai : jour après jour et un bilan pour la famille</li>
           <li>« Chien à la maison » pour plusieurs chiens, avec des documents illimités pour chaque chien. Les données de vos chiens ne sont jamais verrouillées, même après la fin de Premium.</li>
+          <li>Créer une Famille en mode « Chien à la maison » : le même suivi du chien pour 6 personnes maximum, les autres la rejoignent gratuitement</li>
+          <li>Jusqu’à 5 photos par promenade dans la Bande (une est gratuite)</li>
         </ul>
       </div>
     </div>
@@ -151,7 +179,7 @@ import Base from '../../layouts/Base.astro';
     <div class="faq">
       <details>
         <summary>Trypup est-il gratuit ?</summary>
-        <p>Oui. L’application se télécharge gratuitement et vous pouvez faire tout le défi de 30 jours, résultat compris, sans payer. En mode « Chien à la maison », le suivi d’un chien est gratuit. Premium est facultatif : pour le chien à l’essai, il ajoute d’autres races, la création d’une garde partagée et la chronologie des soins ; en mode « Chien à la maison », d’autres chiens et des documents illimités. Il débloque aussi trois articles premium.</p>
+        <p>Oui. L’application se télécharge gratuitement et vous pouvez faire tout le défi de 30 jours, résultat compris, sans payer. En mode « Chien à la maison », le suivi d’un chien est gratuit, et la Bande aussi. Premium est facultatif : pour le chien à l’essai, il ajoute d’autres races, la création d’une garde partagée et le Journal de soins complet ; en mode « Chien à la maison », d’autres chiens, des documents illimités et la création d’une Famille. Vous pouvez aussi ajouter jusqu’à 5 photos à une promenade dans la Bande. Il débloque également trois articles premium.</p>
       </details>
       <details>
         <summary>J’ai déjà un chien. À quoi me sert Trypup ?</summary>
@@ -159,7 +187,15 @@ import Base from '../../layouts/Base.astro';
       </details>
       <details>
         <summary>Comment activer le mode « Chien à la maison » ?</summary>
-        <p>Dans les Réglages, rubrique « Comment tu utilises Trypup », passez au mode « Chien à la maison ». Sur une nouvelle installation, vous pouvez aussi choisir « J’ai déjà un chien » au démarrage. Tant que vous êtes en mode « Chien à la maison », votre chien virtuel vous attend et son temps s’arrête ; seul un chien en garde partagée reste actif. Un défi de 30 jours en cours se termine sur « Le chien est arrivé en avance », sans verdict. « Chien à la maison » est disponible depuis la version 2.0. Si vous ne le voyez pas encore, mettez l’application à jour.</p>
+        <p>Dans les Réglages, rubrique « Comment tu utilises Trypup », passez au mode « Chien à la maison ». Sur une nouvelle installation, vous pouvez aussi choisir « Oui, j’ai un chien » au démarrage. Tant que vous êtes en mode « Chien à la maison », votre chien virtuel vous attend et son temps s’arrête ; seul un chien en garde partagée reste actif. Un défi de 30 jours en cours se termine sur « Le chien est arrivé en avance », sans verdict. « Chien à la maison » est disponible depuis la version 2.0. Si vous ne le voyez pas encore, mettez l’application à jour.</p>
+      </details>
+      <details>
+        <summary>Qu’est-ce que la Bande ?</summary>
+        <p>La Bande sert à partager vos promenades entre amis. Vous les invitez par lien ou par code ; une bande compte 20 personnes maximum et vous ne pouvez être que dans une seule. Les autres ne voient que les promenades que vous leur montrez. C’est gratuit ; il vous faut un compte, la version 2.2.7 de l’application ou une version plus récente et au moins 16 ans.</p>
+      </details>
+      <details>
+        <summary>Quelle est la différence entre la garde partagée, la Famille et la Bande ?</summary>
+        <p>En garde partagée, quatre personnes maximum s’occupent d’un même chien à l’essai. Dans une Famille, six personnes maximum partagent le suivi de leur vrai chien. Les deux sont créées par une personne qui a Premium, les autres les rejoignent gratuitement. Dans la Bande, chacun promène son propre chien et vous montrez vos promenades à vos amis. Elle est gratuite et compte 20 personnes maximum.</p>
       </details>
       <details>
         <summary>Trypup remplace-t-il le vétérinaire ?</summary>
@@ -167,11 +203,11 @@ import Base from '../../layouts/Base.astro';
       </details>
       <details>
         <summary>Faut-il vraiment sortir ? Trypup fonctionne-t-il sans localisation ?</summary>
-        <p>Les promenades sont réelles : l’application les mesure par GPS et le trajet reste uniquement dans votre téléphone. Si vous n’autorisez pas la localisation ou si quelqu’un d’autre fait la promenade, vous pouvez l’enregistrer manuellement — le chien en profite, simplement sans mesure GPS.</p>
+        <p>Les promenades sont réelles : l’application les mesure par GPS, et votre position comme le trajet enregistré restent dans votre téléphone. Quand vous montrez une promenade à votre bande, elle voit aussi le contour du trajet, sans carte et sans les abords du départ et de l’arrivée. Vous pouvez le désactiver avant l’envoi. Si vous n’autorisez pas la localisation ou si quelqu’un d’autre fait la promenade, vous pouvez l’enregistrer manuellement&nbsp;— le chien en profite, simplement sans mesure GPS.</p>
       </details>
       <details>
         <summary>Trypup convient-il aux enfants ?</summary>
-        <p>Trypup s’adresse à toute personne qui réfléchit sérieusement à prendre un chien, et convient aussi aux familles qui décident ensemble. L’application est destinée aux personnes de 13 ans et plus ; pour les enfants plus jeunes, nous recommandons de l’utiliser uniquement avec un parent. Si vous choisissez « Moins de 16 ans » au premier lancement, l’application ne collecte pas de données analytiques, ne propose aucun achat et n’envoie pas de notifications push.</p>
+        <p>Trypup s’adresse à toute personne qui réfléchit sérieusement à prendre un chien, et convient aussi aux familles qui décident ensemble. L’application est destinée aux personnes de 13 ans et plus ; pour les enfants plus jeunes, nous recommandons de l’utiliser uniquement avec un parent. Si vous indiquez au premier lancement que vous n’avez pas encore 16 ans, l’application ne collecte pas de données analytiques, ne propose aucun achat et n’envoie pas de notifications push.</p>
       </details>
       <details>
         <summary>Que se passe-t-il si je ne m’occupe pas du chien ?</summary>
@@ -179,7 +215,7 @@ import Base from '../../layouts/Base.astro';
       </details>
       <details>
         <summary>Ai-je besoin d’un compte ?</summary>
-        <p>Non. Trypup fonctionne sans compte, et tout reste alors uniquement dans votre téléphone. Le compte est facultatif : il sauvegarde dans le cloud, dans l’UE, votre chien à l’essai et vos chiens du mode « Chien à la maison », pour que vous puissiez les restaurer sur un nouveau téléphone. Il est aussi nécessaire pour vous occuper du chien à l’essai à plusieurs, en famille.</p>
+        <p>Non. Trypup fonctionne sans compte, et les données de vos chiens restent alors uniquement dans votre téléphone. Le compte est facultatif : il sauvegarde dans le cloud, dans l’UE, votre chien à l’essai et vos chiens du mode « Chien à la maison », pour que vous puissiez les restaurer sur un nouveau téléphone. Il est en revanche nécessaire pour la garde partagée du chien à l’essai, pour une Famille et pour la Bande.</p>
       </details>
       <details>
         <summary>Et si je veux continuer après 30&nbsp;jours ?</summary>

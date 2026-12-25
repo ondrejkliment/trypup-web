@@ -69,12 +69,13 @@ import Base from '../../layouts/Base.astro';
           <img class="phone" src="/screens/nl-trial-home-300.webp" srcset="/screens/nl-trial-home-300.webp 300w, /screens/nl-trial-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Scherm van Hond op proef: hond Rex, uitdaging dag 4 van 30, de training voor vandaag en de lijst met dagelijkse taken" />
         </figure>
         <ul class="mode-list">
-          <li>24 rassen, waarvan 4 gratis, inclusief de asielhond</li>
+          <li>29 rassen, waarvan 4 gratis, inclusief de asielhond</li>
           <li>Wandelingen gemeten met gps, de route blijft op uw telefoon</li>
           <li>Voeren, spelen, vachtverzorging en rust</li>
           <li>Training van 9 commando's, elk ras leert in een ander tempo</li>
           <li>Vaccinatiekalender en kosten van een hond op basis van Tsjechische prijzen, omgerekend naar uw valuta</li>
-          <li>Quizzen, “Waar of fabel?” over rassen en artikelen over adoptie</li>
+          <li>Onverwachte gebeurtenissen: er gebeurt iets en u beslist wat u doet</li>
+          <li>Quizzen over lichaamstaal en eerste hulp, “Waar of fabel?” over rassen en artikelen over adoptie</li>
           <li>Gedeelde zorg: één hond voor maximaal 4 personen (aanmaken met Premium)</li>
         </ul>
       </div>
@@ -87,13 +88,37 @@ import Base from '../../layouts/Base.astro';
         <ul class="mode-list">
           <li>Zorgplan met herinneringen: vaccinatie, ontworming, teken, gezondheidscheck</li>
           <li>Het vaccinatieboekje leest u in vanaf een foto</li>
-          <li>Dagboek: dierenarts, medicijnen, gewicht, symptomen en wandelingen</li>
+          <li>Dagboek: dierenarts, medicijnen, gewicht, symptomen en wandelingen gemeten met gps</li>
+          <li>Training stap voor stap: 6 oefeningen, zoals terugroepen of lopen aan een losse lijn</li>
           <li>Hondenpaspoort met chip en contacten voor de oppas</li>
           <li>Uw dierenarts met één tik, de spoeddierenarts op de kaart en eerste hulp</li>
+          <li>Voor een teef een gids over dracht en de zorg voor pups</li>
+          <li>Familie: hetzelfde dagboek, hondenpaspoort en zorgplan voor maximaal 6 personen (starten met Premium)</li>
           <li>Namen, naamdagen en de thuiskomstdag</li>
         </ul>
         <p class="mode-note"><strong>De gegevens van één hond bijhouden is gratis.</strong> De gegevens van uw honden worden nooit vergrendeld, ook niet als Premium afloopt.</p>
         <p class="mode-note vet-note">Trypup vervangt geen dierenarts. Twijfelt u over de gezondheid van uw hond, bel dan uw dierenarts.</p>
+      </div>
+    </div>
+  </section>
+
+  {/* Parta: zdarma, v obou režimech, od verze 2.2.7. Tvrzení ověřená v aplikaci (src/locales/smecka, docs/SMECKA_SPEC.md);
+      Poradna je jen v češtině a slovenštině, tady se o ní nepíše. */}
+  <section id="crew" class="section wrap">
+    <h2 class="section-title">Club: wandelen met vrienden</h2>
+    <p class="section-sub">De Club is gratis, u heeft alleen een account nodig. U kunt meedoen met uw echte hond of met een hond op proef. Vanaf 16 jaar.</p>
+    <div class="grid owner-grid">
+      <div class="card">
+        <h3>Uw club</h3>
+        <p>U start een club en nodigt vrienden uit met een link of een code. U laat elkaar de wandelingen zien die u zelf kiest, moedigt elkaar aan met pootjes en werkt samen aan een weekdoel.</p>
+      </div>
+      <div class="card">
+        <h3>Samen wandelen</h3>
+        <p>U stelt een dag, tijd en plek voor om met de honden af te spreken. Alleen uw club ziet het voorstel, en wie meegaat krijgt vooraf een herinnering.</p>
+      </div>
+      <div class="card">
+        <h3>Iedereen</h3>
+        <p>Wie wil, laat een wandeling aan iedereen zien en de hond verschijnt op de ranglijst van de week. Dagen met een gehaald doel tellen, niet de kilometers. Niemand ziet hier uw route, uw locatie of uw bijnaam.</p>
       </div>
     </div>
   </section>
@@ -126,18 +151,21 @@ import Base from '../../layouts/Base.astro';
           <li>Wandelingen met gps, dagelijkse zorg en training van 9 commando's</li>
           <li>Vaccinatiekalender en overzicht van de kosten van een hond</li>
           <li>Educatieve artikelen en quizzen</li>
-          <li>Meedoen met een gedeelde hond op proef (gedeelde zorg)</li>
-          <li>Hond in huis voor één hond: hondenpaspoort, dagboek, zorgplan met herinneringen, eerste hulp en 3 documenten</li>
+          <li>Meedoen met een gedeelde hond op proef (gedeelde zorg) of met een Familie</li>
+          <li>Hond in huis voor één hond: hondenpaspoort, dagboek, wandelingen met gps, training, zorgplan met herinneringen, eerste hulp en 3 documenten</li>
+          <li>Club: wandelen met vrienden (account nodig)</li>
         </ul>
       </div>
       <div class="card plan plan-premium">
         <h3>Premium <span class="plan-tag">optioneel</span></h3>
         <ul>
-          <li>20 extra rassen – Border Collie, Siberische Husky, Duitse Herder en meer. U kunt ook één ras los kopen.</li>
+          <li>25 extra rassen – Border Collie, Siberische Husky, Duitse Herder en meer. U kunt ook één ras los kopen.</li>
           <li>Gedeelde zorg voor de hond op proef aanmaken: één hond voor maximaal 4 personen, de anderen doen gratis mee</li>
           <li>3 premiumartikelen over socialisatie, training en preventieve gezondheidszorg (ook te ontgrendelen met 7 dagen zorg op rij)</li>
-          <li>Tijdlijn van de zorg voor de hond op proef: mijlpalen en vaccinaties op één plek</li>
+          <li>Het volledige Zorgdagboek van de hond op proef: dag voor dag en een gezinsverslag</li>
           <li>Hond in huis voor meer honden en een onbeperkt aantal documenten per hond. De gegevens van uw honden worden nooit vergrendeld, ook niet als Premium afloopt.</li>
+          <li>Een Familie starten in de modus Hond in huis: dezelfde gegevens van de hond voor maximaal 6 personen, de anderen doen gratis mee</li>
+          <li>Tot 5 foto’s bij één wandeling in de Club (één is gratis)</li>
         </ul>
       </div>
     </div>
@@ -150,7 +178,7 @@ import Base from '../../layouts/Base.astro';
     <div class="faq">
       <details>
         <summary>Is Trypup gratis?</summary>
-        <p>Ja. U downloadt de app gratis en doorloopt de hele 30-daagse uitdaging, inclusief resultaat, zonder te betalen. In de modus Hond in huis is het bijhouden van de gegevens van één hond gratis. Premium is optioneel: voor de hond op proef voegt het extra rassen, het aanmaken van gedeelde zorg en de tijdlijn van de zorg toe, in de modus Hond in huis extra honden en een onbeperkt aantal documenten. Ook ontgrendelt het drie premiumartikelen.</p>
+        <p>Ja. U downloadt de app gratis en doorloopt de hele 30-daagse uitdaging, inclusief resultaat, zonder te betalen. In de modus Hond in huis is het bijhouden van de gegevens van één hond gratis, en de Club ook. Premium is optioneel: voor de hond op proef voegt het extra rassen, het aanmaken van gedeelde zorg en het hele Zorgdagboek toe, in de modus Hond in huis extra honden, een onbeperkt aantal documenten en het starten van een Familie. Bij een wandeling in de Club plaatst u er tot 5 foto’s mee. Ook ontgrendelt het drie premiumartikelen.</p>
       </details>
       <details>
         <summary>Ik heb al een hond. Wat heb ik aan Trypup?</summary>
@@ -158,7 +186,15 @@ import Base from '../../layouts/Base.astro';
       </details>
       <details>
         <summary>Hoe zet ik de modus Hond in huis aan?</summary>
-        <p>Schakel in Instellingen, onder “Hoe je Trypup gebruikt”, over naar Hond in huis. Bij een nieuwe installatie kunt u aan het begin ook “Ik heb al een hond” kiezen. Uw virtuele hond wacht intussen en de tijd staat voor hem stil; alleen een hond in gedeelde zorg gaat gewoon door. Een lopende 30-daagse uitdaging eindigt als “De hond kwam eerder thuis”, zonder oordeel. Hond in huis zit in de app vanaf versie 2.0. Ziet u de modus nog niet, werk de app dan bij.</p>
+        <p>Schakel in Instellingen, onder “Hoe je Trypup gebruikt”, over naar Hond in huis. Bij een nieuwe installatie kunt u aan het begin ook “Ja, ik heb een hond” kiezen. Uw virtuele hond wacht intussen en de tijd staat voor hem stil; alleen een hond in gedeelde zorg gaat gewoon door. Een lopende 30-daagse uitdaging eindigt als “De hond kwam eerder thuis”, zonder oordeel. Hond in huis zit in de app vanaf versie 2.0. Ziet u de modus nog niet, werk de app dan bij.</p>
+      </details>
+      <details>
+        <summary>Wat is de Club?</summary>
+        <p>De Club is een plek voor wandelingen met vrienden. U nodigt ze uit met een link of een code; er passen maximaal 20 personen in een club en u kunt maar in één club zitten. De anderen zien alleen de wandelingen die u zelf laat zien. De Club is gratis. U heeft een account en app-versie 2.2.7 of nieuwer nodig en moet minstens 16 jaar zijn.</p>
+      </details>
+      <details>
+        <summary>Wat is het verschil tussen gedeelde zorg, Familie en Club?</summary>
+        <p>Bij gedeelde zorg zorgen maximaal vier personen voor één hond op proef. In een Familie delen maximaal zes personen de gegevens van hun echte hond. Beide start iemand met Premium, de anderen doen gratis mee. In de Club loopt iedereen met de eigen hond en laat u uw wandelingen aan vrienden zien. Die is gratis en voor maximaal 20 personen.</p>
       </details>
       <details>
         <summary>Vervangt Trypup de dierenarts?</summary>
@@ -166,11 +202,11 @@ import Base from '../../layouts/Base.astro';
       </details>
       <details>
         <summary>Moet ik echt naar buiten? Werkt Trypup ook zonder locatie?</summary>
-        <p>De wandelingen zijn echt: de app meet ze met gps en de route blijft alleen op uw telefoon. Geeft u geen toegang tot uw locatie of laat iemand anders de hond uit, dan kunt u de wandeling handmatig vastleggen – die telt gewoon mee voor de hond, alleen wordt hij dan niet met gps gemeten.</p>
+        <p>De wandelingen zijn echt: de app meet ze met gps, en uw locatie en de vastgelegde route blijven op uw telefoon. Laat u een wandeling aan uw club zien, dan ziet die ook de omtrek van de route, zonder kaart en zonder de omgeving van start en finish. Vóór het versturen kunt u die uitzetten. Geeft u geen toegang tot uw locatie of laat iemand anders de hond uit, dan kunt u de wandeling handmatig vastleggen&nbsp;– die telt gewoon mee voor de hond, alleen wordt hij dan niet met gps gemeten.</p>
       </details>
       <details>
         <summary>Is Trypup geschikt voor kinderen?</summary>
-        <p>Trypup is voor iedereen die serieus over een hond nadenkt, en ook geschikt voor gezinnen die samen beslissen. De app is bedoeld voor gebruikers vanaf 13 jaar; jongere kinderen raden we aan hem alleen samen met een ouder te gebruiken. Kiest u bij de eerste start “Jonger dan 16 jaar”, dan verzamelt de app geen analysegegevens, biedt hij geen aankopen aan en stuurt hij geen pushmeldingen.</p>
+        <p>Trypup is voor iedereen die serieus over een hond nadenkt, en ook geschikt voor gezinnen die samen beslissen. De app is bedoeld voor gebruikers vanaf 13 jaar; jongere kinderen raden we aan hem alleen samen met een ouder te gebruiken. Geeft u bij de eerste start aan dat u nog geen 16 bent, dan verzamelt de app geen analysegegevens, biedt hij geen aankopen aan en stuurt hij geen pushmeldingen.</p>
       </details>
       <details>
         <summary>Wat gebeurt er als ik niet voor de hond zorg?</summary>
@@ -178,7 +214,7 @@ import Base from '../../layouts/Base.astro';
       </details>
       <details>
         <summary>Heb ik een account nodig?</summary>
-        <p>Nee. Trypup werkt ook zonder account; alles blijft dan alleen op uw telefoon. Een account is optioneel: het maakt in een cloud in de EU een back-up van uw hond op proef en van uw honden in de modus Hond in huis, zodat u ze ook op een nieuwe telefoon kunt herstellen. U heeft het ook nodig als u samen met uw gezin voor de hond op proef wilt zorgen.</p>
+        <p>Nee. Trypup werkt ook zonder account; de gegevens van uw honden blijven dan alleen op uw telefoon. Een account is optioneel: het maakt in een cloud in de EU een back-up van uw hond op proef en van uw honden in de modus Hond in huis, zodat u ze ook op een nieuwe telefoon kunt herstellen. U heeft het wel nodig voor gedeelde zorg voor de hond op proef, voor een Familie en voor de Club.</p>
       </details>
       <details>
         <summary>Wat als ik na 30&nbsp;dagen wil doorgaan?</summary>
