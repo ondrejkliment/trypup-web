@@ -96,6 +96,26 @@
       "permanent": false
     },
     {
+      "source": "/ja",
+      "destination": "/en/",
+      "permanent": false
+    },
+    {
+      "source": "/ja/:path(.*)",
+      "destination": "/en/:path*",
+      "permanent": false
+    },
+    {
+      "source": "/:l(br|pt-br|pt-BR)",
+      "destination": "/pt/",
+      "permanent": false
+    },
+    {
+      "source": "/:l(br|pt-br|pt-BR)/:path(.*)",
+      "destination": "/pt/:path*",
+      "permanent": false
+    },
+    {
       "source": "/psi-jmeniny{/}?",
       "destination": "/jmena-pro-psa/",
       "permanent": true

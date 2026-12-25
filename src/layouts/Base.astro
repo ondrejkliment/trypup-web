@@ -1,9 +1,9 @@
 ---
 import '../styles/global.css';
 import { operator, operatorLabels, type Lang } from '../lib/operator';
-import { ALL_LANGS, pagePath, hreflangSet, CS_EN_PAIRS, SITE, type LocalizedPage } from '../lib/routes';
+import { ALL_LANGS, pagePath, hreflangSet, LOCALIZED_PAGES, SITE, type LocalizedPage } from '../lib/routes';
 
-type PageKey = 'home' | 'about' | 'privacy' | 'terms' | 'support' | 'join';
+type PageKey = LocalizedPage | 'join';
 
 interface Props {
   title?: string;
@@ -240,7 +240,7 @@ const t = STRINGS[lang] ?? STRINGS.en;
 const opL = operatorLabels(lang);
 const opRegistry = operator.spisovaZnacka[lang];
 
-// Plné jazykové menu — jen pro pageKey (home/about/privacy/terms/support), které
+// Plné jazykové menu — jen pro pageKey (home/about/privacy/terms/support/deleteAccount), které
 // existují ve všech 12 jazycích. LANG_CODE = krátký kód v uzavřené pilulce (stejná
 // délka jako dřívější "CZ"/"EN", ať se hlavička nerozjíždí do šířky); LANG_NAME =
 // plný název jazyka v sobě samém, zobrazený v rozbalené nabídce. „uk" (ISO kód pro
@@ -248,31 +248,25 @@ const opRegistry = operator.spisovaZnacka[lang];
 // se zkratkou United Kingdom.
 const LANG_CODE: Record<Lang, string> = { cs: 'CZ', en: 'EN', de: 'DE', fr: 'FR', pl: 'PL', es: 'ES', it: 'IT', nl: 'NL', pt: 'PT', sk: 'SK', bg: 'BG', uk: 'UA' };
 const LANG_NAME: Record<Lang, string> = { cs: 'Čeština', en: 'English', de: 'Deutsch', fr: 'Français', pl: 'Polski', es: 'Español', it: 'Italiano', nl: 'Nederlands', pt: 'Português', sk: 'Slovenčina', bg: 'Български', uk: 'Українська' };
-const PAGE_HREF_KEY: Record<PageKey, keyof Strings> = { home: 'homeHref', about: 'aboutHref', privacy: 'privacyHref', terms: 'termsHref', support: 'supportHref', join: 'joinHref' };
-const langLinks = pageKey ? ALL_LANGS.map((code) => ({ code, name: LANG_NAME[code], href: STRINGS[code][PAGE_HREF_KEY[pageKey]] as string })) : null;
+const PAGE_HREF_KEY: Record<Exclude<PageKey, 'deleteAccount'>, keyof Strings> = { home: 'homeHref', about: 'aboutHref', privacy: 'privacyHref', terms: 'termsHref', support: 'supportHref', join: 'joinHref' };
+// Smazání účtu v navigaci není (nemá položku ve STRINGS), cestu zná jen routes.ts.
+const pageHref = (key: PageKey, code: Lang) => key === 'deleteAccount' ? pagePath(key, code) : STRINGS[code][PAGE_HREF_KEY[key]] as string;
+const langLinks = pageKey ? ALL_LANGS.map((code) => ({ code, name: LANG_NAME[code], href: pageHref(pageKey, code) })) : null;
 
 // hreflang: stránky ve všech 12 jazycích dostanou plnou sadu + x-default (= /en/),
-// stránky jen cs+en (smazání účtu) pár, ostatní (blog, join, admin) nic.
+// ostatní (blog, join, admin) nic.
 // `join` záměrně ne — má noindex (kód pozvánky v URL). V robots.txt NENÍ zakázaný: zákaz
 // procházení by robotům noindex skryl a holá adresa s kódem by se mohla do výsledků dostat i tak.
-const LOCALIZED: LocalizedPage[] = ['home', 'about', 'privacy', 'terms', 'support'];
 let hreflangLinks: { hreflang: string; href: string }[] = [];
-if (pageKey && (LOCALIZED as string[]).includes(pageKey)) {
+if (pageKey && (LOCALIZED_PAGES as string[]).includes(pageKey)) {
   const page = pageKey as LocalizedPage;
   // Pojistka proti rozjetí navigace a hreflang/sitemap: build spadne, když se cesty liší.
   for (const code of ALL_LANGS) {
-    if (STRINGS[code][PAGE_HREF_KEY[page]] !== pagePath(page, code)) {
+    if (pageHref(page, code) !== pagePath(page, code)) {
       throw new Error(`routes.ts × Base.astro STRINGS: ${page}/${code} se liší`);
     }
   }
   hreflangLinks = hreflangSet(page);
-} else {
-  const pair = CS_EN_PAIRS.find(([cs, en]) => Astro.url.pathname === cs || Astro.url.pathname === en);
-  if (pair) hreflangLinks = [
-    { hreflang: 'cs', href: SITE + pair[0] },
-    { hreflang: 'en', href: SITE + pair[1] },
-    { hreflang: 'x-default', href: SITE + pair[1] },
-  ];
 }
 
 // schema.org (jen úvodní stránky): provozovatel, web a aplikace. BEZ aggregateRating —
