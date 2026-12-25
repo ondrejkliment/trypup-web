@@ -54,7 +54,7 @@ const OPERATOR_LABELS: Record<Lang, {
 }> = {
   cs: { operator: 'Provozovatel', legalForm: 'Právní forma', ico: 'IČO', dic: 'DIČ', office: 'Sídlo', registry: 'Zápis v OR', email: 'E-mail', controller: 'Správce údajů' },
   en: { operator: 'Operator', legalForm: 'Legal form', ico: 'Company ID (IČO)', dic: 'VAT ID (DIČ)', office: 'Registered office', registry: 'Commercial register', email: 'Email', controller: 'Data controller' },
-  de: { operator: 'Betreiber', legalForm: 'Rechtsform', ico: 'Handelsregisternummer (IČO)', dic: 'USt-IdNr. (DIČ)', office: 'Sitz', registry: 'Handelsregistereintrag', email: 'E-Mail', controller: 'Verantwortlicher' },
+  de: { operator: 'Betreiber', legalForm: 'Rechtsform', ico: 'Identifikationsnummer (IČO)', dic: 'USt-IdNr. (DIČ)', office: 'Sitz', registry: 'Handelsregistereintrag', email: 'E-Mail', controller: 'Verantwortlicher' },
   fr: { operator: 'Exploitant', legalForm: 'Forme juridique', ico: 'Numéro d’entreprise (IČO)', dic: 'Numéro de TVA (DIČ)', office: 'Siège social', registry: 'Immatriculation au registre du commerce', email: 'E-mail', controller: 'Responsable du traitement' },
   pl: { operator: 'Operator', legalForm: 'Forma prawna', ico: 'Numer identyfikacyjny (IČO)', dic: 'Numer VAT (DIČ)', office: 'Siedziba', registry: 'Wpis do rejestru handlowego', email: 'E-mail', controller: 'Administrator danych' },
   es: { operator: 'Operador', legalForm: 'Forma jurídica', ico: 'Número de identificación (IČO)', dic: 'NIF-IVA (DIČ)', office: 'Domicilio social', registry: 'Inscripción en el Registro Mercantil', email: 'Correo electrónico', controller: 'Responsable del tratamiento' },
@@ -63,7 +63,7 @@ const OPERATOR_LABELS: Record<Lang, {
   pt: { operator: 'Operador', legalForm: 'Forma jurídica', ico: 'Número de identificação (IČO)', dic: 'NIF (DIČ)', office: 'Sede social', registry: 'Registo comercial', email: 'E-mail', controller: 'Responsável pelo tratamento' },
   sk: { operator: 'Prevádzkovateľ', legalForm: 'Právna forma', ico: 'IČO', dic: 'DIČ', office: 'Sídlo', registry: 'Zápis v OR', email: 'E-mail', controller: 'Prevádzkovateľ údajov' },
   bg: { operator: 'Оператор', legalForm: 'Правна форма', ico: 'Идентификационен номер (IČO)', dic: 'ДДС номер (DIČ)', office: 'Седалище', registry: 'Вписване в търговския регистър', email: 'Имейл', controller: 'Администратор на данни' },
-  uk: { operator: 'Оператор', legalForm: 'Організаційно-правова форма', ico: 'Ідентифікаційний номер (IČO)', dic: 'Номер платника ПДВ (DIČ)', office: 'Юридична адреса', registry: 'Запис у торговому реєстрі', email: 'Ел. пошта', controller: 'Розпорядник даних' },
+  uk: { operator: 'Постачальник застосунку', legalForm: 'Організаційно-правова форма', ico: 'Ідентифікаційний номер (IČO)', dic: 'Номер платника ПДВ (DIČ)', office: 'Юридична адреса', registry: 'Запис у торговому реєстрі', email: 'Ел. пошта', controller: 'Контролер даних' },
 };
 
 /** Lokalizované popisky polí. Hodnoty samotné zůstávají univerzální. */

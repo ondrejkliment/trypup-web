@@ -361,29 +361,22 @@ const jsonLd = pageKey === 'home' ? {
     <!-- Smart App Banner: Safari na iPhonu sám nabídne „Zobrazit / Otevřít" v App Store
          (nativní lišta nad stránkou, žádný vlastní kód). Jinde se tag ignoruje. -->
     <meta name="apple-itunes-app" content="app-id=6775990135" />
-    <!-- Google Analytics 4 (gtag.js) — Web stream G-8MWP5X5RPR (veškerý provoz trypup.life).
-         GDPR: Consent Mode v2 — analytics_storage je 'denied' (cookieless), dokud
-         uživatel nedá souhlas v cookie liště (níže). Souhlas se pamatuje v
-         localStorage, takže se default příště rovnou nastaví na 'granted'.
-         is:inline = Astro snippet nebundluje, vykreslí ho 1:1 do <head>. -->
-    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-8MWP5X5RPR"></script>
+    <!-- Google Analytics 4 (gtag.js), Web stream G-8MWP5X5RPR (veškerý provoz trypup.life).
+         GDPR (25. 12. 2026): skript Googlu se vloží AŽ po souhlasu v cookie liště (níže),
+         nebo hned, když je souhlas z dřívějška uložený v localStorage. Bez souhlasu a po
+         odmítnutí se nenačte nic a Google nedostane ani požadavek bez cookies (dřív Consent
+         Mode „advanced“). Měří se tak jen návštěvy se souhlasem; přesně ty GA4 ukazoval i dřív.
+         `config` se volá jednou za stránku a sám pošle page_view: žádný ruční nepřidávat,
+         zdvojil by ho. is:inline = Astro snippet nebundluje, vykreslí ho 1:1 do <head>. -->
     <script is:inline>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
-      var __tpConsent = 'denied';
-      try { if (localStorage.getItem('trypup-consent') === 'granted') __tpConsent = 'granted'; } catch (e) {}
-      gtag('consent', 'default', {
-        ad_storage: 'denied',
-        ad_user_data: 'denied',
-        ad_personalization: 'denied',
-        analytics_storage: __tpConsent,
-        wait_for_update: 500,
-      });
-      gtag('js', new Date());
-      gtag('config', 'G-8MWP5X5RPR', (function () {
+      window.__tpGa = (function () {
+        var ID = 'G-8MWP5X5RPR';
+        var loaded = false;
         // Kód pozvánky (/join?c=…, /join/KÓD) je přístupový token ke psovi, kód party
-        // (/join/p/KÓD, ?p=…) přístup do party → nesmí do Google ani v cookieless pingu
-        // (ani jako referrer další stránky). utm_* zůstávají — z nich GA4 čte kampaň sdílení z aplikace.
+        // (/join/p/KÓD, ?p=…) přístup do party → nesmí do Google (ani jako referrer další
+        // stránky). utm_* zůstávají, z nich GA4 čte kampaň sdílení z aplikace.
         function strip(href) {
           try {
             var u = new URL(href);
@@ -399,13 +392,50 @@ const jsonLd = pageKey === 'home' ? {
             return u.href;
           } catch (e) { return null; }
         }
-        var cfg = {};
-        var loc = strip(location.href);
-        var ref = document.referrer && strip(document.referrer);
-        if (loc) cfg.page_location = loc;
-        if (ref) cfg.page_referrer = ref;
-        return cfg;
-      })());
+        function grant() {
+          window['ga-disable-' + ID] = false;
+          if (loaded) { gtag('consent', 'update', { analytics_storage: 'granted' }); return; }
+          loaded = true;
+          gtag('consent', 'default', {
+            ad_storage: 'denied',
+            ad_user_data: 'denied',
+            ad_personalization: 'denied',
+            analytics_storage: 'granted',
+          });
+          gtag('js', new Date());
+          var cfg = {};
+          var loc = strip(location.href);
+          var ref = document.referrer && strip(document.referrer);
+          if (loc) cfg.page_location = loc;
+          if (ref) cfg.page_referrer = ref;
+          gtag('config', ID, cfg);
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID;
+          document.head.appendChild(s);
+        }
+        // Odmítnutí nebo odvolání: měření na téhle stránce hned skončí a cookies _ga* zmizí.
+        function deny() {
+          window['ga-disable-' + ID] = true;
+          if (loaded) gtag('consent', 'update', { analytics_storage: 'denied' });
+          try {
+            var host = location.hostname.split('.');
+            document.cookie.split(';').forEach(function (c) {
+              var name = c.split('=')[0].trim();
+              if (!/^_ga(_|$)/.test(name)) return;
+              var end = name + '=; Max-Age=0; path=/';
+              document.cookie = end;
+              for (var i = 0; i < host.length - 1; i++) document.cookie = end + '; domain=.' + host.slice(i).join('.');
+            });
+          } catch (e) {}
+        }
+        try {
+          var saved = localStorage.getItem('trypup-consent');
+          if (saved === 'granted') grant();
+          else if (saved === 'denied') deny(); // uklidí i _ga* po odvolání z doby před 25. 12. 2026
+        } catch (e) {}
+        return { grant: grant, deny: deny };
+      })();
     </script>
   </head>
   <body>
@@ -471,9 +501,9 @@ const jsonLd = pageKey === 'home' ? {
       </div>
     </footer>
 
-    <!-- GDPR cookie souhlas. Default (head) = analytics_storage 'denied'; teprve
-         „Přijmout" pošle gtag('consent','update', granted) a uloží volbu. „Cookies"
-         odkaz v patičce lištu znovu otevře (uživatel může souhlas změnit). -->
+    <!-- GDPR cookie souhlas. Dokud návštěvník neklepne na „Přijmout“, Google Analytics se
+         nenačte (viz __tpGa v <head>); „Odmítnout“ měření vypne a smaže cookies _ga*.
+         Odkaz „Cookies“ v patičce lištu znovu otevře (souhlas jde kdykoli změnit). -->
     <div id="cookie-bar" class="cookie-bar" hidden>
       <div class="cookie-inner">
         <p class="cookie-text">
@@ -493,10 +523,10 @@ const jsonLd = pageKey === 'home' ? {
         try { saved = localStorage.getItem(KEY); } catch (e) {}
         if (!saved && bar) bar.removeAttribute('hidden');
 
-        // Kampaň ze sdíleného odkazu (utm_*) se ztratí, když návštěvník souhlasí až na další
-        // stránce — cookieless hity z předchozích stránek GA4 s ním nepropojí. Dokud
-        // nerozhodl, nesou proto interní odkazy stejné utm_* (jen štítek kampaně, žádné ID
-        // ani úložiště); po volbě se vrátí na původní adresu.
+        // Kampaň ze sdíleného odkazu (utm_*) by se ztratila, když návštěvník souhlasí až na
+        // další stránce: do souhlasu se neměří nic. Dokud nerozhodl, nesou proto interní
+        // odkazy stejné utm_* (jen štítek kampaně, žádné ID ani úložiště); po volbě se vrátí
+        // na původní adresu.
         var carried = [];
         if (!saved) {
           var utm = [];
@@ -518,9 +548,9 @@ const jsonLd = pageKey === 'home' ? {
 
         function decide(v) {
           try { localStorage.setItem(KEY, v); } catch (e) {}
-          // Žádný ruční page_view: cookieless hity z TÉTO stránky GA4 po souhlasu započte sám
-          // (i s utm_*), ruční page_view by je zdvojil.
-          if (typeof gtag === 'function') gtag('consent', 'update', { analytics_storage: v === 'granted' ? 'granted' : 'denied' });
+          // Souhlas načte Google Analytics hned na téhle stránce, `config` pošle její page_view
+          // (i s utm_*, které jsou pořád v adrese). Musí proběhnout dřív, než se odkazy vrátí.
+          if (window.__tpGa) window.__tpGa[v === 'granted' ? 'grant' : 'deny']();
           if (bar) bar.setAttribute('hidden', '');
           // Vrátit jen odkazy, které mezitím nepřepsal jiný skript (mobilní CTA do obchodu).
           carried.forEach(function (c) { if (c[0].getAttribute('href') === c[2]) c[0].setAttribute('href', c[1]); });
