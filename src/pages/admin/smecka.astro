@@ -33,6 +33,15 @@
 // a review označí samy, `ban` taky. Nahlášení v partě s `resolution: 'gone'` = autor obsah smazal,
 // automat ho vyřídil bez AI.
 
+//
+// Náhled v aplikaci (prefix pv-, 25. 12. 2026): veřejná procházka, celá obrazovka „Všichni“, otázka
+// s odpověďmi a nahlášená procházka v partě tak, jak je kreslí telefon. Procházky kreslíme z pole `app`,
+// což je přesně odpověď, kterou server posílá aplikaci. Vzhled, texty a zaokrouhlení jsou opsané
+// z aplikace (components/smecka/PublicWalkCard, PublicSection, PackWalkCard, app/smecka/question/[id],
+// locales/smecka/cs.ts): při změně tam uprav i tady. Plemena z breed-icons.json (scripts/gen-breed-icons.mjs).
+// Soukromé procházky a fotky z part tu schválně nejsou: vidí je jen členové, dokud je někdo nenahlásí.
+import breeds from '../../data/breed-icons.json';
+
 // Články aplikace (src/data/articles.ts, ARTICLE_META) s českým názvem z locale aplikace (adoption.articles.*.title).
 const ARTICLES = [
   ['costs', 'Skutečné náklady na psa'],
@@ -58,6 +67,7 @@ const ARTICLES = [
   ['dog_meetings', 'Setkání se psy na procházce'],
 ];
 const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
+const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
 ---
 <!doctype html>
 <html lang="cs">
@@ -144,6 +154,57 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
     .ai-head { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
     .ai-head h2 { font-size:16px; font-weight:800; margin:0; }
     .ai-head button { margin-left:auto; }
+    /* Podrobnosti a náhled v aplikaci (prefix pv-). Barvy a rozměry z utils/theme.ts aplikace, vždy světlé. */
+    .pv-split { display:grid; grid-template-columns:minmax(0,366px) minmax(0,1fr); gap:20px; margin-top:12px; align-items:start; }
+    @media (max-width:760px) { .pv-split { grid-template-columns:minmax(0,1fr); } }
+    .pv-cap { font-size:12px; font-weight:700; color:var(--muted); margin:0 0 6px; }
+    .pv-dl { display:grid; grid-template-columns:max-content minmax(0,1fr); gap:5px 14px; margin:0; font-size:13px; line-height:1.45; }
+    .pv-dl dt { color:var(--muted); }
+    .pv-dl dd { margin:0; overflow-wrap:anywhere; }
+    @media (max-width:420px) { .pv-dl { grid-template-columns:minmax(0,1fr); gap:0; } .pv-dl dd { margin-bottom:7px; } }
+    .pv-copy { background:none; border:0; padding:0 0 0 8px; color:var(--apricot); font-size:12px; font-weight:600; }
+    .pv { background:#FDF4EF; color:#4A2B45; border-radius:18px; padding:12px; font-size:15px; line-height:1.35; color-scheme:light; }
+    .pv svg { display:block; flex:none; }
+    .pv-phone { max-width:390px; padding:0 16px 20px; border:6px solid #120d14; border-radius:34px; overflow:hidden; }
+    .pv-scroll { max-height:680px; overflow-y:auto; }
+    .pv-bar { text-align:center; font-size:17px; font-weight:700; padding:14px 0 12px; }
+    .pv-card { background:#fff; border-radius:16px; padding:16px; box-shadow:0 1px 2px rgba(0,0,0,.05); display:flex; flex-direction:column; gap:12px; }
+    .pv-list { display:flex; flex-direction:column; gap:12px; }
+    .pv-row { display:flex; align-items:center; gap:12px; }
+    .pv-grow { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+    .pv-ava { width:44px; height:44px; border-radius:50%; background:#FBF4EE; display:flex; align-items:center; justify-content:center; overflow:hidden; flex:none; color:#AE4724; }
+    .pv-ava.s { width:36px; height:36px; }
+    .pv-t { font-weight:700; overflow-wrap:anywhere; }
+    .pv-m { font-size:13px; color:#74686E; }
+    .pv-one { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .pv-when { align-self:flex-start; white-space:nowrap; }
+    .pv-stats { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; }
+    .pv-col { display:flex; flex-direction:column; gap:4px; }
+    .pv-big { font-size:20px; font-weight:800; }
+    .pv-mid { color:#6E6268; }
+    .pv-goal { display:flex; align-items:center; gap:4px; font-size:13px; font-weight:600; color:#4A7030; }
+    .pv-goal svg { color:#5E8C3E; }
+    .pv-warn { font-size:13px; line-height:20px; color:#8A6410; }
+    .pv-foot { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .pv-pill { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 12px; border:1px solid #F1DDD0; border-radius:999px; font-size:13px; font-weight:700; color:#6E6268; background:#fff; }
+    .pv-link { font-size:13px; color:#6E6268; text-decoration:underline; text-align:right; }
+    .pv-go { font-size:13px; font-weight:700; color:#AE4724; }
+    .pv-intro { font-size:13px; line-height:20px; color:#6E6268; margin:0 0 12px; }
+    .pv-h { font-weight:700; margin:24px 0 8px 4px; }
+    .pv-seg { display:flex; gap:4px; padding:4px; background:#FBF4EE; border-radius:999px; }
+    .pv-seg button { flex:1; min-height:40px; border-radius:999px; background:none; color:#6E6268; }
+    .pv-seg button.on { background:#FBE2D6; color:#AE4724; }
+    .pv-rank { min-width:28px; font-weight:800; color:#6E6268; }
+    .pv-line { display:flex; align-items:center; gap:8px; padding:8px 0; min-height:48px; }
+    .pv-line + .pv-line { border-top:1px solid #F1DDD0; }
+    .pv-topic { font-size:11px; font-weight:700; color:#AE4724; }
+    .pv-q { font-size:20px; line-height:26px; font-weight:800; overflow-wrap:anywhere; }
+    .pv-body { line-height:22px; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .pv-health { display:flex; gap:8px; margin:16px 0; padding:12px; background:#FBF4EE; border:1px solid #F1DDD0; border-radius:12px; font-size:13px; line-height:20px; color:#6E6268; }
+    .pv-health svg { color:#3E7C8C; }
+    .pv-role { display:flex; align-items:center; gap:6px; font-size:13px; font-weight:700; }
+    .pv-best { border:1px solid #F6C3AD; }
+    .pv-draft { border:2px dashed #E8B84B; }
   </style>
 </head>
 <body>
@@ -176,6 +237,7 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
   <div id="toast"></div>
 
   <script type="application/json" id="articles" set:html={articlesJson}></script>
+  <script type="application/json" id="breeds" set:html={breedsJson}></script>
 
   <script type="module" is:inline>
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
@@ -194,7 +256,7 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
     const TOPICS = { getting:'Pořízení psa', puppy:'Štěně', training:'Výchova a výcvik', health:'Zdraví', adoption:'Útulky a adopce', city:'Pes ve městě' };
     const REASONS = { spam:'spam', rude:'hrubé', danger:'nebezpečná rada', other:'jiný důvod' };
     const WALK_REASONS = { rude:'nevhodné jméno', fake:'není skutečná', other:'jiný důvod' };
-    const BREEDS = {"small": "Jezevčík", "medium": "Bígl", "large": "Labradorský retrívr", "rescue": "Voříšek z útulku", "border_collie": "Border kolie", "husky": "Sibiřský husky", "chihuahua": "Čivava", "german_shepherd": "Německý ovčák", "golden_retriever": "Zlatý retrívr", "frenchie": "Francouzský buldoček", "jack_russell": "Jack Russell teriér", "yorkshire": "Jorkšírský teriér", "bernese": "Bernský salašnický pes", "pitbull": "Americký pitbulteriér", "australian_shepherd": "Australský ovčák", "poodle": "Pudl", "cavalier": "Kavalír king charles španěl", "pug": "Mops", "rottweiler": "Rotvajler", "corgi": "Velškorgi pembroke", "schnauzer": "Knírač", "pomeranian": "Pomeranian", "dalmatian": "Dalmatin", "shiba": "Šiba inu"};
+    const BREEDS = JSON.parse(document.getElementById('breeds').textContent); // { id: { name, svg } }
     const DAY = 24 * 60 * 60 * 1000;
     const HOUR = 60 * 60 * 1000;
     /** Slib lidem: nahlášení vyřídíme do 24 hodin (pravidla Party, SMECKA_SPEC §12.2). */
@@ -231,6 +293,10 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
     let questions = [];
     let packs = []; // veřejné party
     let walks = null; // veřejné procházky (null = server je neumí nebo se nenačetly)
+    let screen = null; // obrazovka „Všichni“ tak, jak ji dostane telefon cizího člověka
+    let screenOpen = false;
+    let boardKind = 'dogs';
+    const openPreviews = new Set(); // otázky s rozbaleným náhledem (`where:id`)
     let reports = null; // nahlášení v partách (null = server je neumí nebo se nenačetla)
     let bans = null; // zablokované účty (null = server je neumí nebo se nenačetly)
     let showResolved = false;
@@ -282,8 +348,10 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
     const reopened = (r) => r.newReports < r.reportCount;
     const waitSince = (r) => (reopened(r) ? r.lastAt : r.firstAt) || r.lastAt || Date.now();
     const activeBan = (uid) => !!uid && !!bans && bans.some((b) => b.uid === uid && b.active);
-    /** Přezdívka účtu z nahlášení (zákaz sám přezdívku nenese). */
+    /** Přezdívka účtu z veřejné procházky nebo z nahlášení (zákaz ani otázka přezdívku z party nenesou). */
     const nickOf = (uid) => {
+      const w = (walks || []).find((x) => x.uid === uid && x.author && x.author.nick);
+      if (w) return w.author.nick;
       const r = (reports || []).find((x) => x.targetUid === uid && x.snapshot && x.snapshot.nick);
       return r ? r.snapshot.nick : null;
     };
@@ -340,6 +408,219 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
      */
     const keepHiddenButton = (payload) => el('button', { class: 'sm', onclick: () => act({ action: 'aiReviewed', ...payload }, 'Zůstává skryté, nahlášení uzavřené') }, 'Souhlasím, nechat skryté');
 
+    // ── Podrobnosti a náhled v aplikaci ──
+    const breedName = (id) => BREEDS[id]?.name || null;
+    /** SVG z vlastních konstant (nikdy z textu od lidí). */
+    function svg(html, size) {
+      const t = document.createElement('template');
+      t.innerHTML = html;
+      const n = t.content.firstElementChild;
+      n.setAttribute('width', size); n.setAttribute('height', size); n.setAttribute('aria-hidden', 'true');
+      return n;
+    }
+    const PAW = '<svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="5.5" cy="11.2" rx="2" ry="2.7"/><ellipse cx="9.6" cy="7" rx="2.2" ry="3"/><ellipse cx="14.4" cy="7" rx="2.2" ry="3"/><ellipse cx="18.5" cy="11.2" rx="2" ry="2.7"/><path d="M12 12.3 C8.1 12.3 5.9 14.9 6.5 17.6 C7 19.9 9.4 21.6 12 21.6 C14.6 21.6 17 19.9 17.5 17.6 C18.1 14.9 15.9 12.3 12 12.3 Z"/></svg>';
+    const line = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+    const ICON = {
+      paw: PAW,
+      target: line('<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>'),
+      award: line('<path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/>'),
+      shield: line('<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>'),
+      heart: line('<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>'),
+      vet: line('<path d="M11 2v2"/><path d="M5 2v2"/><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/>'),
+      crown: line('<path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/>'),
+    };
+    const dec = (v, digits) => v.toFixed(digits).replace('.', ',');
+    /** Vzdálenost a doba jako v aplikaci (walkDiary.ts): pod 1 km na setiny, bez metrů „Nezměřena“. */
+    const appKm = (sec, m) => sec >= 60 && Math.round(m) <= 0 ? 'Nezměřena' : `${dec(m / 1000, m < 1000 ? 2 : 1)}\u00a0km`;
+    const appMin = (sec) => {
+      const n = Math.round(sec / 60) || (sec > 0 ? 1 : 0);
+      return n < 60 ? `${n} min` : `${Math.floor(n / 60)} h ${String(n % 60).padStart(2, '0')} min`;
+    };
+    const appDay = (w) => {
+      if (w.daysAgo === 0) return 'dnes';
+      if (w.daysAgo === 1) return 'včera';
+      const [y, m, d] = w.day.split('-').map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric' });
+    };
+    const pvAvatar = (breed, small = false) => {
+      const px = small ? 36 : 44;
+      return el('div', { class: 'pv-ava' + (small ? ' s' : '') }, BREEDS[breed] ? svg(BREEDS[breed].svg, Math.round(px * 0.86)) : svg(PAW, Math.round(px * 0.5)));
+    };
+    const pvGoal = () => el('span', { class: 'pv-goal' }, svg(ICON.target, 14), 'Denní cíl splněný');
+    const pvPaws = (n) => el('span', { class: 'pv-pill' }, svg(PAW, 18), String(n));
+
+    /** Karta procházky ve „Všichni“ (PublicWalkCard). */
+    function pvPublicWalk(w) {
+      return el('div', { class: 'pv-card' },
+        el('div', { class: 'pv-row' }, pvAvatar(w.breed),
+          el('div', { class: 'pv-grow' },
+            el('span', { class: 'pv-t' }, w.dog || 'Pes beze jména'),
+            ...[breedName(w.breed), w.pack].filter(Boolean).map((m) => el('span', { class: 'pv-m pv-one' }, m))),
+          el('span', { class: 'pv-m pv-when' }, appDay(w))),
+        el('div', { class: 'pv-stats' },
+          el('span', { class: 'pv-big' }, appKm(w.minutes * 60, w.distanceM)),
+          el('span', { class: 'pv-mid' }, appMin(w.minutes * 60)),
+          w.goalMet ? pvGoal() : null),
+        el('div', { class: 'pv-foot' }, pvPaws(w.pawCount), el('span', { class: 'pv-link' }, 'Nahlásit nebo zablokovat')));
+    }
+
+    /** Žebříček týdne (PublicBoard): první desítka psů nebo part. */
+    function pvBoard(h) {
+      const day = (iso) => { const [, m, d] = iso.split('-').map(Number); return `${d}. ${m}.`; };
+      const dogs = boardKind === 'dogs';
+      const rows = dogs
+        ? h.dogs.map((d) => el('div', { class: 'pv-line' }, el('span', { class: 'pv-rank' }, `${d.rank}.`), pvAvatar(d.breed, true),
+          el('div', { class: 'pv-grow' }, el('b', {}, d.dog || 'Pes beze jména'),
+            ...[d.pack, d.streak >= 2 ? `dny v řadě: ${d.streak}` : null].filter(Boolean).map((m) => el('span', { class: 'pv-m pv-one' }, m))),
+          d.rank === 1 ? el('span', { style: 'color:#E8B84B' }, svg(ICON.crown, 18)) : null, el('b', {}, `${d.days} ze 7`)))
+        : h.packs.map((p) => el('div', { class: 'pv-line' }, el('span', { class: 'pv-rank' }, `${p.rank}.`),
+          el('div', { class: 'pv-grow' }, el('b', {}, p.name), el('span', { class: 'pv-m' }, `Psi: ${p.dogs}`)),
+          el('b', {}, `${dec(p.avg, p.avg % 1 ? 1 : 0)} ze 7`)));
+      const seg = (k, label) => el('button', { class: boardKind === k ? 'on' : '', onclick: () => { boardKind = k; render(); } }, label);
+      return el('div', { class: 'pv-card' },
+        el('div', {}, el('div', { style: 'font-size:17px;font-weight:700' }, 'Žebříček týdne'),
+          h.week?.start ? el('div', { class: 'pv-m' }, `Týden ${day(h.week.start)}–${day(h.week.end)} · počítá se do neděle`) : null),
+        el('div', { class: 'pv-seg' }, seg('dogs', 'Psi'), seg('packs', 'Party')),
+        rows.length ? el('div', {}, ...rows) : el('div', { class: 'pv-m', style: 'font-size:15px' }, dogs
+          ? 'Tenhle týden zatím nikdo nevede. Ukaž procházku všem a můžeš to být ty.' : 'Zatím tu žádná parta není. Partu zveřejní ten, kdo ji spravuje.'));
+    }
+
+    const pvPhone = (title, ...kids) => el('div', { class: 'pv pv-phone' }, el('div', { class: 'pv-bar' }, title), el('div', { class: 'pv-scroll' }, ...kids));
+
+    /** Celá část „Všichni“ (PublicSection). */
+    const pvScreen = (h) => pvPhone('Parta',
+      el('p', { class: 'pv-intro' }, 'Procházky psů z celého Trypup. Svou přidáš po návratu: klepni na Ukázat partě a vyber Všichni.'),
+      pvBoard(h),
+      el('div', { class: 'pv-h' }, 'Procházky všech'),
+      h.walks.length ? el('div', { class: 'pv-list' }, ...h.walks.map(pvPublicWalk))
+        : el('div', { class: 'pv-m', style: 'font-size:15px' }, 'Zatím tu žádná procházka není. Ta první může být tvoje.'));
+
+    /** Obrys trasy v rámečku 0–1000 (WalkShape, shapePolyline): jen tvar, bez mapy a měřítka. */
+    function pvShape(shape) {
+      if (!Array.isArray(shape) || shape.length < 4 || shape.length % 2 || !shape.every(Number.isFinite)) return null;
+      const pts = [];
+      for (let i = 0; i < shape.length; i += 2) pts.push(`${(5 + shape[i] * 0.086).toFixed(1)},${(5 + shape[i + 1] * 0.086).toFixed(1)}`);
+      return svg(`<svg viewBox="0 0 96 96"><polyline points="${pts.join(' ')}" fill="none" stroke="#3E7C8C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>`, 96);
+    }
+
+    /** Karta procházky v partě (PackWalkCard) očima jiného člena. */
+    function pvPackWalk(w) {
+      const at = new Date(w.startedAt);
+      const when = `${at.toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric' })} · ${at.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' })}`;
+      return el('div', { class: 'pv-card' },
+        el('div', { class: 'pv-grow' }, el('span', { class: 'pv-t' }, [w.nick || 'Skrytý člen', w.dog].filter(Boolean).join(' · ')), el('span', { class: 'pv-m' }, when)),
+        el('div', { class: 'pv-row', style: 'gap:16px' }, pvShape(w.shape),
+          el('div', { class: 'pv-col' },
+            el('span', { class: 'pv-big' }, appKm(w.durationSec, w.distanceM)),
+            el('span', { class: 'pv-mid' }, appMin(w.durationSec)),
+            w.mode === 'trial' && w.goalMet ? pvGoal() : null,
+            w.mode === 'owner' ? el('span', { class: 'pv-m' }, 'Pes doma') : null,
+            w.short ? el('span', { class: 'pv-warn' }, 'Nepočítá se do cíle') : null)),
+        el('div', { class: 'pv-foot' }, pvPaws(w.pawCount), el('span', { class: 'pv-link' }, 'Nahlásit nebo zablokovat')));
+    }
+
+    /** Detail otázky (app/smecka/question/[id]). Koncepty jsou navíc, čárkovaně: lidé je nevidí. */
+    function pvQuestion(q) {
+      const answers = q.answers.filter((a) => a.status !== 'hidden');
+      const card = (a) => {
+        const expert = a.role === 'expert';
+        const name = expert ? [a.name, a.credential].filter(Boolean).join(', ') : (a.name && a.name !== 'Tým Trypup' ? a.name : '');
+        const art = a.articleId ? ARTICLES.find(([id]) => id === a.articleId)?.[1] : null;
+        const box = el('div', { class: 'pv-card' + (a.best ? ' pv-best' : '') + (a.status === 'draft' ? ' pv-draft' : ''), style: 'gap:8px' },
+          a.best ? el('div', { class: 'pv-role', style: 'color:#AE4724' }, svg(ICON.award, 16), 'Nejlepší odpověď') : null,
+          el('div', { class: 'pv-role' }, svg(expert ? ICON.shield : PAW, 16), expert ? 'Ověřený odborník' : 'Tým Trypup'),
+          name ? el('div', { class: 'pv-m' }, name) : null,
+          el('div', { class: 'pv-body' }, a.body),
+          art ? el('div', { class: 'pv-go' }, 'Přečíst článek: ' + art.replace(/ \(Premium\)$/, '')) : null,
+          el('div', { class: 'pv-foot' },
+            el('span', { class: 'pv-pill', style: 'font-weight:600' }, svg(ICON.heart, 16), a.helpedCount ? `Pomohlo (${a.helpedCount})` : 'Pomohlo'),
+            el('span', { class: 'pv-link', style: 'color:#74686E' }, 'Nahlásit odpověď')));
+        return a.status === 'draft' ? el('div', {}, el('div', { class: 'pv-warn' }, 'Koncept: lidé ho uvidí, až ho zveřejníš.'), box) : box;
+      };
+      return pvPhone('Otázka',
+        el('div', { class: 'pv-card', style: 'gap:8px' },
+          el('div', { class: 'pv-topic' }, TOPICS[q.topic] || q.topic),
+          el('div', { class: 'pv-q' }, q.title),
+          q.body ? el('div', { class: 'pv-body', style: 'color:#6E6268' }, q.body) : null,
+          el('div', { class: 'pv-m' }, `${q.nick || 'bez jména'} · ${q.mode === 'owner' ? 'Pes doma' : 'Pes na zkoušku'}`)),
+        q.topic === 'health' ? el('div', { class: 'pv-health' }, svg(ICON.vet, 20),
+          el('div', {}, 'Obecná rada, ne diagnóza. Při akutních potížích volej veterináře.', el('div', { class: 'pv-go', style: 'margin-top:10px' }, 'První pomoc'))) : null,
+        el('div', { class: 'pv-h', style: 'margin-top:16px' }, 'Odpovědi'),
+        answers.length ? el('div', { class: 'pv-list' }, ...answers.map(card))
+          : el('div', { class: 'pv-card pv-m' }, 'Zatím bez odpovědi. Přidá ji tým Trypup nebo ověřený odborník.'),
+        el('div', { class: 'pv-m', style: 'margin-top:20px;line-height:30px;text-decoration:underline' }, 'Nahlásit otázku', el('br'), 'Zablokovat tento účet'));
+    }
+
+    /** Seznam podrobností: [popisek, hodnota]; prázdné řádky vynechá. */
+    const details = (rows) => el('dl', { class: 'pv-dl' }, ...rows.filter((r) => r && r[1] != null && r[1] !== '')
+      .flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, ...(Array.isArray(v) ? v : [v]))]));
+    const uidRow = (text) => [el('span', { class: 'uid' }, text), el('button', { class: 'pv-copy', onclick: () => navigator.clipboard.writeText(text).then(() => toast('Zkopírováno'), () => toast('Zkopírovat se nepovedlo', true)) }, 'Kopírovat')];
+    const split = (caption, preview, rows) => el('div', { class: 'pv-split' },
+      el('div', {}, el('p', { class: 'pv-cap' }, caption), el('div', { class: 'pv' }, preview)),
+      el('div', {}, el('p', { class: 'pv-cap' }, 'Podrobnosti (vidíš jen ty)'), details(rows)));
+    const exact = (ms) => ms ? new Date(ms).toLocaleString('cs-CZ', { weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : null;
+    const exactDur = (sec) => `${Math.floor(sec / 60)} min ${Math.round(sec % 60)} s`;
+    const exactKm = (sec, m) => sec >= 60 && Math.round(m) <= 0 ? 'nezměřená' : `${Math.round(m).toLocaleString('cs-CZ')} m`;
+    const speed = (sec, m) => sec > 0 && m > 0 ? `${dec((m / sec) * 3.6, 1)} km/h` : null;
+
+    /** Podrobnosti veřejné procházky a jejího autora. */
+    function walkDetails(w) {
+      const a = w.author || {};
+      const all = (walks || []).filter((x) => x.uid === w.uid);
+      const after = w.createdAt ? w.createdAt - (w.startedAt + w.durationSec * 1000) : 0;
+      return [
+        ['Začátek', exact(w.startedAt)],
+        ['Délka', exactDur(w.durationSec)],
+        ['Vzdálenost', exactKm(w.durationSec, w.distanceM)],
+        ['Průměrná rychlost', speed(w.durationSec, w.distanceM)],
+        ['Denní cíl', w.goalMin ? `${w.goalMin} min, ${w.goalMet ? 'splněný' : 'nesplněný'}` : null],
+        ['Ukázaná všem', w.createdAt ? `${exact(w.createdAt)}${after > 60000 ? ` (${dur(after)} po procházce)` : ''}` : null],
+        ['Tlapky', String(w.pawCount)],
+        ['Nahlášení', w.reportCount ? `${w.reportCount}×, naposledy ${exact(w.reportedAt)}${w.newReports >= w.reportCount ? '' : w.newReports ? `, od posledního rozhodnutí nově ${w.newReports}×` : ', všechna vyřízená'}` : 'žádné'],
+        ['Přezdívka v partě', a.nick ? a.nick + (a.nickHidden ? ' (ostatním skrytá)' : '') : w.author ? 'není v partě' : null],
+        ['Parta', a.pack ? `${a.pack.name || 'bez názvu'} · ${a.pack.public ? 'veřejná' : 'soukromá, název lidé nevidí'} · členové: ${a.pack.members}${a.pack.owner ? ' · spravuje ji' : ''}` : null],
+        ['Autor tento týden', a.week ? `procházky: ${a.week.walks} · splněné dny: ${a.week.days} ze 7${a.week.streak ? ` · dny v řadě: ${a.week.streak}` : ''}` : null],
+        ['Autor celkem', `ukázané procházky: ${all.length} · z toho nahlášené: ${all.filter((x) => x.reportCount).length}`],
+        ['Souhlas s pravidly', exact(a.rulesAt)],
+        ['Účet (UID)', uidRow(w.uid)],
+        ['ID procházky', uidRow(w.id)],
+      ];
+    }
+    /** Proč procházku lidé (ne)vidí: [štítek, druh, popisek náhledu]. */
+    function walkSeen(w) {
+      if (w.withdrawn) return [null, '', 'Autor ji stáhl, nikdo ji nevidí. Vypadala takhle:'];
+      if (w.hidden) return [null, '', 'Teď je skrytá, nikdo cizí ji nevidí. Vypadala takhle:'];
+      if (activeBan(w.uid)) return ['účet zablokovaný, ostatní ji nevidí', 'err', 'Ostatní ji nevidí. Vypadala takhle:'];
+      if (screen && !screen.walks.some((x) => x.id === w.id)) return ['v přehledu už není, vytlačily ji novější', '', 'V přehledu už není. Vypadala takhle:'];
+      return ['vidí ji všichni', 'ok', 'Takhle ji vidí lidé v aplikaci'];
+    }
+
+    const LANGS = { cs: 'čeština', sk: 'slovenština' };
+    const AI_CHECKS = { ok: 'v pořádku', flag: 'zadržená', error: 'výpadek, AI ji neviděla', skipped: 'denní strop, AI ji neviděla' };
+    /** Podrobnosti otázky a jejího autora. */
+    function questionDetails(q) {
+      const own = questions.filter((x) => x.uid === q.uid);
+      const w = (walks || []).find((x) => x.uid === q.uid && x.author);
+      return [
+        ['Položená', exact(q.createdAt)],
+        ['Upravená autorem', exact(q.editedAt)],
+        ['Poslední aktivita', q.activityAt && q.activityAt !== q.createdAt ? exact(q.activityAt) : null],
+        ['Téma', TOPICS[q.topic] || q.topic],
+        ['Jazyk', q.lang ? LANGS[q.lang] || q.lang : 'čeština'],
+        ['Autor má', q.mode === 'owner' ? 'psa doma' : 'psa na zkoušku'],
+        ['Věk autora', q.under16 ? 'pod 16 let' : '16 a víc'],
+        ['Kontrola AI', q.aiCheck ? AI_CHECKS[q.aiCheck] || q.aiCheck : null],
+        ['Odpovědi', `zveřejněné: ${published(q).length} · koncepty: ${drafts(q).length} · Pomohlo: ${q.answers.reduce((n, a) => n + a.helpedCount, 0)}`],
+        ['Nahlášení', q.reportCount ? `${q.reportCount}× (${reasonsText(q.reportReasons)}), naposledy ${exact(q.reportedAt)}` : 'žádné'],
+        ['Jméno u otázky', (q.nick || 'bez jména') + (q.nickOrig ? ` (původně „${q.nickOrig}“)` : '')],
+        ['Přezdívka v partě', nickOf(q.uid)],
+        ['Parta', w?.author.pack ? w.author.pack.name || 'bez názvu' : null],
+        ['Otázky z účtu', String(own.length)],
+        ['Účet (UID)', uidRow(q.uid)],
+        ['ID otázky', uidRow(q.id)],
+      ];
+    }
+
     const published = (q) => q.answers.filter((a) => a.status === 'published');
     const drafts = (q) => q.answers.filter((a) => a.status === 'draft');
     const reported = (q) => q.status === 'hidden' || q.reportCount > 0 || q.answers.some((a) => a.reportCount > 0 || a.hiddenReason);
@@ -381,6 +662,7 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
         if (auto && busy()) return;
         walks = Array.isArray(w?.walks) ? w.walks : null;
         packs = Array.isArray(w?.packs) ? w.packs : [];
+        screen = w?.screen || null;
         reports = Array.isArray(pr?.reports) ? pr.reports : null;
         bans = Array.isArray(bn?.bans) ? bn.bans : null;
         questions = Array.isArray(r?.questions) ? r.questions : [];
@@ -615,8 +897,13 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
           q.status !== 'published'
             ? el('button', { class: 'ghost sm', onclick: () => act({ action: 'publish', id: q.id }, 'Otázka zveřejněná') }, 'Zveřejnit otázku')
             : el('button', { class: 'ghost sm', onclick: () => act({ action: 'hide', id: q.id }, 'Otázka skrytá') }, 'Skrýt otázku'),
+          el('button', { class: 'ghost sm', onclick: () => { const k = `${where}:${q.id}`; if (!openPreviews.delete(k)) openPreviews.add(k); render(); } },
+            openPreviews.has(`${where}:${q.id}`) ? 'Skrýt náhled' : 'Podrobnosti a náhled'),
           el('button', { class: 'danger sm', onclick: () => { if (confirm('Smazat otázku i s odpověďmi? Nejde to vrátit.')) act({ action: 'delete', id: q.id }, 'Otázka smazaná'); } }, 'Smazat otázku')),
         isNew ? answerForm(q, null) : null,
+        openPreviews.has(`${where}:${q.id}`) ? el('div', { class: 'pv-split' },
+          el('div', {}, el('p', { class: 'pv-cap' }, q.status === 'published' ? 'Takhle ji vidí lidé v aplikaci' : 'Lidé ji teď nevidí. Po zveřejnění bude vypadat takhle:'), pvQuestion(q)),
+          el('div', {}, el('p', { class: 'pv-cap' }, 'Podrobnosti (vidíš jen ty)'), details(questionDetails(q)))) : null,
         ...q.answers.map((a) => answerView(q, a, where)),
       );
     }
@@ -630,17 +917,21 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
       const open = w.newReports > 0;
       const waits = aiWaits(w.ai, open);
       const hiddenText = w.hiddenReason === 'admin' ? 'skrytá v administraci' : w.hiddenReason === 'ai' ? 'skrytá AI po nahlášení' : 'skrytá po nahlášení';
+      const [seen, seenKind, caption] = walkSeen(w);
       return el('section', { class: 'card' },
         el('div', { class: 'chips' },
           where === 'triage' ? chip(AREA_LABEL.public) : null,
-          w.hidden ? chip(hiddenText, 'err') : w.withdrawn ? null : chip('vidí ji všichni', 'ok'),
+          w.hidden ? chip(hiddenText, 'err') : seen ? chip(seen, seenKind) : null,
           w.withdrawn ? chip('autor ji stáhl, nikdo ji nevidí') : null,
           chip(w.mode === 'owner' ? 'Pes doma' : 'na zkoušku'),
           w.reportCount ? chip(`nahlášeno ${w.reportCount}×${reasons ? ` (${reasons})` : ''}`, 'err') : null),
         w.ai ? aiView(w.ai, { waits, hidden: w.hidden, reportedAt: w.reportedAt }) : null,
-        el('div', { class: 'qtitle' }, w.dog || 'pes bez jména'),
-        el('div', {}, [BREEDS[w.breed], `${km} km`, `${Math.round(w.durationSec / 60)} min`, `tlapky: ${w.pawCount}`].filter(Boolean).join(' · ')),
-        el('div', { class: 'muted', style: 'margin-top:6px' }, `${fmt(w.startedAt)} · `, el('span', { class: 'uid' }, w.uid)),
+        // Bez `app` (starší server) jen souhrn, jako dřív.
+        ...(w.app ? [split(caption, pvPublicWalk(w.app), walkDetails(w))] : [
+          el('div', { class: 'qtitle' }, w.dog || 'pes bez jména'),
+          el('div', {}, [breedName(w.breed), `${km} km`, `${Math.round(w.durationSec / 60)} min`, `tlapky: ${w.pawCount}`].filter(Boolean).join(' · ')),
+          el('div', { class: 'muted', style: 'margin-top:6px' }, `${fmt(w.startedAt)} · `, el('span', { class: 'uid' }, w.uid)),
+        ]),
         el('div', { class: 'actions' },
           aiAgree(w.ai, open) ? agreeButton({ area: 'public', id: w.id }) : null,
           // Předáno zakladateli a AI ji skryla: nechat skrytou a uzavřít nahlášení.
@@ -663,7 +954,11 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
     function renderWalks() {
       if (!walks) return [el('p', { class: 'msg warn' }, 'Veřejné procházky se nenačetly. Nejspíš ještě nejsou nasazené na serveru.')];
       const list = [...walks].sort((a, b) => walkWaits(b) - walkWaits(a) || b.createdAt - a.createdAt).map((w) => walkView(w));
-      return [...(list.length ? list : [el('p', { class: 'muted' }, 'Zatím nikdo neukázal procházku všem.')]), ...packs.map(packView)];
+      const whole = screen ? el('div', { class: 'actions' },
+        el('button', { class: 'ghost sm', onclick: () => { screenOpen = !screenOpen; render(); } }, screenOpen ? 'Skrýt celou obrazovku' : 'Celá obrazovka v aplikaci')) : null;
+      return [...[el('p', { class: 'muted' }, 'Procházky ukázané jen partě tu nejsou: slibujeme, že je i s fotkami vidí jen členové. Objeví se v Nahlášení v partách, když je někdo nahlásí.'),
+        whole, screen && screenOpen ? el('div', { style: 'margin-top:14px' }, el('p', { class: 'pv-cap' }, 'Parta → Všichni, jak ji vidí člověk, který sám nic neukázal'), pvScreen(screen)) : null].filter(Boolean),
+        ...(list.length ? list : [el('p', { class: 'muted' }, 'Zatím nikdo neukázal procházku všem.')]), ...packs.map(packView)];
     }
 
     /** Co nahlašující viděli (snapshot ze serveru, nikdy poloha ani obrys trasy). */
@@ -797,6 +1092,16 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
         ai ? aiView(ai, { waits, hidden: hidden || softHidden, reportedAt: r.lastAt }) : null,
         gone ? el('div', { class: 'muted' }, 'Autor obsah smazal nebo z party odešel. Vyřízeno samo, bez AI.') : null,
         reasons ? el('div', {}, 'Důvody: ' + reasons) : null,
+        r.app ? split(hidden || softHidden || r.app.hiddenNow ? 'Parta ji teď nevidí. Vypadala takhle:' : 'Takhle procházku vidí členové party', pvPackWalk(r.app), [
+          ['Začátek', exact(r.app.startedAt)],
+          ['Délka', exactDur(r.app.durationSec)],
+          ['Vzdálenost', exactKm(r.app.durationSec, r.app.distanceM)],
+          ['Průměrná rychlost', speed(r.app.durationSec, r.app.distanceM)],
+          ['Ukázaná partě', exact(r.app.createdAt)],
+          ['Obrys trasy', r.app.shape ? 'ano, jen tvar bez polohy' : 'bez obrysu'],
+          ['Fotky', `${r.app.photoCount}${r.app.photoCount && r.kind !== 'photo' ? ' (vidí je jen parta, ukáže se jen nahlášená)' : ''}`],
+          ['ID procházky', uidRow(r.walkId)],
+        ]) : null,
         snapView(r),
         r.kind === 'photo' ? photoBox(r) : null,
         el('div', { class: 'muted', style: 'margin-top:8px' }, `${packWhere} · `, el('span', { class: 'uid' }, r.packId || '')),
@@ -853,7 +1158,7 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
           b.active ? chip('platí', 'err') : chip('vypršelo'),
           chip(b.until ? 'do ' + fmtDate(b.until) : 'natrvalo')),
         el('div', { class: 'pr-uid' }, b.uid),
-        nick ? el('div', { class: 'muted' }, 'Přezdívka z nahlášení: ' + nick) : null,
+        nick ? el('div', { class: 'muted' }, 'Přezdívka v partě: ' + nick) : null,
         el('div', { style: 'margin-top:6px' }, b.reason ? 'Důvod: ' + b.reason : el('span', { class: 'muted' }, 'Bez důvodu')),
         el('div', { class: 'muted' }, `zablokováno ${fmtDate(b.at)}${b.by ? ' · ' + b.by : ''}`),
         el('div', { class: 'actions' }, el('button', { class: 'ghost sm', onclick: () => {
