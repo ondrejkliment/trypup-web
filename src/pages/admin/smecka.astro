@@ -178,6 +178,9 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
     }
     /* Nahlášení v partách a zablokované účty (prefix pr-, kreslí se skriptem). */
     .pr-snap { border-left:3px solid var(--line); padding:4px 0 4px 12px; margin:10px 0 4px; line-height:1.5; }
+    .why-card { background:#FBF0D2; border:1px solid #F0DDA0; border-radius:12px; padding:10px 12px; margin:6px 0 4px; max-width:420px; font-size:14px; line-height:20px; color:#2E2529; white-space:pre-line; overflow-wrap:anywhere; }
+    .why-card .why-t { font-weight:700; }
+    .why-card .why-link { font-weight:700; color:#AE4724; margin-top:6px; }
     .pr-photo { margin-top:10px; }
     .pr-photo img { display:block; max-width:240px; max-height:240px; border-radius:10px; border:1px solid var(--line); margin-bottom:8px; }
     .pr-photo img.full { max-width:100%; max-height:none; }
@@ -328,6 +331,17 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
     const AI_RULES = {
       offensive: 'urážlivé', vulgar: 'vulgární', sexual: 'sexuální', violence: 'násilí', harassment: 'obtěžování',
       spam: 'spam', personal_data: 'osobní údaje', impersonation: 'vydávání se za někoho', cruelty: 'týrání zvířat', other: 'jiné',
+    };
+    /** Důvody, které uvidí autor fotky (kódy functions/reportTriage.js WHY_CODES, znění jako v aplikaci). */
+    const WHY = {
+      offensive: 'urážlivý obsah', vulgar: 'vulgární obsah', sexual: 'sexuální obsah', violence: 'násilí', harassment: 'obtěžování',
+      spam: 'reklama nebo spam', personal_data: 'osobní údaje někoho jiného', impersonation: 'vydávání se za někoho jiného',
+      cruelty: 'týrání zvířat', other: 'porušení Pravidel Party',
+    };
+    const WHY_MAX = 300;
+    const APP_LANGS = {
+      cs: 'česky', sk: 'slovensky', en: 'anglicky', pl: 'polsky', de: 'německy', es: 'španělsky', fr: 'francouzsky', it: 'italsky',
+      nl: 'nizozemsky', pt: 'portugalsky', uk: 'ukrajinsky', bg: 'bulharsky', ja: 'japonsky',
     };
     const AREA_LABEL = { pack: 'Parta', poradna: 'Poradna', public: 'Všichni' };
 
@@ -495,7 +509,7 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
      * beze změny, platí data ze serveru). Přežije překreslení i změnu záložky. Odpovědi se navíc
      * ukládají do prohlížeče (každá zvlášť), takže je nevezme ani zavřené okno nebo telefon, který
      * stránku mezitím zahodil.
-     * Klíče: answer:{otázka}:{odpověď | nova}, nick:{otázka}, ban:{karta}, ban:new.
+     * Klíče: answer:{otázka}:{odpověď | nova}, nick:{otázka}, ban:{karta}, ban:new, why:{nahlášení fotky}.
      */
     const forms = new Map([['ban:new', { v: null }]]);
     const DRAFT = 'trypup.parta.text.';
@@ -1434,6 +1448,56 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
       } });
     }
 
+    // ── Vysvětlení autorovi fotky (server `photoNow`, SMECKA_SPEC §12.13) ──
+    /** Co autor čte v aplikaci u své procházky (PhotoWhyNotes); `why` null = ještě se posuzuje. */
+    function whyLines(why, gone) {
+      if (!why) return ['Fotka je skrytá, vidíš ji jen ty.', 'Někdo ji nahlásil a ještě ji posuzujeme.'];
+      return [
+        gone ? 'Tvoji fotku jsme odebrali.' : 'Fotka je skrytá, vidíš ji jen ty.',
+        why.text && why.code === 'other' ? null : `Důvod: ${WHY[why.code] || WHY.other}.`,
+        why.text || null,
+        `Po nahlášení ${why.ai ? 'rozhodla automatická kontrola' : 'rozhodl tým Trypup'}.`,
+        'Nesouhlasíš? Posoudíme to znovu.',
+      ].filter(Boolean);
+    }
+    const whyCard = (why, gone) => el('div', { class: 'why-card' }, ...whyLines(why, gone).map((x, i) => el('div', i ? {} : { class: 'why-t' }, x)), el('div', { class: 'why-link' }, 'Napsat nám'));
+    const authorSees = (caption, why, gone) => el('div', { class: 'pr-snap' }, el('div', { class: 'muted' }, caption), whyCard(why, gone));
+
+    /** Důvod z výběru nebo vlastní text; skrýt (dá se vrátit), nebo smazat. Obojí řekne autorovi proč. */
+    function whyFormView(key, r, { hidden, onCancel }) {
+      const wrap = el('div', { class: 'form' });
+      const code = el('select', {}, ...Object.entries(WHY).map(([k, v]) => el('option', { value: k }, v.charAt(0).toUpperCase() + v.slice(1))));
+      const text = el('textarea', { rows: '3', maxlength: String(WHY_MAX), placeholder: 'Třeba: Na fotce je vidět SPZ. Ořízni ji a přidej znovu.' });
+      const preview = el('div', {});
+      const read = () => ({ code: code.value, text: text.value });
+      const why = () => ({ code: code.value, text: text.value.trim() });
+      const draw = () => preview.replaceChildren(whyCard(why(), false));
+      const told = r.photoNow.why;
+      // Předvyplnit: co už autor ví, jinak kategorie AI, jinak nejčastější důvod nahlášení.
+      const top = Object.entries(r.reasons || {}).sort((a, b) => b[1] - a[1])[0]?.[0];
+      const guess = WHY[r.ai?.rule] ? r.ai.rule : { rude: 'offensive', harass: 'harassment', spam: 'spam' }[top] || 'other';
+      bindForm(key, wrap, {
+        base: { code: told?.code || guess, text: told?.text || '' }, read,
+        write: (v) => { code.value = v.code; text.value = v.text; draw(); },
+      });
+      for (const ev of ['input', 'change']) wrap.addEventListener(ev, draw);
+      const msg = el('p', { class: 'msg' });
+      const failed = (m) => { msg.className = 'msg err'; msg.textContent = m; };
+      const send = (extra, ok) => act({ action: 'packReportResolve', id: r.id, why: why(), ...extra }, ok, { saved: () => closeForm(key), failed });
+      const lang = r.authorLang && r.authorLang !== 'cs' && r.authorLang !== 'sk' ? APP_LANGS[r.authorLang] : null;
+      wrap.append(
+        el('label', { class: 'f' }, 'Důvod, který uvidí autor'), code,
+        el('label', { class: 'f' }, 'Vlastní text (nepovinný)'), text,
+        lang ? el('p', { class: 'muted' }, el('b', {}, `Autor má aplikaci ${lang}. `), 'Vybraný důvod se mu ukáže přeložený, vlastní text tak, jak ho napíšeš.') : '',
+        el('p', { class: 'muted', style: 'margin-bottom:0' }, 'Autor uvidí u své procházky:'), preview, msg,
+        el('div', { class: 'actions' },
+          btn(!hidden ? 'Skrýt a vysvětlit' : told ? 'Uložit vysvětlení' : 'Nechat skrytou a vysvětlit', () => send({ hide: true }, 'Fotka je skrytá, autor ví proč'), ''),
+          btn('Zrušit', onCancel, 'ghost')),
+        el('div', { class: 'actions hard' },
+          btn('Smazat natrvalo a vysvětlit', () => { if (confirm('Smazat fotku natrvalo?\n\nNejde to vrátit. Autorovi zůstane u procházky vysvětlení.')) return send({ remove: true }, 'Fotka smazaná, autor ví proč'); }, 'danger')));
+      return wrap;
+    }
+
     function reportView(r) {
       const open = r.status === 'open';
       const waited = Date.now() - waitSince(r);
@@ -1450,10 +1514,14 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
       // Správce mezitím partu přejmenoval: nový název nikdo nenahlásil.
       const renamed = r.kind === 'pack' && r.packName !== null && !!wasName && r.packName !== wasName && !neutral;
       // Je obsah teď skrytý? U procházky a názvu party to víme od serveru, po zákazu účtu u ostatních ne (null).
-      const known = r.kind === 'pack' ? neutral : r.kind === 'walk' && r.app && typeof r.app.hiddenNow === 'boolean' ? r.app.hiddenNow : null;
+      const ph = r.photoNow || null; // jen fotka; starší server ho neposílá
+      const known = ph ? ph.hidden : r.kind === 'pack' ? neutral : r.kind === 'walk' && r.app && typeof r.app.hiddenNow === 'boolean' ? r.app.hiddenNow : null;
       const hidden = known ?? (open ? (!!AUTO_HIDE[r.kind] && r.newReports >= HIDE_AFTER) || aiHidden : softHidden ? true : r.resolution === 'banned' ? null : false);
       // Už tam není co skrýt ani smazat: parta zanikla, procházka zmizela, nebo ho nahlášení smazalo.
-      const lost = gone || r.packName === null || (AUTO_HIDE[r.kind] && r.walkId && r.app === null) || (!open && r.resolution === 'removed') || renamed;
+      const lost = gone || r.packName === null || (AUTO_HIDE[r.kind] && r.walkId && r.app === null) || (!open && r.resolution === 'removed') || renamed || !!(ph && ph.gone);
+      const whyKey = 'why:' + r.id;
+      const whyOpen = !!ph && !lost && forms.has(whyKey);
+      const askWhy = () => { openForm(whyKey); render(); };
       const reasons = packReasonsText(r.reasons);
       const banKey = 'ban:' + r.id;
       const resolve = (remove, okText) => act({ action: 'packReportResolve', id: r.id, remove }, okText);
@@ -1476,7 +1544,7 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
         ai ? aiView(ai, { waits, hidden: !!hidden, reportedAt: r.lastAt }) : null,
         gone ? el('div', { class: 'muted' }, 'Autor obsah smazal nebo z party odešel. Vyřízeno samo, bez AI.') : null,
         reasons ? el('div', {}, 'Důvody: ' + reasons) : null,
-        r.app ? split(hidden || banned ? 'Parta ji teď nevidí. Vypadala takhle:' : 'Takhle procházku vidí členové party', pvPackWalk(r.app), [
+        r.app ? split((ph ? r.app.hiddenNow : hidden) || banned ? 'Parta ji teď nevidí. Vypadala takhle:' : 'Takhle procházku vidí členové party', pvPackWalk(r.app), [
           ['Začátek', exact(r.app.startedAt)],
           ['Délka', exactDur(r.app.durationSec)],
           ['Vzdálenost', exactKm(r.app.durationSec, r.app.distanceM)],
@@ -1485,6 +1553,7 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
           ['Obrys trasy', r.app.shape ? 'ano, jen tvar bez polohy' : 'bez obrysu'],
           ['Fotky', `${r.app.photoCount}${r.app.photoCount && r.kind !== 'photo' ? ' (vidí je jen parta, ukáže se jen nahlášená)' : ''}`],
           ['ID procházky', uidRow(r.walkId)],
+          ['ID fotky', r.kind === 'photo' && r.photoId ? [...uidRow(r.photoId), el('span', { class: 'muted' }, ' (autor ho má v předmětu e-mailu, když nesouhlasí)')] : null],
         ]) : null,
         snapView(r),
         r.kind === 'photo' && !lost ? photoBox(r) : null,
@@ -1498,13 +1567,16 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
         !open && r.resolution === 'banned' && !lost ? el('p', { class: 'muted' }, r.kind === 'pack'
           ? (hidden ? 'Vyřízeno zablokováním účtu, název je teď „Parta“.' : 'Vyřízeno zablokováním účtu. Název party tím nezmizel, členové ho vidí dál: skryj ho tady.')
           : `Vyřízeno zablokováním účtu. Po odblokování se obsah ukáže, jen pokud nebyl skrytý; ${banned ? 'smazat ho můžeš hned, vrátit až po odblokování.' : 'tady ho můžeš vrátit nebo smazat.'}`) : null,
+        ph && !whyOpen && (ph.hidden || (ph.gone && ph.why))
+          ? authorSees(ph.gone ? 'Co autor vidí místo fotky' : ph.why ? 'Co autor vidí u fotky' : 'Co autor vidí u fotky (důvod zatím nezná)', ph.why, ph.gone) : null,
         lost && !gone && (open || r.resolution !== 'removed') ? el('p', { class: 'muted' }, `${renamed ? `Parta se už jmenuje jinak („${r.packName}“), nahlášený byl původní název` : 'Obsah už v partě není'}${open ? ', stačí nahlášení uzavřít' : ''}.`) : null,
         ...actions([
           aiAgree(ai, open) ? agreeButton({ area: 'pack', id: r.id }) : null,
           ...(lost ? [open ? btn('Uzavřít', () => resolve(false, 'Nahlášení uzavřené')) : null] : [
             // Skryté a otevřené: nechat skryté (uzavře nahlášení, dá se pak vrátit nebo smazat).
-            open && hidden ? (waits ? keepHiddenButton({ area: 'pack', id: r.id }) : btn('Nechat skryté', () => hideReport(r, KEPT_HIDDEN))) : null,
-            hidden ? null : btn(SOFT_LABEL[r.kind] || 'Skrýt', () => hideReport(r, 'Skryto, dá se vrátit')),
+            ph ? (whyOpen ? null : btn(!hidden ? 'Skrýt a vysvětlit…' : ph.why && !open ? 'Upravit vysvětlení…' : 'Nechat skrytou a vysvětlit…', askWhy))
+              : open && hidden ? (waits ? keepHiddenButton({ area: 'pack', id: r.id }) : btn('Nechat skryté', () => hideReport(r, KEPT_HIDDEN))) : null,
+            hidden || ph ? null : btn(SOFT_LABEL[r.kind] || 'Skrýt', () => hideReport(r, 'Skryto, dá se vrátit')),
             // Obsah zablokovaného účtu ostatní nevidí tak jako tak, vrátit jde až po odblokování.
             (hidden || hidden === null) && (!banned || r.kind === 'pack') ? btn('Vrátit', () => resolve(false, 'Vráceno')) : null,
             open && !hidden ? btn('Ponechat', () => resolve(false, 'Ponecháno, nahlášení uzavřené')) : null,
@@ -1512,9 +1584,11 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
         ], [
           banButton(banKey, r.targetUid, r.kind === 'pack' ? 'Zablokovat účet správce v Partě' : undefined),
           // Skrytý název party už je „Parta“, přejmenovat není co.
-          lost || (r.kind === 'pack' && hidden) ? null
+          lost || whyOpen || (r.kind === 'pack' && hidden) ? null
+            : ph ? btn('Smazat natrvalo…', askWhy, 'danger')
             : btn(hardLabel, () => { if (confirm(`${KINDS[r.kind] || 'Obsah'}: ${hardLabel.charAt(0).toLowerCase()}${hardLabel.slice(1)}?\n\n${REMOVE_TEXT[r.kind] || 'Nejde to vrátit.'}${elsewhere}${r.kind === 'member' && !open && r.snapshot?.nick ? ` Nahlášená přezdívka byla „${r.snapshot.nick}“, mezitím se mohla změnit.` : ''}`)) resolve(true, HARD_DONE[r.kind] || 'Smazáno natrvalo'); }, 'danger'),
         ]),
+        whyOpen ? whyFormView(whyKey, r, { hidden, onCancel: () => { closeForm(whyKey); render(); } }) : null,
         banBox(banKey, r.targetUid, `${KINDS[r.kind] || 'Nahlášení'} v partě${reasons ? ': ' + reasons : ''}`,
           r.kind === 'pack' && !hidden && !lost ? (r.status === 'open' ? 'Nahlášený název party se tím změní na „Parta“, dá se vrátit.' : 'Název party tím nezmizí, skryj ho zvlášť.') : ''));
     }
@@ -1524,7 +1598,7 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
       const open = openReports().sort((a, b) => waitSince(a) - waitSince(b));
       const done = reports.filter((r) => r.status !== 'open');
       return [
-        el('p', { class: 'muted' }, 'Nahlášení ze soukromých part, nejstarší je nahoře. Lidem slibujeme vyřízení do 24 hodin. Tři nová nahlášení skryjí procházku, fotku nebo návrh ještě před tvým rozhodnutím. Každé nahlášení nejdřív posoudí AI: porušení skryje vratně (i přezdívku nebo název party), jinak ho ponechá, sporné skryje a předá tobě.'),
+        el('p', { class: 'muted' }, 'Nahlášení ze soukromých part, nejstarší je nahoře. Lidem slibujeme vyřízení do 24 hodin. Tři nová nahlášení skryjí procházku, fotku nebo návrh ještě před tvým rozhodnutím. Každé nahlášení nejdřív posoudí AI: porušení skryje vratně (i přezdívku nebo název party), jinak ho ponechá, sporné skryje a předá tobě. Autor skryté nebo smazané fotky dostane oznámení a u procházky si přečte důvod.'),
         ...(open.length ? open.map(reportView) : [empty('Žádné nahlášení nečeká.')]),
         ...(done.length ? [el('div', { class: 'actions' }, btn(showResolved ? 'Skrýt vyřízená' : `Ukázat vyřízená (${done.length})`, () => { showResolved = !showResolved; render(); }, 'ghost')),
           ...(showResolved ? done.map(reportView) : [])] : [])];
