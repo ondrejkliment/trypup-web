@@ -6,33 +6,43 @@
 // callable funkci `poradnaAdmin` (functions/smecka.js, europe-west1), která ověří admin e-mail
 // v tokenu (ověřený Google účet). UID autorů se ukazuje jen tady.
 //
-// Fronty: čeká na odpověď (žádná zveřejněná odpověď), koncepty ke schválení (odpověď připravila
-// pravidelná úloha nebo admin, lidi ji nevidí), ke kontrole (otázka pod 16 let), nahlášené a skryté.
-// Lidem neslibujeme dobu odpovědi; interně nemá otázka čekat déle než týden (sloupec „čeká“).
+// Nahoře „Co čeká na tebe“ (renderTodo): nahlášení v partách, co předala AI, otázky před zveřejněním
+// a otázky bez odpovědi, každé s počtem, stářím nejstaršího a tlačítkem „Projít“ na záložku.
+// Co se nenačetlo, je vždycky přiznané (`null` v questions/walks/reports/bans); „nic nečeká“ jen
+// když jsou všechna data. Záložky (TABS): otázky bez odpovědi, otázky před zveřejněním (pod 16 let
+// nebo zadržené slovníkem či AI), odpovědi ke schválení (lidé je nevidí, připravila je pravidelná úloha
+// nebo admin), nahlášené, skryté, nahlášení v partách, Všichni, co rozhodla AI, zablokované účty.
+// Názvy záložek drž stejné jako v oznámeních zakladateli (functions/smeckaPush.js, adminText).
+// Lidem neslibujeme dobu odpovědi; interně nemá otázka čekat déle než týden.
 // Odpovědi v tématu Zdraví před zveřejněním vždy přečte člověk.
+//
+// Tlačítka: nejdřív kroky, které jdou vrátit (Skrýt / Vrátit, Ponechat / Nechat skryté), pod nimi
+// zákaz účtu a nevratné mazání, obojí s potvrzením (actions()). Rozepsané texty drží `forms`
+// (odpovědi i localStorage), takže je překreslení, změna záložky ani zavření okna nesmaže. Akce jde
+// vždycky jen jedna: act() po dobu volání zamkne celou stránku (lockUi).
+//
+// Starší server: bez `newReports` u otázek se chováme jako dřív (nahlášené = cokoli s nahlášením),
+// `hide: true` v `packReportResolve` se ověří podle výsledku (hideReport).
 //
 // „Odpovědět s Claude“ (jen na Macu) dá zadání do schránky a odkazem claude:// otevře v aplikaci Claude
 // stálé vlákno Poradny (složka Pawprint/poradna-party: CLAUDE.md s pravidly a poradna.cjs). Vlákno běží
-// v předplatném, odpověď uloží jako koncept (`draftBy: 'task'`) a na pokyn zveřejní. V zadání je jen ID
+// v předplatném, odpověď uloží ke schválení (`draftBy: 'task'`) a na pokyn zveřejní. V zadání je jen ID
 // otázky, její text ne. Odkaz na vlákno není ve zdrojovém kódu, pamatuje si ho prohlížeč. Místo něj jde
 // zadat i cesta ke složce: pak se pokaždé otevře formulář nového vlákna s předvyplněným zadáním.
 //
 // Nahlášení v partách a zablokované účty (SMECKA_SPEC §12.3 a §12.5, `poradnaAdmin` akce
 // `packReports`, `packReportResolve`, `packPhoto`, `bans`, `ban`, `unban`): lidem slibujeme
-// vyřízení nahlášení do 24 hodin, proto je počet otevřených a nejstarší čekající vidět nad záložkami.
-// Bez nasazených akcí na serveru stránka funguje dál, jen tyhle dvě části ukážou varování.
+// vyřízení nahlášení do 24 hodin, proto je počet otevřených a nejstarší čekající vidět nahoře.
 //
 // AI automat na nahlášený obsah (functions/reportTriage.js, SMECKA_SPEC §12.11): každé nahlášení
 // v partách, v Poradně i ve Všichni nejdřív posoudí Claude a výsledek je v poli `ai`
 // {decision: remove | keep | escalate, rule, note, at, n, by: ai | timeout | noai | rule, review}.
 // remove = skryto vratně a vyřízeno, keep = ponecháno a vyřízeno, escalate = skryto a čeká na
-// zakladatele (po 23 h se samo vyřídí jako `by: 'timeout'`, obsah zůstane skrytý). Sekce
-// „Ke kontrole po AI“ nahoře ukazuje všechno s `ai.review === 'pending'`; „Souhlasím“ = akce
-// `aiReviewed` (jen `review: 'done'`), u předaného a ještě otevřeného „Souhlasím, nechat skryté“
-// (stejná akce: obsah zůstane skrytý, nahlášení se uzavře). Stávající tlačítka rozhodnutí změní
-// a review označí samy, `ban` taky. Nahlášení v partě s `resolution: 'gone'` = autor obsah smazal,
-// automat ho vyřídil bez AI.
-
+// zakladatele (po 23 h se samo vyřídí jako `by: 'timeout'`, obsah zůstane skrytý). Záložka „Co
+// rozhodla AI“ ukazuje všechno s `ai.review === 'pending'`; „Souhlasím“ = akce `aiReviewed` (jen
+// `review: 'done'`), u předaného a ještě otevřeného „Nechat skryté“ (stejná akce: obsah zůstane
+// skrytý, nahlášení se uzavře). Ostatní tlačítka rozhodnutí změní a review označí sama, `ban` taky.
+// Nahlášení v partě s `resolution: 'gone'` = autor obsah smazal, automat ho vyřídil bez AI.
 //
 // Náhled v aplikaci (prefix pv-, 25. 12. 2026): veřejná procházka, celá obrazovka „Všichni“, otázka
 // s odpověďmi a nahlášená procházka v partě tak, jak je kreslí telefon. Procházky kreslíme z pole `app`,
@@ -92,6 +102,7 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
     button.ghost { background:transparent; color:var(--muted); border:1px solid var(--line); }
     button.danger { background:transparent; color:var(--err); border:1px solid #6a2c2c; }
     button.sm { padding:5px 10px; font-size:12px; font-weight:600; }
+    button.plain { background:transparent; color:var(--text); border:1px solid #6b5c73; }
     .center { min-height:70vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; text-align:center; }
     .logo { width:64px; height:64px; border-radius:18px; }
     input, textarea, select { background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:14px; width:100%; font-family:inherit; }
@@ -102,6 +113,10 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
     .tab { background:transparent; color:var(--muted); border:1px solid var(--line); border-radius:20px; padding:6px 12px; font-weight:600; }
     .tab.on { color:#fff; background:var(--apricot); border-color:var(--apricot); }
     .tab b { margin-left:4px; }
+    .tab b.hot { color:var(--warn); }
+    .tab.on b.hot { color:#fff; }
+    .tabgrp { display:flex; gap:8px; flex-wrap:wrap; align-items:center; width:100%; }
+    .tabgrp > span { flex:0 0 118px; font-size:12px; font-weight:700; color:var(--muted); }
     .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px; margin-top:14px; }
     .muted { color:var(--muted); font-size:12.5px; }
     .hidden { display:none !important; }
@@ -113,6 +128,7 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
     .qtitle { font-size:17px; font-weight:800; margin:4px 0 6px; }
     .qbody { white-space:pre-wrap; line-height:1.5; color:#e6dbe5; }
     .actions { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+    .actions.hard { margin-top:14px; }
     .answer { border-top:1px solid var(--line); margin-top:12px; padding-top:12px; }
     .answer .abody { white-space:pre-wrap; line-height:1.5; }
     .form { border:1px dashed var(--line); border-radius:12px; padding:12px; margin-top:12px; }
@@ -127,22 +143,47 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
     .nickrow { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px; }
     .nickrow input { width:220px; }
     .uid { font-family:ui-monospace,Menlo,monospace; font-size:11px; color:var(--muted); }
-    #toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); background:#2f5a3d; color:#fff; padding:9px 16px; border-radius:10px; font-weight:700; opacity:0; transition:opacity .2s; pointer-events:none; }
+    #toast { position:fixed; z-index:9; left:50%; bottom:22px; transform:translateX(-50%); width:max-content; max-width:calc(100vw - 32px); background:#2f5a3d; color:#fff; padding:9px 16px; border-radius:10px; font-weight:700; opacity:0; transition:opacity .2s; pointer-events:none; }
     #toast.show { opacity:1; }
     #toast.bad { background:#6a2c2c; }
+    #toast.busy { background:#4a3d52; }
+    /* „Co čeká na tebe“ nad záložkami (prefix td-, kreslí se skriptem). */
+    #todo { margin-bottom:18px; }
+    .td { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:4px 16px; }
+    .td h2 { font-size:15px; font-weight:800; margin:10px 0 6px; }
+    .td-row { display:grid; grid-template-columns:34px minmax(0,1fr) auto; gap:4px 12px; align-items:center; padding:10px 0; }
+    .td-row + .td-row, .td h2 + .td-row { border-top:1px solid var(--line); }
+    .td-n { font-size:22px; font-weight:800; text-align:center; }
+    .td-row.warn .td-n, .td-row.warn .td-age { color:var(--warn); }
+    .td-row.err .td-n, .td-row.err .td-age { color:var(--err); }
+    .td-row b { font-size:14px; }
+    .td-line { border-top:1px solid var(--line); }
+    .td-calm { display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; padding:10px 0; }
+    .lh { font-size:16px; font-weight:800; margin:18px 0 4px; scroll-margin-top:12px; }
+    .sec { display:flex; gap:10px; align-items:center; justify-content:space-between; margin-top:18px; }
+    .sec h3 { font-size:15px; font-weight:800; margin:0; }
+    /* Telefon: tlačítka na prst, pole 16 px (menší písmo Safari při psaní přiblíží). */
+    @media (max-width:640px) {
+      .wrap { padding:16px 12px 96px; }
+      .card { padding:14px; }
+      input, textarea, select { font-size:16px; }
+      button, button.sm { min-height:40px; padding:8px 12px; font-size:13px; }
+      .tab { min-height:38px; padding:6px 11px; }
+      .tabgrp { gap:6px; }
+      .tabgrp > span { flex-basis:100%; margin-top:6px; }
+      .td { padding:4px 14px; }
+      .chip { white-space:normal; }
+      .pv-copy { min-height:32px; padding:0 0 0 8px; }
+      .actions.hard { margin-top:18px; }
+    }
     /* Nahlášení v partách a zablokované účty (prefix pr-, kreslí se skriptem). */
-    .pr-alert { display:flex; gap:10px; align-items:center; flex-wrap:wrap; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 14px; margin:0 0 12px; font-size:13.5px; }
-    .pr-alert.ok { border-color:#2f5a3d; }
-    .pr-alert.warn { border-color:#6a5320; color:var(--warn); }
-    .pr-alert.err { border-color:#6a2c2c; color:var(--err); background:#3a2026; }
-    .pr-alert button { margin-left:auto; }
     .pr-snap { border-left:3px solid var(--line); padding:4px 0 4px 12px; margin:10px 0 4px; line-height:1.5; }
     .pr-photo { margin-top:10px; }
     .pr-photo img { display:block; max-width:240px; max-height:240px; border-radius:10px; border:1px solid var(--line); margin-bottom:8px; }
     .pr-photo img.full { max-width:100%; max-height:none; }
     .pr-uid { font-family:ui-monospace,Menlo,monospace; font-size:13px; word-break:break-all; }
     .pr-h { font-size:15px; font-weight:800; margin:0 0 4px; }
-    /* Rozhodnutí AI automatu a sekce „Ke kontrole po AI“ (prefix ai-, kreslí se skriptem). */
+    /* Rozhodnutí AI automatu (prefix ai-, kreslí se skriptem). */
     .chip.hot { color:#fff; background:var(--apricot); border-color:var(--apricot); }
     .ai-box { border-left:3px solid var(--line); background:#241c29; border-radius:0 10px 10px 0; padding:8px 12px; margin:8px 0 6px; }
     .ai-box.hot { border-left-color:var(--apricot); background:#3a2420; }
@@ -151,10 +192,6 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
     .ai-box.err { border-left-color:#6a2c2c; }
     .ai-box .chips { margin-bottom:4px; }
     .ai-note { line-height:1.45; }
-    .ai-section { border-bottom:1px solid var(--line); padding-bottom:16px; margin-bottom:14px; }
-    .ai-head { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
-    .ai-head h2 { font-size:16px; font-weight:800; margin:0; }
-    .ai-head button { margin-left:auto; }
     /* Podrobnosti a náhled v aplikaci (prefix pv-). Barvy a rozměry z utils/theme.ts aplikace, vždy světlé. */
     .pv-split { display:grid; grid-template-columns:minmax(0,366px) minmax(0,1fr); gap:20px; margin-top:12px; align-items:start; }
     @media (max-width:760px) { .pv-split { grid-template-columns:minmax(0,1fr); } }
@@ -228,13 +265,11 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
       </div>
     </header>
 
-    <div id="alert"></div>
-    <div id="triage"></div>
-    <p class="muted">Odpovídá jen tým Trypup a ověření odborníci. Lidem neslibujeme dobu odpovědi; interně žádná otázka nečeká déle než týden. Odpověď v tématu Zdraví vždy přečti, než ji zveřejníš.</p>
+    <div id="todo"></div>
     <div class="tabs" id="tabs"></div>
     <div id="list"><p class="muted">Načítám…</p></div>
   </div>
-  <div id="toast"></div>
+  <div id="toast" role="status"></div>
 
   <script type="application/json" id="articles" set:html={articlesJson}></script>
   <script type="application/json" id="breeds" set:html={breedsJson}></script>
@@ -267,15 +302,20 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
     const AUTO_HIDE = { walk: true, photo: true, plan: true }; // tři nová nahlášení je skryjí
     const HIDE_AFTER = 3;
     const TARGET_LABEL = { walk: 'Autor', photo: 'Autor', plan: 'Autor', member: 'Člen', pack: 'Správce party' };
+    /** Tlačítka u nahlášení v partě podle druhu: vratné skrytí a nevratný krok (a co po něm napsat). */
+    const SOFT_LABEL = { member: 'Skrýt přezdívku', pack: 'Skrýt název' };
+    const HARD_LABEL = { member: 'Vyhodit z party', pack: 'Přejmenovat na „Parta“' };
+    const HARD_DONE = { member: 'Člen vyhozený z party', pack: 'Název změněný na „Parta“' };
     const REMOVE_TEXT = {
-      walk: 'Procházka se smaže i s fotkami. Nejde to vrátit.',
+      walk: 'Procházka se z party smaže i s fotkami. Nejde to vrátit.',
       photo: 'Fotka se smaže. Nejde to vrátit.',
       plan: 'Návrh společné procházky se smaže. Nejde to vrátit.',
-      member: 'Člen bude vyhozený z party a jeho procházky, fotky a návrhy v ní se smažou. Kódem party se může vrátit. Aby nemohl nic přidávat, zablokuj mu i účet.',
-      pack: 'Název party se změní na „Parta“.',
+      member: 'Člen bude vyhozený z party a jeho procházky, fotky a návrhy v ní se smažou. Nejde to vrátit a do téhle party se kódem už nepřidá. Do jiné party ano; aby nemohl nikam, zablokuj mu i účet.',
+      pack: 'Název party se změní na „Parta“. Tady ho vrátit nejde, nový název si může nastavit správce party.',
     };
     const BAN_UID_RE = /^[A-Za-z0-9_-]{6,128}$/; // stejně jako requireBanUid na serveru
-    /** Co je skryté po rozhodnutí AI (`resolution: 'hidden'`), vrátit jde vždy. */
+    const ANSWER_MAX = 4000; // delší odpověď by server bez řečí uřízl (functions/smecka.js)
+    /** Co je skryté (`resolution: 'hidden'`), vrátit jde vždy. */
     const HIDDEN_TEXT = {
       walk: 'Procházka je skrytá, dá se vrátit.',
       photo: 'Fotka je skrytá, dá se vrátit.',
@@ -290,29 +330,27 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
     };
     const AREA_LABEL = { pack: 'Parta', poradna: 'Poradna', public: 'Všichni' };
 
-    let questions = [];
-    let packs = []; // veřejné party
-    let walks = null; // veřejné procházky (null = server je neumí nebo se nenačetly)
+    // Data ze serveru: undefined = ještě se načítají, null = nenačetla se, pole = máme je.
+    let questions;
+    let walks; // veřejné procházky
+    let reports; // nahlášení v partách
+    let bans; // zablokované účty
+    let packs = []; // veřejné party (chodí s procházkami)
     let screen = null; // obrazovka „Všichni“ tak, jak ji dostane telefon cizího člověka
     let screenOpen = false;
+    let packsOpen = false;
     let boardKind = 'dogs';
-    const openPreviews = new Set(); // otázky s rozbaleným náhledem (`where:id`)
-    let reports = null; // nahlášení v partách (null = server je neumí nebo se nenačetla)
-    let bans = null; // zablokované účty (null = server je neumí nebo se nenačetly)
     let showResolved = false;
-    let banForm = null; // { key: id nahlášení | 'new', uid, reason, where }
+    const openPreviews = new Set(); // otázky s rozbaleným náhledem
     const photoCache = new Map(); // id nahlášení → { thumb, full } (base64 JPEG)
     let tab = 'waiting';
-    // `where`: 'list' (záložky) | 'triage' (sekce „Ke kontrole po AI“). Stejná karta může být
-    // vidět v obou, formulář se otevře jen tam, kde se na tlačítko kleplo.
-    let openForm = null; // { qid, aid|null, where } nebo { qid, nick: true, where }
-    let triageOpen = true; // sekce „Ke kontrole po AI“ rozbalená
 
     let toastTimer = 0;
-    function toast(text, bad = false, ms = 2200) {
-      const el = $('toast'); el.textContent = text; el.classList.toggle('bad', bad); el.classList.add('show');
+    /** Hláška dole; `kind`: '' | 'bad' | 'busy', `ms` 0 = nech viset. Chyba visí 8 s, ať se dá přečíst. */
+    function toast(text, kind = '', ms = kind === 'bad' ? 8000 : 3000) {
+      const n = $('toast'); n.textContent = text; n.className = 'show ' + kind;
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+      if (ms) toastTimer = setTimeout(() => n.classList.remove('show'), ms);
     }
     function el(tag, attrs = {}, ...kids) {
       const n = document.createElement(tag);
@@ -329,17 +367,30 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
     const ageDays = (ms) => Math.floor((Date.now() - ms) / DAY);
     const reasonsText = (r) => Object.entries(r || {}).filter(([, n]) => n > 0).map(([k, n]) => `${REASONS[k] || k} ${n}×`).join(', ');
     const fmtDate = (ms) => ms ? new Date(ms).toLocaleString('cs-CZ', { day:'numeric', month:'numeric', year:'numeric', hour:'2-digit', minute:'2-digit' }) : '';
-    const errText = (e) => e?.details?.reason || e?.message || 'chyba';
+    const errCode = (e) => String(e?.code || '').replace(/^functions\//, '');
+    /** Server možná akci provedl, jen potvrzení nedorazilo. */
+    const isNet = (e) => !e?.details?.reason && ['deadline-exceeded', 'unavailable', 'internal', 'cancelled', 'unknown'].includes(errCode(e));
+    /** Chyba česky: větu posílá server v `message` (kód v `details.reason`), zbytek podle kódu. */
+    function errText(e) {
+      const code = errCode(e);
+      const reason = e?.details?.reason;
+      if (code === 'permission-denied' || code === 'unauthenticated') return 'Přihlášení vypršelo. Odhlas se a přihlas znovu.';
+      if (reason === 'nick') return 'Tohle jméno použít nejde (sprosté slovo, nebo se vydává za tým).';
+      if (reason === 'action') return 'Server tuhle akci ještě neumí.';
+      if (reason) return e.message;
+      if (isNet(e)) return 'Server neodpověděl. Zkontroluj připojení a zkus to za chvíli znovu.';
+      if (code === 'resource-exhausted') return 'Server je přetížený, zkus to za chvíli znovu.';
+      return `Neznámá chyba${code || e?.message ? ` (${code || e.message})` : ''}. Zkus to znovu. Když to nepomůže, pošli tuhle hlášku do vlákna s Claude.`;
+    }
     /** Doba lidsky: 45 min, 7 h, 3 d 4 h. */
     function dur(ms) {
       const m = Math.max(0, Math.round(ms / 60000));
       if (m < 60) return `${m} min`;
       const h = Math.floor(m / 60);
-      return h < 48 ? `${h} h` : `${Math.floor(h / 24)} d ${h % 24} h`;
+      return h < 48 ? `${h} h` : `${Math.floor(h / 24)} d${h % 24 ? ` ${h % 24} h` : ''}`;
     }
     const packReasonsText = (r) => Object.entries(r || {}).filter(([, n]) => n > 0).map(([k, n]) => `${PACK_REASONS[k] || k} ${n}×`).join(', ');
     const reportersText = (n) => n === 1 ? 'nahlásil 1 člověk' : n >= 2 && n <= 4 ? `nahlásili ${n} lidé` : `nahlásilo ${n} lidí`;
-    const openText = (n) => `${n} ${n === 1 ? 'otevřené' : n >= 2 && n <= 4 ? 'otevřená' : 'otevřených'}`;
     const openReports = () => (reports || []).filter((r) => r.status === 'open');
     /**
      * Od kdy nahlášení čeká. Nové: od prvního nahlášení. Po dřívějším rozhodnutí znovu nahlášené:
@@ -355,12 +406,26 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
       const r = (reports || []).find((x) => x.targetUid === uid && x.snapshot && x.snapshot.nick);
       return r ? r.snapshot.nick : null;
     };
+    /** Jméno, pod kterým se účet ptal v Poradně (i když je teď skryté). */
+    const askNickOf = (uid) => {
+      const q = (questions || []).find((x) => x.uid === uid && (x.nick || x.nickOrig));
+      return q ? q.nick || q.nickOrig : null;
+    };
+
+    // ── Nahlášení u otázek, odpovědí a veřejných procházek ──
+    /** Nahlášení od posledního rozhodnutí; co skrylo rozhodnutí v administraci, je vyřízené. Starší server `newReports` u otázek neposílá. */
+    const freshNow = (x) => x.newReports > 0 && x.hiddenReason !== 'admin';
+    const openFor = (x) => x.newReports === undefined || freshNow(x);
+    /** Štítek „nahlášeno“: červený, dokud na něm něco čeká, vyřízené šedě. */
+    const reportChip = (x, reasons) => !x.reportCount ? null
+      : openFor(x) ? chip(`nahlášeno ${x.reportCount}×${reasons ? ` (${reasons})` : ''}${x.newReports < x.reportCount ? `, nově ${x.newReports}×` : ''}`, 'err')
+        : chip(`nahlášeno ${x.reportCount}×, vyřízeno`);
 
     // ── Rozhodnutí AI automatu (pole `ai`) ──
     /**
      * Předáno zakladateli a ještě nerozhodnuté. `open` = nahlášení je otevřené (v partě `status`,
-     * ve Všichni `newReports > 0`; Poradna `reportsAtReview` neposílá, tam rozhoduje `review`:
-     * každá akce zakladatele ho označí 'done').
+     * v Poradně a ve Všichni `openFor`; starší server u otázek počet nových neposílá, tam rozhoduje
+     * `review`: každá akce zakladatele ho označí 'done').
      */
     const aiWaits = (ai, open = true) => !!ai && open && ai.decision === 'escalate' && ai.by !== 'timeout' && ai.review === 'pending';
     /** Rozhodnutí, které zakladatel ještě neviděl a které jde potvrdit tlačítkem „Souhlasím“. */
@@ -378,8 +443,9 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
     /**
      * Štítek a poznámka AI. `hidden` = obsah je teď skrytý (po lhůtě 24 h zůstane, jak je:
      * nahlášenou odpověď týmu automat neskrývá). `reportedAt` = poslední nahlášení (lhůta).
+     * `closed` = není co potvrzovat (autor procházku stáhl).
      */
-    function aiView(ai, { waits, hidden, reportedAt }) {
+    function aiView(ai, { waits, hidden, reportedAt, closed = false }) {
       const noai = AI_NOAI(ai);
       const [label, kind] = ai.by === 'timeout'
         ? [(hidden ? 'Skryto po 24 h bez rozhodnutí' : 'Uzavřeno po 24 h bez rozhodnutí') + (noai ? ' (AI neodpovídala)' : ''), 'warn']
@@ -395,18 +461,80 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
       return el('div', { class: 'ai-box ' + kind },
         el('div', { class: 'chips' },
           chip(label, kind),
-          ai.review === 'pending' && !waits ? chip('ke kontrole', 'warn') : null),
+          ai.review === 'pending' && !waits && !closed ? chip('ještě nepotvrzené', 'warn') : null),
         ai.note ? el('div', { class: 'ai-note' }, ai.note) : null,
         el('div', { class: 'muted' }, [rule ? 'Kategorie: ' + rule : null, (waits ? 'předáno ' : 'rozhodnuto ') + fmt(ai.at)].filter(Boolean).join(' · ')),
         waits ? el('div', { class: 'muted' }, deadlineText) : null);
     }
+
+    // ── Tlačítka ──
+    const btn = (label, onclick, kind = 'plain') => el('button', { class: `${kind} sm`.trim(), onclick }, label);
+    /** Nejdřív kroky, které jdou vrátit, na dalším řádku zákaz účtu a nevratné mazání. */
+    const actions = (soft, hard = []) => [soft, hard].map((x) => x.filter(Boolean))
+      .map((x, i) => x.length ? el('div', { class: 'actions' + (i ? ' hard' : '') }, ...x) : null);
     /** „Souhlasím“: rozhodnutí AI zůstává, jen se označí jako zkontrolované (`aiReviewed`). */
-    const agreeButton = (payload) => el('button', { class: 'sm', onclick: () => act({ action: 'aiReviewed', ...payload }, 'Rozhodnutí AI potvrzené') }, 'Souhlasím');
+    const agreeButton = (payload) => btn('Souhlasím', () => act({ action: 'aiReviewed', ...payload }, 'Rozhodnutí AI potvrzené'), '');
     /**
      * U předaného a ještě otevřeného: `aiReviewed` obsah nechá skrytý a nahlášení uzavře
      * (server vrací `closed: true`; v partě `resolution: 'hidden'`, `resolvedBy: 'admin'`).
      */
-    const keepHiddenButton = (payload) => el('button', { class: 'sm', onclick: () => act({ action: 'aiReviewed', ...payload }, 'Zůstává skryté, nahlášení uzavřené') }, 'Souhlasím, nechat skryté');
+    const KEPT_HIDDEN = 'Zůstává skryté, nahlášení uzavřené';
+    const keepHiddenButton = (payload) => btn('Nechat skryté', () => act({ action: 'aiReviewed', ...payload }, KEPT_HIDDEN));
+    /** Zákaz účtu: tlačítko a formulář pod kartou (`key` je klíč ve `forms`). */
+    const banButton = (key, uid, label = 'Zablokovat účet v Partě') => uid && !activeBan(uid) && !forms.has(key)
+      ? btn(label, () => { openForm(key); render(); }, 'danger') : null;
+    const banBox = (key, uid, reason, note) => forms.has(key) && !activeBan(uid)
+      ? banFormView(key, { fixedUid: uid, reason, note, onCancel: () => { closeForm(key); render(); } }) : null;
+    /** Autor otázky nebo procházky má zákaz: ostatní ji nevidí, i když je zveřejněná. */
+    const BANNED_CHIP = 'účet zablokovaný, ostatní ji nevidí';
+
+    // ── Rozepsané formuláře ──
+    /**
+     * Klíč → { v, base, read, wrap }. Záznam = formulář je otevřený, `v` = rozepsané hodnoty (null =
+     * beze změny, platí data ze serveru). Přežije překreslení i změnu záložky. Odpovědi se navíc
+     * ukládají do prohlížeče (každá zvlášť), takže je nevezme ani zavřené okno nebo telefon, který
+     * stránku mezitím zahodil.
+     * Klíče: answer:{otázka}:{odpověď | nova}, nick:{otázka}, ban:{karta}, ban:new.
+     */
+    const forms = new Map([['ban:new', { v: null }]]);
+    const DRAFT = 'trypup.parta.text.';
+    const store = (fn) => { try { return fn(localStorage); } catch { return null; } };
+    for (const k of store((ls) => Object.keys(ls)) || []) {
+      const v = k.startsWith(DRAFT + 'answer:') && store((ls) => JSON.parse(ls.getItem(k)));
+      if (v && typeof v.body === 'string') forms.set(k.slice(DRAFT.length), { v });
+    }
+    function openForm(key) { if (!forms.has(key)) forms.set(key, { v: null, justOpened: true }); }
+    function closeForm(key) {
+      if (key === 'ban:new') forms.set(key, { v: null }); else forms.delete(key);
+      store((ls) => ls.removeItem(DRAFT + key));
+    }
+    /** Uloží, co je teď v polích formuláře. */
+    function keepForm(key) {
+      const f = forms.get(key);
+      if (!f?.wrap?.isConnected) return;
+      const v = f.read();
+      f.v = JSON.stringify(v) === JSON.stringify(f.base) ? null : { ...v, rev: f.v?.rev ?? f.rev };
+      if (key.startsWith('answer:')) store((ls) => f.v ? ls.setItem(DRAFT + key, JSON.stringify(f.v)) : ls.removeItem(DRAFT + key));
+    }
+    /**
+     * Naplní pole (ze serveru, nebo rozepsané) a dál si hlídá každou změnu. `rev` = verze na serveru:
+     * v rozepsaném zůstane ta, ze které se vycházelo, takže jde poznat, že ji mezitím někdo změnil.
+     */
+    function bindForm(key, wrap, { base, read, write, rev = 0 }) {
+      const f = forms.get(key);
+      write(base);
+      f.base = read();
+      if (f.v) {
+        write({ ...f.base, ...f.v });
+        if (JSON.stringify(read()) === JSON.stringify(f.base)) f.v = null;
+      }
+      Object.assign(f, { wrap, read, rev });
+      for (const ev of ['input', 'change']) wrap.addEventListener(ev, () => keepForm(key));
+      return f;
+    }
+    const copy = (text) => navigator.clipboard.writeText(text).then(() => toast('Zkopírováno'), () => toast('Zkopírovat se nepovedlo', 'bad'));
+    /** Píše se do pole v seznamu: překreslení na pozadí by vzalo kurzor i klávesnici. */
+    const typing = () => !!document.activeElement?.matches?.('#list input:not([type=radio]), #list textarea');
 
     // ── Podrobnosti a náhled v aplikaci ──
     const breedName = (id) => BREEDS[id]?.name || null;
@@ -519,7 +647,7 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
         el('div', { class: 'pv-foot' }, pvPaws(w.pawCount), el('span', { class: 'pv-link' }, 'Nahlásit nebo zablokovat')));
     }
 
-    /** Detail otázky (app/smecka/question/[id]). Koncepty jsou navíc, čárkovaně: lidé je nevidí. */
+    /** Detail otázky (app/smecka/question/[id]). Odpovědi ke schválení jsou navíc, čárkovaně: lidé je nevidí. */
     function pvQuestion(q) {
       const answers = q.answers.filter((a) => a.status !== 'hidden');
       const card = (a) => {
@@ -535,7 +663,7 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
           el('div', { class: 'pv-foot' },
             el('span', { class: 'pv-pill', style: 'font-weight:600' }, svg(ICON.heart, 16), a.helpedCount ? `Pomohlo (${a.helpedCount})` : 'Pomohlo'),
             el('span', { class: 'pv-link', style: 'color:#74686E' }, 'Nahlásit odpověď')));
-        return a.status === 'draft' ? el('div', {}, el('div', { class: 'pv-warn' }, 'Koncept: lidé ho uvidí, až ho zveřejníš.'), box) : box;
+        return a.status === 'draft' ? el('div', {}, el('div', { class: 'pv-warn' }, 'Ke schválení: lidé ji uvidí, až ji zveřejníš.'), box) : box;
       };
       return pvPhone('Otázka',
         el('div', { class: 'pv-card', style: 'gap:8px' },
@@ -554,7 +682,7 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
     /** Seznam podrobností: [popisek, hodnota]; prázdné řádky vynechá. */
     const details = (rows) => el('dl', { class: 'pv-dl' }, ...rows.filter((r) => r && r[1] != null && r[1] !== '')
       .flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, ...(Array.isArray(v) ? v : [v]))]));
-    const uidRow = (text) => [el('span', { class: 'uid' }, text), el('button', { class: 'pv-copy', onclick: () => navigator.clipboard.writeText(text).then(() => toast('Zkopírováno'), () => toast('Zkopírovat se nepovedlo', true)) }, 'Kopírovat')];
+    const uidRow = (text) => [el('span', { class: 'uid' }, text), el('button', { class: 'pv-copy', onclick: () => copy(text) }, 'Kopírovat')];
     const split = (caption, preview, rows) => el('div', { class: 'pv-split' },
       el('div', {}, el('p', { class: 'pv-cap' }, caption), el('div', { class: 'pv' }, preview)),
       el('div', {}, el('p', { class: 'pv-cap' }, 'Podrobnosti (vidíš jen ty)'), details(rows)));
@@ -564,6 +692,8 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
     const speed = (sec, m) => sec > 0 && m > 0 ? `${dec((m / sec) * 3.6, 1)} km/h` : null;
 
     /** Podrobnosti veřejné procházky a jejího autora. */
+    /** Veřejná parta, které zakladatel skryl název (u procházky pak vypadá jako soukromá). */
+    const hiddenPack = (id) => packs.some((p) => p.id === id && p.hidden);
     function walkDetails(w) {
       const a = w.author || {};
       const all = (walks || []).filter((x) => x.uid === w.uid);
@@ -578,7 +708,7 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
         ['Tlapky', String(w.pawCount)],
         ['Nahlášení', w.reportCount ? `${w.reportCount}×, naposledy ${exact(w.reportedAt)}${w.newReports >= w.reportCount ? '' : w.newReports ? `, od posledního rozhodnutí nově ${w.newReports}×` : ', všechna vyřízená'}` : 'žádné'],
         ['Přezdívka v partě', a.nick ? a.nick + (a.nickHidden ? ' (ostatním skrytá)' : '') : w.author ? 'není v partě' : null],
-        ['Parta', a.pack ? `${a.pack.name || 'bez názvu'} · ${a.pack.public ? 'veřejná' : 'soukromá, název lidé nevidí'} · členové: ${a.pack.members}${a.pack.owner ? ' · spravuje ji' : ''}` : null],
+        ['Parta', a.pack ? `${a.pack.name || 'bez názvu'} · ${a.pack.public ? 'veřejná' : hiddenPack(a.pack.id) ? 'veřejná, název skrytý v administraci' : 'soukromá, název lidé nevidí'} · členové: ${a.pack.members}${a.pack.owner ? ' · spravuje ji' : ''}` : null],
         ['Autor tento týden', a.week ? `procházky: ${a.week.walks} · splněné dny: ${a.week.days} ze 7${a.week.streak ? ` · dny v řadě: ${a.week.streak}` : ''}` : null],
         ['Autor celkem', `ukázané procházky: ${all.length} · z toho nahlášené: ${all.filter((x) => x.reportCount).length}`],
         ['Souhlas s pravidly', exact(a.rulesAt)],
@@ -590,7 +720,7 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
     function walkSeen(w) {
       if (w.withdrawn) return [null, '', 'Autor ji stáhl, nikdo ji nevidí. Vypadala takhle:'];
       if (w.hidden) return [null, '', 'Teď je skrytá, nikdo cizí ji nevidí. Vypadala takhle:'];
-      if (activeBan(w.uid)) return ['účet zablokovaný, ostatní ji nevidí', 'err', 'Ostatní ji nevidí. Vypadala takhle:'];
+      if (activeBan(w.uid)) return [BANNED_CHIP, 'err', 'Ostatní ji nevidí. Vypadala takhle:'];
       if (screen && !screen.walks.some((x) => x.id === w.id)) return ['v přehledu už není, vytlačily ji novější', '', 'V přehledu už není. Vypadala takhle:'];
       return ['vidí ji všichni', 'ok', 'Takhle ji vidí lidé v aplikaci'];
     }
@@ -599,7 +729,7 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
     const AI_CHECKS = { ok: 'v pořádku', flag: 'zadržená', error: 'výpadek, AI ji neviděla', skipped: 'denní strop, AI ji neviděla' };
     /** Podrobnosti otázky a jejího autora. */
     function questionDetails(q) {
-      const own = questions.filter((x) => x.uid === q.uid);
+      const own = (questions || []).filter((x) => x.uid === q.uid);
       const w = (walks || []).find((x) => x.uid === q.uid && x.author);
       return [
         ['Položená', exact(q.createdAt)],
@@ -609,9 +739,9 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
         ['Jazyk', q.lang ? LANGS[q.lang] || q.lang : 'čeština'],
         ['Autor má', q.mode === 'owner' ? 'psa doma' : 'psa na zkoušku'],
         ['Věk autora', q.under16 ? 'pod 16 let' : '16 a víc'],
-        ['Kontrola AI', q.aiCheck ? AI_CHECKS[q.aiCheck] || q.aiCheck : null],
-        ['Odpovědi', `zveřejněné: ${published(q).length} · koncepty: ${drafts(q).length} · Pomohlo: ${q.answers.reduce((n, a) => n + a.helpedCount, 0)}`],
-        ['Nahlášení', q.reportCount ? `${q.reportCount}× (${reasonsText(q.reportReasons)}), naposledy ${exact(q.reportedAt)}` : 'žádné'],
+        ['Kontrola AI', q.aiReason === 'user_cap' ? 'strop účtu, AI ji neviděla' : q.aiCheck ? AI_CHECKS[q.aiCheck] || q.aiCheck : null],
+        ['Odpovědi', `zveřejněné: ${published(q).length} · ke schválení: ${drafts(q).length} · Pomohlo: ${q.answers.reduce((n, a) => n + a.helpedCount, 0)}`],
+        ['Nahlášení', q.reportCount ? `${q.reportCount}× (${reasonsText(q.reportReasons)}), naposledy ${exact(q.reportedAt)}${openFor(q) ? '' : ', vyřízené'}` : 'žádné'],
         ['Jméno u otázky', (q.nick || 'bez jména') + (q.nickOrig ? ` (původně „${q.nickOrig}“)` : '')],
         ['Přezdívka v partě', nickOf(q.uid)],
         ['Parta', w?.author.pack ? w.author.pack.name || 'bez názvu' : null],
@@ -623,54 +753,117 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
 
     const published = (q) => q.answers.filter((a) => a.status === 'published');
     const drafts = (q) => q.answers.filter((a) => a.status === 'draft');
-    const reported = (q) => q.status === 'hidden' || q.reportCount > 0 || q.answers.some((a) => a.reportCount > 0 || a.hiddenReason);
-    const FILTERS = {
-      waiting: { label: 'Čeká na odpověď', fn: (q) => q.status !== 'hidden' && published(q).length === 0 },
-      drafts: { label: 'Koncepty ke schválení', fn: (q) => drafts(q).length > 0 },
-      review: { label: 'Ke kontrole', fn: (q) => q.status === 'pending' },
-      reported: { label: 'Nahlášené a skryté', fn: reported },
-      all: { label: 'Vše', fn: () => true },
+    const reported = (q) => [q, ...q.answers].some((x) => x.newReports === undefined ? x.reportCount > 0 : freshNow(x));
+    /** Zveřejněná otázka bez odpovědi. Otázku zablokovaného účtu ostatní nevidí, na odpověď nečeká. */
+    const unanswered = (q) => q.status === 'published' && !published(q).length && !activeBan(q.uid);
+
+    /** Záložky. `fn` = filtr otázek Poradny, `intro` = co v záložce je. */
+    const TABS = {
+      waiting: { label: 'Otázky bez odpovědi', fn: unanswered,
+        intro: 'Nejstarší je nahoře. Odpovídá jen tým Trypup a ověření odborníci. Lidem neslibujeme dobu odpovědi; interně žádná otázka nečeká déle než týden.' },
+      review: { label: 'Otázky před zveřejněním', fn: (q) => q.status === 'pending',
+        intro: 'Od lidí pod 16 let, nebo je zadržel slovník či AI. Zatím je vidí jen ten, kdo je poslal.' },
+      drafts: { label: 'Odpovědi ke schválení', fn: (q) => drafts(q).length > 0,
+        intro: 'Uložené odpovědi, které lidé ještě nevidí (od Claude i tvoje). V tématu Zdraví odpověď vždy přečti, než ji zveřejníš.' },
+      reported: { label: 'Nahlášené', fn: reported,
+        intro: 'Otázky a odpovědi s nahlášením, o kterém ještě nikdo nerozhodl.' },
+      hidden: { label: 'Skryté', fn: (q) => q.status === 'hidden' || q.answers.some((a) => a.status === 'hidden'),
+        intro: 'Skrytou otázku vidí jen ten, kdo ji poslal. Skrytou odpověď nevidí nikdo.' },
+      all: { label: 'Všechny otázky', fn: () => true },
+      reports: { label: 'Nahlášení v partách' },
+      walks: { label: 'Všichni: procházky a party' },
+      ai: { label: 'Co rozhodla AI' },
+      bans: { label: 'Zablokované účty' },
     };
+    const TAB_GROUPS = [['Poradna', ['waiting', 'review', 'drafts', 'reported', 'hidden', 'all']], ['Party a Všichni', ['reports', 'walks']], ['Kontrola', ['ai', 'bans']]];
 
     async function call(payload) {
       const res = await adminFn(payload);
       return res.data;
     }
-    async function act(payload, okText) {
-      try {
-        await call(payload);
-        toast(okText);
-        await load();
-      } catch (e) {
-        toast('Nepovedlo se: ' + (e?.details?.reason || e?.message || 'chyba'), true);
-      }
+
+    // ── Načítání ──
+    const PARTS = {
+      poradna: { action: 'list', key: 'questions', what: 'otázky v Poradně', fail: 'Otázky v Poradně se teď nenačetly.', get: () => questions, set: (r) => { questions = r && r.questions; } },
+      reports: { action: 'packReports', key: 'reports', what: 'nahlášení v partách', fail: 'Nahlášení v partách se teď nenačetla.', get: () => reports, set: (r) => { reports = r && r.reports; } },
+      walks: { action: 'publicList', key: 'walks', what: 'veřejné procházky a party', fail: 'Veřejné procházky se teď nenačetly.', get: () => walks,
+        set: (r) => { walks = r && r.walks; packs = Array.isArray(r?.packs) ? r.packs : []; screen = r?.screen || null; } },
+      bans: { action: 'bans', key: 'bans', what: 'zablokované účty', fail: 'Zablokované účty se teď nenačetly.', get: () => bans, set: (r) => { bans = r && r.bans; } },
+    };
+    const loadErr = {}; // část → proč se posledně nenačetla
+    const loadAt = {}; // část → kdy se naposledy načetla
+    const loadNo = {}; // část → pořadí posledního načtení (starší odpověď novější nepřepíše)
+    /**
+     * Načte části a každou hned ukáže, na pomalé se nečeká. Při výpadku zůstane na stránce poslední
+     * načtený stav a přehled nahoře napíše, z kdy je.
+     */
+    async function load(parts = Object.keys(PARTS)) {
+      await Promise.all(parts.map(async (k) => {
+        const p = PARTS[k];
+        const no = loadNo[k] = (loadNo[k] || 0) + 1;
+        let r = null;
+        let err = null;
+        try {
+          r = await call({ action: p.action });
+          if (!Array.isArray(r?.[p.key])) throw new Error('prázdná odpověď');
+        } catch (e) { err = e; }
+        if (no !== loadNo[k]) return;
+        loadErr[k] = err ? errText(err) : null;
+        if (!err) loadAt[k] = Date.now();
+        if (!err || !p.get()) p.set(err ? null : r);
+        render(running);
+      }));
     }
 
-    /** Rozepsaný text nebo otevřený formulář: samo se nic nenačte, ať o něj člověk nepřijde. */
-    const busy = () => openForm || banForm
-      || [...document.querySelectorAll('#list input, #list textarea')].some((n) => n.type !== 'radio' && n.type !== 'checkbox' && n.value !== n.defaultValue);
-
-    async function load({ auto = false } = {}) {
-      if (auto && busy()) return;
+    // ── Akce ──
+    let running = false;
+    /** Během akce nejde klepnout ani psát nikde na stránce: druhé klepnutí by akci zopakovalo. */
+    function lockUi(on) {
+      running = on;
+      if (on) document.querySelectorAll('#app :is(button, input, textarea, select):not(:disabled)').forEach((n) => { n.disabled = true; n.dataset.lk = '1'; });
+      else document.querySelectorAll('[data-lk]').forEach((n) => { n.disabled = false; delete n.dataset.lk; });
+    }
+    /** Co po akci načíst: [na co počkat, co až potom na pozadí]. */
+    function touched(p) {
+      if (p.action === 'ban' || p.action === 'unban') return [['bans', 'reports'], ['walks']];
+      if (p.action === 'packReportResolve') return [['reports'], ['walks']];
+      if (p.action === 'publicHide' || p.action === 'publicShow') return [['walks'], []];
+      if (p.action === 'aiReviewed') return [[{ pack: 'reports', public: 'walks' }[p.area] || 'poradna'], []];
+      return [['poradna'], []];
+    }
+    /**
+     * Pošle akci (nebo víc akcí po sobě) a načte, co změnila. Běží vždycky jen jedna.
+     * `saved` = všechno prošlo (formulář se smí zavřít), `partial` = co napsat, když po prvním kroku
+     * další neprojde, `failed(text, e)` = chyba navíc k hlášce dole, `check()` = po načtení ověří výsledek
+     * a vrátí text chyby.
+     */
+    async function act(payload, okText, { saved, partial = '', failed, check } = {}) {
+      if (running) return;
+      const steps = [].concat(payload);
+      const [first, later] = touched(steps[0]);
+      let done = 0;
+      lockUi(true);
+      toast('Ukládám…', 'busy', 0);
       try {
-        const [r, w, pr, bn] = await Promise.all([
-          call({ action: 'list' }),
-          call({ action: 'publicList' }).catch(() => null),
-          call({ action: 'packReports' }).catch(() => null),
-          call({ action: 'bans' }).catch(() => null),
-        ]);
-        if (auto && busy()) return;
-        walks = Array.isArray(w?.walks) ? w.walks : null;
-        packs = Array.isArray(w?.packs) ? w.packs : [];
-        screen = w?.screen || null;
-        reports = Array.isArray(pr?.reports) ? pr.reports : null;
-        bans = Array.isArray(bn?.bans) ? bn.bans : null;
-        questions = Array.isArray(r?.questions) ? r.questions : [];
-        render();
+        for (const p of steps) {
+          if (typeof p === 'function') await p(); else await call(p);
+          done++;
+        }
+        saved?.();
+        if (!check) toast(okText);
+        await load(first);
+        const bad = check?.();
+        if (check) toast(bad || okText, bad ? 'bad' : '');
       } catch (e) {
-        if (auto) return; // výpadek při návratu do okna: nech, co na stránce je
-        $('list').replaceChildren(el('p', { class: 'msg err' }, 'Načtení selhalo: ' + (e?.details?.reason || e?.message || 'chyba') + '. Jsou funkce nasazené?'));
+        const text = `${done ? partial : 'Nepovedlo se.'} ${errText(e)}`;
+        toast(text, 'bad');
+        failed?.(text, e);
+        // Už to neexistuje, nebo se uložila jen část: ukaž skutečný stav.
+        if (done || (!failed && e?.details?.reason === 'gone')) await load(first);
+      } finally {
+        lockUi(false);
       }
+      if (done && later.length) load(later);
     }
 
     /* ---- Claude: vlákno Poradny v aplikaci na Macu ---- */
@@ -683,7 +876,7 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
       if (t && !ask) return t;
       t = (prompt('Odkaz na vlákno Poradny v Claude (stačí zadat jednou, změna: Alt a klik na „Projít otázky s Claude“):', t || '') || '').trim().replace(/\/+$/, '');
       if (!t) return null;
-      if (!THREAD_RE.test(t) && !/^\/.+\/poradna-party$/.test(t)) { toast('Tohle není odkaz na vlákno ani cesta ke složce poradna-party', true, 6000); return null; }
+      if (!THREAD_RE.test(t) && !/^\/.+\/poradna-party$/.test(t)) { toast('Tohle není odkaz na vlákno ani cesta ke složce poradna-party', 'bad'); return null; }
       try { localStorage.setItem(CLAUDE_KEY, t); } catch {}
       return t;
     }
@@ -692,79 +885,197 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
       const t = claudeTarget(ask);
       if (!t) return;
       const thread = THREAD_RE.test(t);
-      try { await navigator.clipboard.writeText(text); } catch { prompt('Zkopírujte zadání a vložte ho do vlákna:', text); }
-      toast(thread ? 'V Claude vložte zadání (⌘V) a odešlete ho.' : 'V Claude zadání odešlete. Když v poli není, vložte ho (⌘V).', false, 15000);
+      try { await navigator.clipboard.writeText(text); } catch { prompt('Zkopíruj zadání a vlož ho do vlákna:', text); }
+      toast(thread ? 'V Claude vlož zadání (⌘V) a odešli ho.' : 'V Claude zadání odešli. Když v poli není, vlož ho (⌘V).', '', 15000);
       location.href = thread ? t : `claude://code/new?folder=${encodeURIComponent(t)}&q=${encodeURIComponent(text)}`;
     }
 
-    function renderTabs() {
-      $('tabs').replaceChildren(...Object.entries(FILTERS).map(([key, f]) => el('button', {
-        class: 'tab' + (key === tab ? ' on' : ''),
-        onclick: () => { tab = key; render(); },
-      }, f.label, el('b', {}, String(questions.filter(f.fn).length)))),
-      el('button', { class: 'tab' + (tab === 'walks' ? ' on' : ''), onclick: () => { tab = 'walks'; render(); } },
-        'Veřejné procházky', el('b', {}, walks ? String(walks.length) : '–'),
-        walks && walks.some(walkWaits) ? el('b', {}, '⚠ ' + walks.filter(walkWaits).length) : null),
-      el('button', { class: 'tab' + (tab === 'reports' ? ' on' : ''), onclick: () => { tab = 'reports'; render(); } },
-        'Nahlášení v partách', el('b', {}, reports ? String(openReports().length) : '–'),
-        overdue().length ? el('b', {}, '⚠ ' + overdue().length) : null),
-      el('button', { class: 'tab' + (tab === 'bans' ? ' on' : ''), onclick: () => { tab = 'bans'; render(); } },
-        'Zablokované účty', el('b', {}, bans ? String(bans.filter((b) => b.active).length) : '–')));
-    }
-
-    /** Otevřená nahlášení po termínu 24 hodin. */
-    const overdue = () => openReports().filter((r) => Date.now() - waitSince(r) >= SLA);
-
-    /** Nad záložkami: kolik nahlášení čeká a jak dlouho nejstarší (slib 24 hodin). */
-    function renderAlert() {
-      const box = $('alert');
-      if (!reports) {
-        box.replaceChildren(el('div', { class: 'pr-alert warn' }, 'Nahlášení v partách se nenačetla. Nejspíš ještě nejsou nasazená na serveru.'));
-        return;
-      }
+    // ── Co čeká na tebe ──
+    /**
+     * Řádky přehledu. Jedna věc se počítá jednou: nahlášení v partě (i předané AI) je v prvním
+     * řádku, u AI jen Poradna a Všichni. Ukazuje se jen to, co opravdu čeká.
+     */
+    function todoRows() {
+      const now = Date.now();
+      const rows = [];
+      const oldest = (times) => now - Math.min(...times.map((t) => t || now));
+      const level = (left, warn) => left <= 0 ? 'err' : left <= warn ? 'warn' : '';
       const open = openReports();
-      if (!open.length) {
-        box.replaceChildren(el('div', { class: 'pr-alert ok' }, 'Nahlášení v partách: nic nečeká.'));
-        return;
+      if (open.length) {
+        const waited = oldest(open.map(waitSince));
+        const left = SLA - waited;
+        const handed = open.filter((r) => aiWaits(r.ai)).length;
+        rows.push({ to: 'reports', n: open.length, title: TABS.reports.label, level: level(left, 6 * HOUR),
+          age: `nejstarší čeká ${dur(waited)}, ${left <= 0 ? `po termínu 24 hodin o ${dur(-left)}` : `do 24 hodin zbývá ${dur(left)}`}`,
+          note: handed === open.length ? 'předala ti je AI' : handed ? `AI předala tobě: ${handed}, ostatní ještě posuzuje` : 'AI je ještě posuzuje, rozhodnout můžeš i ty' });
       }
-      const waited = Date.now() - Math.min(...open.map(waitSince));
-      const left = SLA - waited;
-      const level = left <= 0 ? 'err' : left <= 6 * HOUR ? 'warn' : 'ok';
-      box.replaceChildren(el('div', { class: 'pr-alert ' + level },
-        el('b', {}, 'Nahlášení v partách: ' + openText(open.length)),
-        el('span', {}, `nejstarší čeká ${dur(waited)}`),
-        left <= 0 ? el('b', {}, `po termínu 24 hodin o ${dur(-left)}`) : el('span', {}, `do 24 hodin zbývá ${dur(left)}`),
-        tab === 'reports' ? null : el('button', { class: 'sm', onclick: () => { tab = 'reports'; render(); } }, 'Vyřídit')));
+      const handed = triageItems().filter((i) => i.waits && i.area !== 'pack');
+      if (handed.length) {
+        const until = Math.min(...handed.map((i) => i.at));
+        rows.push({ to: 'ai', n: handed.length, title: 'Předala ti AI (Poradna a Všichni)', level: level(until - now, 6 * HOUR),
+          age: `nejstarší čeká ${dur(oldest(handed.map((i) => i.since)))}`,
+          note: until > now ? `když nerozhodneš, první se vyřídí samo ${fmt(until)}` : 'lhůta uplynula, vyřídí se samo každou chvíli' });
+      }
+      // Nahlášené, o čem AI ještě nerozhodla (běží každých 10 minut; když na něm selhává, zůstane tady).
+      const unjudged = (list, title, to) => {
+        if (list.length) rows.push({ to, n: list.length, title, level: '', age: `nejstarší čeká ${dur(oldest(list))}`, note: 'AI je ještě posuzuje, rozhodnout můžeš i ty' });
+      };
+      unjudged((questions || []).map((q) => [q, ...q.answers].filter((x) => freshNow(x) && !aiWaits(x.ai)).map((x) => x.reportedAt)).filter((x) => x.length).map((x) => Math.min(...x)), 'Nahlášené v Poradně', 'reported');
+      unjudged((walks || []).filter((w) => walkWaits(w) && !aiWaits(w.ai)).map((w) => w.reportedAt), 'Nahlášené procházky ve Všichni', 'walks');
+      const asked = (key, note) => {
+        const list = (questions || []).filter(TABS[key].fn);
+        if (!list.length) return;
+        const waited = oldest(list.map((q) => q.createdAt));
+        rows.push({ to: key, n: list.length, title: TABS[key].label, level: level(5 * DAY - waited, 3 * DAY), age: `nejstarší čeká ${dur(waited)}`, note: note(list) });
+      };
+      asked('review', () => null);
+      asked('waiting', (list) => { const n = list.filter((q) => drafts(q).length).length; return n ? `odpověď ke schválení už má: ${n}` : null; });
+      return rows;
     }
+    /** Neuložené texty, které teď nejsou v otevřené záložce vidět. */
+    let shown = new Set();
+    function lostDrafts() {
+      if (!questions) return [];
+      return [...forms].filter(([k, f]) => k.startsWith('answer:') && f.v).map(([key, f]) => {
+        const [, qid, aid] = key.split(':');
+        const q = questions.find((x) => x.id === qid);
+        const there = q && (aid === 'nova' || q.answers.some((a) => a.id === aid));
+        return there && shown.has(qid) ? null : { key, text: f.v.body, q: there ? q : null, title: q?.title };
+      }).filter(Boolean);
+    }
+    function goTo(key, qid) {
+      tab = key;
+      render();
+      (qid ? [...document.querySelectorAll('#list [data-q]')].find((n) => n.dataset.q === qid) : $('list'))?.scrollIntoView?.({ block: 'start' });
+    }
+
+    const clock = (t) => new Date(t).toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' });
+    function renderTodo() {
+      const parts = Object.entries(PARTS);
+      const failed = parts.filter(([k]) => loadErr[k]);
+      const loading = parts.filter(([, p]) => p.get() === undefined);
+      const rows = todoRows();
+      const checked = triageItems().filter((i) => !i.waits).length;
+      const calm = !rows.length && !failed.length && !loading.length;
+      const look = () => btn('Projít', () => goTo('ai'), 'ghost');
+      const row = (r) => el('div', { class: 'td-row ' + r.level },
+        el('span', { class: 'td-n' }, String(r.n)),
+        el('div', {}, el('b', {}, r.title), el('div', { class: 'muted td-age' }, r.age), r.note ? el('div', { class: 'muted' }, r.note) : null),
+        btn('Projít', () => goTo(r.to), ''));
+      $('todo').replaceChildren(el('section', { class: 'td' }, ...[
+        failed.length ? el('div', { class: 'td-calm' },
+          el('div', {}, el('b', { style: 'color:var(--warn)' }, 'Nenačetlo se všechno, tady může něco chybět.'),
+            el('div', { class: 'muted' }, `Chybí: ${failed.map(([k, p]) => p.what + (p.get() ? ` (vidíš stav z ${clock(loadAt[k])})` : '')).join(', ')}. ${[...new Set(failed.map(([k]) => loadErr[k]).filter(Boolean))].join(' ')}`)),
+          btn('Načíst znovu', () => load(failed.map(([k]) => k)))) : null,
+        rows.length ? el('h2', {}, 'Co čeká na tebe') : null,
+        ...rows.map(row),
+        loading.length ? el('div', { class: 'td-calm muted' }, `Načítám ${loading.map(([, p]) => p.what).join(', ')}…`)
+          : calm ? el('div', { class: 'td-calm' }, checked ? `Nic na tebe nečeká. Až budeš mít chvilku, projdi rozhodnutí AI (${checked}).` : 'Nic na tebe nečeká.', checked ? look() : null) : null,
+        // Není úkol, jen kontrola: AI už rozhodla a nic nehoří.
+        checked && !calm ? el('div', { class: 'td-calm muted td-line' }, `Až budeš mít chvilku: rozhodnutí AI ke kontrole (${checked})`, look()) : null,
+        ...lostDrafts().map((d) => el('div', { class: 'td-calm td-line' },
+          el('span', {}, d.q ? `Neuložená odpověď u otázky „${d.title}“` : `Neuložená odpověď, ale ${d.title ? 'původní odpověď' : 'otázka'} už neexistuje: „${d.text.slice(0, 60)}“`),
+          el('div', { class: 'toolbar' },
+            d.q ? btn('Otevřít', () => goTo('all', d.q.id)) : btn('Zkopírovat text', () => copy(d.text)),
+            btn('Zahodit', () => { if (confirm('Zahodit rozepsanou odpověď?')) { closeForm(d.key); render(); } }, 'ghost')))),
+      ].filter(Boolean)));
+    }
+
+    function renderTabs() {
+      const ai = triageItems();
+      const count = {
+        reports: reports && [openReports().length, openReports().length],
+        walks: walks && [`${walks.length} + ${packs.length}`, walks.filter(walkWaits).length],
+        ai: questions && reports && walks && [ai.length, ai.filter((i) => i.waits).length],
+        bans: bans && [bans.filter((b) => b.active).length, 0],
+      };
+      const one = (key) => {
+        const n = TABS[key].fn && questions ? questions.filter(TABS[key].fn).length : null;
+        const [text, hot] = n === null ? count[key] || ['–', 0] : [n, key === 'review' || key === 'reported' ? n : 0];
+        return el('button', { class: 'tab' + (key === tab ? ' on' : ''), onclick: () => { tab = key; render(); } }, TABS[key].label, el('b', { class: hot ? 'hot' : '' }, String(text)));
+      };
+      $('tabs').replaceChildren(...TAB_GROUPS.map(([name, keys]) => el('div', { class: 'tabgrp' }, el('span', {}, name), ...keys.map(one))));
+    }
+
+    /** Část se nenačetla nebo ještě načítá: místo „nic tu není“ řekni, jak to je. */
+    const missing = (k) => PARTS[k].get() === undefined ? [el('p', { class: 'muted' }, 'Načítám…')] : [el('section', { class: 'card' },
+      el('p', { class: 'msg warn', style: 'margin-top:0' }, `${PARTS[k].fail} Zkus Načíst znovu. Když to nepomůže, pošli tuhle hlášku do vlákna s Claude.`),
+      loadErr[k] ? el('p', { class: 'muted' }, loadErr[k]) : null,
+      ...actions([btn('Načíst znovu', () => load([k]))]))];
+    const empty = (text) => el('p', { class: 'muted' }, text);
 
     function answerForm(q, a) {
-      const role = a?.role || 'team';
+      const key = `answer:${q.id}:${a ? a.id : 'nova'}`;
       const wrap = el('div', { class: 'form' });
-      const roleTeam = el('input', { type: 'radio', name: 'role-' + q.id, value: 'team', checked: role === 'team' });
-      const roleExpert = el('input', { type: 'radio', name: 'role-' + q.id, value: 'expert', checked: role === 'expert' });
-      const name = el('input', { placeholder: 'Tým Trypup (u odborníka jméno, třeba MVDr. Jana Nováková)', value: a?.name || '' });
-      const cred = el('input', { placeholder: 'Odbornost (třeba veterinářka, kynolog)', value: a?.credential || '' });
+      const roleTeam = el('input', { type: 'radio', name: 'role-' + key, value: 'team' });
+      const roleExpert = el('input', { type: 'radio', name: 'role-' + key, value: 'expert' });
+      const name = el('input', { placeholder: 'Tým Trypup (u odborníka jméno, třeba MVDr. Jana Nováková)', maxlength: '60' });
+      const cred = el('input', { placeholder: 'Odbornost (třeba veterinářka, kynolog)', maxlength: '80' });
       const body = el('textarea', { placeholder: 'Odpověď. Tykej, piš srozumitelně, bez „appka“ a bez dlouhých pomlček.' });
-      body.value = a?.body || '';
+      const known = !a?.articleId || ARTICLES.some(([id]) => id === a.articleId);
       const art = el('select', {}, el('option', { value: '' }, 'Bez odkazu na článek'),
-        ...ARTICLES.map(([id, title]) => el('option', { value: id, selected: a?.articleId === id }, title)));
-      const msg = el('p', { class: 'msg' });
-      const health = q.topic === 'health'
+        known ? null : el('option', { value: a.articleId }, a.articleId),
+        ...ARTICLES.map(([id, title]) => el('option', { value: id }, title)));
+      const live = a?.status === 'published';
+      const f = bindForm(key, wrap, {
+        rev: a ? a.updatedAt || a.createdAt || 0 : 0,
+        base: { role: a?.role || 'team', name: a?.name || '', credential: a?.credential || '', body: a?.body || '', articleId: a?.articleId || '' },
+        read: () => ({ role: roleExpert.checked ? 'expert' : 'team', name: name.value, credential: cred.value, body: body.value, articleId: art.value }),
+        write: (v) => {
+          roleExpert.checked = v.role === 'expert'; roleTeam.checked = v.role !== 'expert';
+          name.value = v.name; cred.value = v.credential; body.value = v.body; art.value = v.articleId;
+        },
+      });
+      // Chyba je ve `f.err`, ať ji překreslení po načtení nesmaže.
+      const msg = el('p', { class: 'msg err' }, f.err || '');
+      const bad = (text) => { f.err = msg.textContent = text; };
+      // Odpověď mezitím změnil někdo jiný (třeba Claude ve vlákně Poradny).
+      const newer = () => {
+        const x = a && (questions || []).find((x) => x.id === q.id)?.answers.find((x) => x.id === a.id);
+        return x && f.v?.rev && (x.updatedAt || x.createdAt || 0) !== f.v.rev ? x : null;
+      };
+      const other = newer();
+      // Odpověď na otázku, kterou lidé ještě nevidí, by viděl jen tazatel: zveřejní se obojí.
+      const both = q.status === 'pending';
+      const note = q.topic === 'health'
         ? el('p', { class: 'msg warn' }, 'Téma Zdraví: aplikace nad odpovědí ukáže „Obecná rada, ne diagnóza…“. Žádné dávkování léků, při akutních potížích vždy k veterináři.')
         : null;
-      const send = async (publish) => {
-        const text = body.value.trim();
-        if (!text) { msg.className = 'msg err'; msg.textContent = 'Odpověď je prázdná.'; return; }
-        if (text.includes('—')) { msg.className = 'msg err'; msg.textContent = 'V odpovědi je dlouhá pomlčka „—“. Česky piš „–“ s mezerami.'; return; }
-        if (/\bappk/i.test(text)) { msg.className = 'msg err'; msg.textContent = 'Místo „appka“ piš „aplikace“.'; return; }
-        const r = roleExpert.checked ? 'expert' : 'team';
-        if (r === 'expert' && !name.value.trim()) { msg.className = 'msg err'; msg.textContent = 'U odborníka vyplň jméno.'; return; }
-        openForm = null;
-        await act({
+      const send = (publish) => {
+        if (running) return;
+        bad('');
+        const v = f.read();
+        const text = v.body.trim();
+        const size = Array.from(text).length;
+        if (!text) return bad('Odpověď je prázdná.');
+        if (size > ANSWER_MAX) return bad(`Odpověď má ${size} znaků, vejde se ${ANSWER_MAX}. Zkrať ji, jinak by konec chyběl.`);
+        if (text.includes('—')) return bad('V odpovědi je dlouhá pomlčka „—“. Česky piš „–“ s mezerami.');
+        if (/\bappk/i.test(text)) return bad('Místo „appka“ piš „aplikace“.');
+        if (v.role === 'expert' && !v.name.trim()) return bad('U odborníka vyplň jméno.');
+        keepForm(key);
+        if (newer() && !confirm('Tuhle odpověď mezitím někdo změnil. Přepsat ji tvým textem?')) return;
+        const payload = {
           action: a ? 'editAnswer' : 'answer', id: q.id, ...(a ? { answerId: a.id } : {}),
-          role: r, name: name.value.trim(), credential: cred.value.trim(), body: text,
-          articleId: art.value || null, publish,
-        }, publish ? 'Odpověď zveřejněná' : 'Koncept uložený');
+          role: v.role, name: v.name.trim(), credential: v.credential.trim(), body: text, articleId: v.articleId || null, publish,
+        };
+        // Minule server neodpověděl: odpověď už mohl uložit, druhá by byla dvakrát.
+        const once = async () => {
+          const norm = (s) => s.replace(/\s+/g, ' ').trim();
+          const now = f.unsure && !a ? (await call({ action: 'list' })).questions.find((x) => x.id === q.id) : null;
+          const hit = now?.answers.find((x) => norm(x.body) === norm(text));
+          if (!hit) return call(payload);
+          if (publish !== (hit.status === 'published')) await call({ action: 'publishAnswer', id: q.id, answerId: hit.id, on: publish });
+        };
+        // Nejdřív otázka: kdyby odpověď neprošla, text zůstane tady a stačí ho poslat znovu.
+        return act([...(both && publish ? [{ action: 'publish', id: q.id }] : []), once],
+          !publish ? 'Uloženo, lidé ji zatím nevidí. Najdeš ji v Odpovědích ke schválení' : both ? 'Odpověď i otázka zveřejněné'
+            : a && freshNow(a) ? 'Odpověď zveřejněná, nahlášení vyřízené' : live ? 'Změny uložené' : 'Odpověď zveřejněná', {
+            saved: () => closeForm(key),
+            partial: 'Otázka je zveřejněná, ale odpověď se neuložila.',
+            failed: (t, e) => {
+              if (isNet(e)) f.unsure = true;
+              bad(e?.details?.reason === 'gone' ? `${t} Text tu zůstane, dokud ho nezahodíš.` : `${t} Text zůstal tady.`);
+            },
+          });
       };
       wrap.append(
         el('div', { class: 'radios' },
@@ -775,190 +1086,230 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
           el('div', {}, el('label', { class: 'f' }, 'Odbornost (jen odborník)'), cred)),
         el('label', { class: 'f' }, 'Odpověď'), body,
         el('label', { class: 'f' }, 'Odkaz na článek v aplikaci'), art,
-        health, msg,
+        ...[other ? el('div', {}, el('p', { class: 'msg warn' }, 'Tuhle odpověď mezitím někdo změnil. Uložením ji přepíšeš. Teď zní:'), el('div', { class: 'abody muted' }, other.body)) : null,
+          note, q.status === 'hidden' ? el('p', { class: 'msg warn' }, 'Otázka je skrytá, odpověď uvidí jen ten, kdo ji poslal.') : null].filter(Boolean), msg,
         el('div', { class: 'actions' },
-          el('button', { onclick: () => send(true) }, 'Zveřejnit'),
-          el('button', { class: 'ghost', onclick: () => send(false) }, 'Uložit koncept'),
-          el('button', { class: 'ghost', onclick: () => { openForm = null; render(); } }, 'Zrušit')),
+          el('button', { onclick: () => send(true) }, both ? 'Zveřejnit odpověď i otázku' : live ? 'Uložit změny' : 'Zveřejnit'),
+          // Zveřejněnou by uložení bez zveřejnění lidem potichu vzalo, na to je „Stáhnout odpověď“.
+          live ? '' : el('button', { class: 'ghost', onclick: () => send(false) }, 'Uložit bez zveřejnění'),
+          el('button', { class: 'ghost', onclick: () => {
+            keepForm(key);
+            if (f.v && !confirm('Zahodit rozepsanou odpověď?')) return;
+            closeForm(key); render();
+          } }, 'Zrušit')),
       );
       return wrap;
     }
 
-    function answerView(q, a, where) {
-      const isOpen = openForm && openForm.qid === q.id && openForm.aid === a.id && openForm.where === where;
-      const waits = aiWaits(a.ai);
+    function answerView(q, a) {
+      const key = `answer:${q.id}:${a.id}`;
+      const isOpen = forms.has(key);
+      const open = openFor(a);
+      const waits = aiWaits(a.ai, open);
+      const ids = { area: 'poradna', id: q.id, answerId: a.id };
+      const status = a.status === 'published' ? chip('zveřejněná', 'ok')
+        : a.status === 'hidden' ? chip(a.hiddenReason ? 'skrytá po nahlášení' : 'skrytá', 'err')
+          : chip(a.draftBy === 'task' ? 'ke schválení, od Claude' : 'ke schválení', 'warn');
       const chips = el('div', { class: 'chips' },
         chip(a.role === 'expert' ? 'Odborník' : 'Tým'),
-        a.status === 'published' ? chip('zveřejněná', 'ok') : chip(a.draftBy === 'task' ? 'koncept od Claude' : 'koncept', 'warn'),
+        status,
         a.best ? chip('nejlepší', 'ok') : null,
         a.helpedCount ? chip(`Pomohlo ${a.helpedCount}`) : null,
-        a.reportCount ? chip(`nahlášeno ${a.reportCount}× (${reasonsText(a.reportReasons)})`, 'err') : null,
-        a.hiddenReason ? chip('skrytá po nahlášení', 'err') : null,
+        reportChip(a, reasonsText(a.reportReasons)),
         el('span', { class: 'muted' }, fmt(a.updatedAt || a.createdAt)));
       const who = [a.name, a.credential].filter(Boolean).join(', ');
       const art = a.articleId ? (ARTICLES.find(([id]) => id === a.articleId)?.[1] || a.articleId) : null;
+      const both = q.status === 'pending';
+      const live = a.status === 'published';
+      const setLive = (on, okText) => act({ action: 'publishAnswer', id: q.id, answerId: a.id, on }, okText);
       return el('div', { class: 'answer' },
         chips,
         a.ai ? aiView(a.ai, { waits, hidden: a.status === 'hidden', reportedAt: a.reportedAt }) : null,
         who ? el('div', { class: 'muted' }, who) : null,
         isOpen ? answerForm(q, a) : el('div', { class: 'abody' }, a.body),
         art && !isOpen ? el('div', { class: 'muted' }, 'Článek: ' + art) : null,
-        isOpen ? null : el('div', { class: 'actions' },
-          aiAgree(a.ai) ? agreeButton({ area: 'poradna', id: q.id, answerId: a.id }) : null,
+        ...(isOpen ? [] : actions([
+          aiAgree(a.ai, open) ? agreeButton(ids) : null,
           // Skrytá po třech nahlášeních a předaná: nechat skrytou a uzavřít.
-          waits && a.status === 'hidden' ? keepHiddenButton({ area: 'poradna', id: q.id, answerId: a.id }) : null,
+          waits && a.status === 'hidden' ? keepHiddenButton(ids) : null,
           // Nahlášenou odpověď týmu automat jen předá a neskrývá: ponechat = zveřejnit znovu (nahlášení se uzavře).
-          waits && a.status === 'published'
-            ? el('button', { class: 'sm', onclick: () => act({ action: 'publishAnswer', id: q.id, answerId: a.id, on: true }, 'Odpověď ponechaná') }, 'Ponechat')
-            : null,
-          a.status === 'published'
-            ? el('button', { class: 'ghost sm', onclick: () => act({ action: 'publishAnswer', id: q.id, answerId: a.id, on: false }, 'Staženo do konceptu') }, 'Stáhnout do konceptu')
-            : el('button', { class: 'sm', onclick: () => act({ action: 'publishAnswer', id: q.id, answerId: a.id, on: true }, 'Odpověď zveřejněná') }, 'Zveřejnit'),
-          el('button', { class: 'ghost sm', onclick: () => { openForm = { qid: q.id, aid: a.id, where }; render(); } }, 'Upravit'),
-          a.status === 'published'
-            ? el('button', { class: 'ghost sm', onclick: () => act({ action: 'setBest', id: q.id, answerId: a.best ? null : a.id }, a.best ? 'Bez nejlepší odpovědi' : 'Označeno jako nejlepší') }, a.best ? 'Zrušit nejlepší' : 'Nejlepší odpověď')
-            : null,
-          el('button', { class: 'danger sm', onclick: () => { if (confirm('Smazat odpověď? Nejde to vrátit.')) act({ action: 'deleteAnswer', id: q.id, answerId: a.id }, 'Odpověď smazaná'); } }, 'Smazat')),
+          live && (waits || freshNow(a)) ? btn('Ponechat', () => setLive(true, 'Odpověď ponechaná, nahlášení uzavřené')) : null,
+          live ? btn('Stáhnout odpověď', () => setLive(false, 'Odpověď stažená, najdeš ji v Odpovědích ke schválení'))
+            : both ? btn('Zveřejnit odpověď i otázku', () => act([{ action: 'publish', id: q.id }, { action: 'publishAnswer', id: q.id, answerId: a.id, on: true }], 'Odpověď i otázka zveřejněné', { partial: 'Otázka je zveřejněná, ale odpověď ne. Klepni u ní na „Zveřejnit“.' }), '')
+              : btn('Zveřejnit', () => setLive(true, 'Odpověď zveřejněná'), ''),
+          btn('Upravit', () => { openForm(key); render(); }),
+          live ? btn(a.best ? 'Zrušit nejlepší' : 'Nejlepší odpověď', () => act({ action: 'setBest', id: q.id, answerId: a.best ? null : a.id }, a.best ? 'Bez nejlepší odpovědi' : 'Označeno jako nejlepší')) : null,
+        ], [
+          btn('Smazat odpověď', () => { if (confirm(`Smazat odpověď? Nejde to vrátit.${live ? ' Když ji chceš jen schovat, použij Stáhnout odpověď.' : ''}`)) act({ action: 'deleteAnswer', id: q.id, answerId: a.id }, 'Odpověď smazaná', { saved: () => closeForm(key) }); }, 'danger'),
+        ])),
       );
     }
 
-    /** Důvody zadržení od AI (functions/moderationAi.js REASONS). */
+    /** Důvody zadržení od AI (functions/moderationAi.js REASONS, `user_cap` = strop účtu). */
     const AI_REASONS = {
       profanity: 'sprosté slovo', insult: 'urážka', hate: 'nenávist', sexual: 'sexuální obsah', violence: 'násilí',
       self_harm: 'sebepoškozování', personal_data: 'osobní údaje', spam: 'reklama nebo odkaz', impersonation: 'vydávání se za tým', other: 'jiný důvod',
     };
 
     /** Jméno tazatele, jak ho vidí lidé. Upravit nebo skrýt; otázka i odpovědi zůstanou (`setNick`). */
-    function nickView(q, where) {
+    function nickView(q) {
+      const key = 'nick:' + q.id;
       const orig = q.nickOrig ? el('span', { class: 'muted' }, `původně „${q.nickOrig}“`) : null;
-      if (openForm && openForm.nick && openForm.qid === q.id && openForm.where === where) {
-        const input = el('input', { maxlength: 30, placeholder: 'Prázdné = bez jména', value: q.nick || '', 'aria-label': 'Jméno tazatele' });
+      if (forms.has(key)) {
+        const input = el('input', { maxlength: 30, placeholder: 'Prázdné = bez jména', 'aria-label': 'Jméno tazatele' });
         const msg = el('span', { class: 'msg err', style: 'margin-top:0' });
-        const save = async () => {
+        const wrap = el('div', { class: 'nickrow' });
+        const f = bindForm(key, wrap, { base: { nick: q.nick || '' }, read: () => ({ nick: input.value }), write: (v) => { input.value = v.nick; } });
+        const save = () => {
           const nick = input.value.trim();
-          try {
-            await call({ action: 'setNick', id: q.id, nick });
-          } catch (e) {
-            const why = e?.details?.reason;
-            msg.textContent = why === 'nick' ? 'Tohle jméno použít nejde (sprosté slovo, nebo se vydává za tým).' : 'Nepovedlo se: ' + errText(e);
-            return;
-          }
-          openForm = null;
-          toast(nick ? 'Jméno upravené' : 'Jméno skryté');
-          await load();
+          act({ action: 'setNick', id: q.id, nick }, nick ? 'Jméno upravené' : 'Jméno skryté', { saved: () => closeForm(key), failed: (t) => { msg.textContent = t; } });
         };
         input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) save(); });
-        setTimeout(() => input.focus());
-        return el('div', { class: 'nickrow' }, el('span', { class: 'muted' }, 'Jméno tazatele:'), input,
-          el('button', { class: 'sm', onclick: save }, 'Uložit'),
-          el('button', { class: 'ghost sm', onclick: () => { openForm = null; render(); } }, 'Zrušit'), orig, msg);
+        if (f.justOpened) { f.justOpened = false; setTimeout(() => input.focus()); }
+        wrap.append(el('span', { class: 'muted' }, 'Jméno tazatele:'), input,
+          btn('Uložit', save, ''), btn('Zrušit', () => { closeForm(key); render(); }, 'ghost'), ...[orig, msg].filter(Boolean));
+        return wrap;
       }
       return el('div', { class: 'nickrow' }, el('span', { class: 'muted' }, 'Jméno tazatele:'), el('b', {}, q.nick || 'bez jména'), orig,
         // Kdo se ptal bez jména, tomu ho nevymýšlíme.
-        q.nick || q.nickOrig ? el('button', { class: 'ghost sm', onclick: () => { openForm = { qid: q.id, nick: true, where }; render(); } }, 'Upravit jméno') : null,
-        q.nick ? el('button', { class: 'ghost sm', onclick: () => act({ action: 'setNick', id: q.id, nick: '' }, 'Jméno skryté') }, 'Skrýt jméno') : null);
+        q.nick || q.nickOrig ? btn('Upravit jméno', () => { openForm(key); render(); }, 'ghost') : null,
+        q.nick ? btn('Skrýt jméno', () => act({ action: 'setNick', id: q.id, nick: '' }, 'Jméno skryté, vrátíš ho přes Upravit jméno'), 'ghost') : null);
     }
 
-    function questionView(q, where = 'list') {
-      const waitingDays = published(q).length === 0 && q.status !== 'hidden' ? ageDays(q.createdAt) : null;
-      const waits = aiWaits(q.ai);
+    function questionView(q) {
+      shown.add(q.id);
+      const waitingDays = unanswered(q) || q.status === 'pending' ? ageDays(q.createdAt) : null;
+      const open = openFor(q);
+      const waits = aiWaits(q.ai, open);
+      const ids = { area: 'poradna', id: q.id };
+      const banned = activeBan(q.uid);
+      const live = q.status === 'published';
       const pendingText = q.flagged === 'words' ? 'zadržená: závadné slovo'
-        : q.flagged === 'ai' ? 'zadržená AI: ' + (AI_REASONS[q.aiReason] || 'jiný důvod')
+        : q.flagged === 'ai' ? (q.aiReason === 'user_cap' ? 'zadržená: účet vyčerpal denní strop AI kontrol, text AI neviděla' : 'zadržená AI: ' + (AI_REASONS[q.aiReason] || 'jiný důvod'))
           : 'čeká na kontrolu (pod 16)';
-      const hiddenText = q.hiddenReason === 'reports' ? 'skrytá po nahlášení' : q.hiddenReason === 'ai' ? 'skrytá AI po nahlášení' : 'skrytá';
+      const hiddenText = { reports: 'skrytá po nahlášení', ai: 'skrytá AI po nahlášení', admin: 'skrytá v administraci' }[q.hiddenReason] || 'skrytá';
       const status = { published: chip('zveřejněná', 'ok'), pending: chip(pendingText, 'warn'), hidden: chip(hiddenText, 'err') }[q.status] || chip(q.status);
       const head = el('div', { class: 'chips' },
-        where === 'triage' ? chip(AREA_LABEL.poradna) : null,
+        tab === 'ai' ? chip(AREA_LABEL.poradna) : null,
         chip(TOPICS[q.topic] || q.topic, q.topic === 'health' ? 'warn' : ''),
-        status,
+        banned && live ? null : status,
+        banned ? chip(BANNED_CHIP, 'err') : null,
         q.under16 ? chip('pod 16', 'warn') : null,
         q.flaggedTerms && q.flaggedTerms.length ? chip('slova: ' + q.flaggedTerms.join(', '), 'err') : null,
         q.aiCheck === 'error' ? chip('AI ji neviděla: výpadek', 'warn') : q.aiCheck === 'skipped' ? chip('AI ji neviděla: denní strop', 'warn') : null,
         q.editedAt ? chip('upraveno ' + fmt(q.editedAt)) : null,
         chip(q.mode === 'owner' ? 'Pes doma' : 'na zkoušku'),
-        waitingDays != null ? chip(`čeká ${waitingDays} d`, waitingDays >= 5 ? 'err' : waitingDays >= 2 ? 'warn' : '') : null,
-        q.reportCount ? chip(`nahlášeno ${q.reportCount}× (${reasonsText(q.reportReasons)})`, 'err') : null);
-      const isNew = openForm && !openForm.nick && openForm.qid === q.id && openForm.aid == null && openForm.where === where;
-      return el('section', { class: 'card' },
+        waitingDays != null ? chip(`čeká ${dur(Date.now() - q.createdAt)}`, waitingDays >= 5 ? 'err' : waitingDays >= 2 ? 'warn' : '') : null,
+        reportChip(q, reasonsText(q.reportReasons)));
+      const newKey = `answer:${q.id}:nova`;
+      const banKey = 'ban:' + q.id;
+      const isNew = forms.has(newKey);
+      const preview = openPreviews.has(q.id);
+      const decide = [
+        aiAgree(q.ai, open) ? agreeButton(ids) : null,
+        // Předáno zakladateli a AI ji skryla: nechat skrytou a uzavřít nahlášení. Bez rozhodnutí AI
+        // (skryly ji tři nahlášení) totéž udělá `hide`.
+        q.status === 'hidden' && waits ? keepHiddenButton(ids) : q.status === 'hidden' && freshNow(q) ? btn('Nechat skryté', () => act({ action: 'hide', id: q.id }, KEPT_HIDDEN)) : null,
+        live ? btn('Skrýt otázku', () => act({ action: 'hide', id: q.id }, 'Otázka skrytá, dá se vrátit')) : null,
+        live && (waits || freshNow(q)) ? btn('Ponechat', () => act({ action: 'publish', id: q.id }, 'Otázka ponechaná, nahlášení uzavřené')) : null,
+        live ? null : btn('Zveřejnit otázku', () => act({ action: 'publish', id: q.id }, 'Otázka zveřejněná'), q.status === 'pending' ? '' : 'plain'),
+        q.status === 'pending' ? btn('Nezveřejnit', () => act({ action: 'hide', id: q.id }, 'Otázka zůstává skrytá')) : null,
+      ];
+      const answer = [
+        isNew ? null : btn('Odpovědět', () => { openForm(newKey); render(); }, unanswered(q) ? '' : 'plain'),
+        ON_MAC && !isNew && q.status !== 'hidden' && !published(q).length
+          ? btn('Odpovědět s Claude', () => openClaude(`Připrav odpověď na otázku ${q.id} z Poradny.`)) : null,
+      ];
+      const why = [reasonsText(q.reportReasons), q.flagged && q.aiReason !== 'user_cap' ? pendingText : ''].filter(Boolean).join(', ');
+      return el('section', { class: 'card', 'data-q': q.id },
         head,
         q.ai ? aiView(q.ai, { waits, hidden: q.status === 'hidden', reportedAt: q.reportedAt }) : null,
         el('div', { class: 'qtitle' }, q.title),
         q.body ? el('div', { class: 'qbody' }, q.body) : null,
-        nickView(q, where),
+        nickView(q),
         el('div', { class: 'muted', style: 'margin-top:6px' }, `${fmt(q.createdAt)} · `, el('span', { class: 'uid' }, q.uid)),
-        el('div', { class: 'actions' },
-          aiAgree(q.ai) ? agreeButton({ area: 'poradna', id: q.id }) : null,
-          // Předáno zakladateli a AI ji skryla: nechat skrytou a uzavřít nahlášení.
-          waits && q.status === 'hidden' ? keepHiddenButton({ area: 'poradna', id: q.id }) : null,
-          isNew ? null : el('button', { class: 'sm', onclick: () => { openForm = { qid: q.id, aid: null, where }; render(); } }, 'Odpovědět'),
-          ON_MAC && !isNew && q.status !== 'hidden' && !published(q).length
-            ? el('button', { class: 'sm', onclick: () => openClaude(`Připrav odpověď na otázku ${q.id} z Poradny.`) }, 'Odpovědět s Claude')
-            : null,
-          q.status !== 'published'
-            ? el('button', { class: 'ghost sm', onclick: () => act({ action: 'publish', id: q.id }, 'Otázka zveřejněná') }, 'Zveřejnit otázku')
-            : el('button', { class: 'ghost sm', onclick: () => act({ action: 'hide', id: q.id }, 'Otázka skrytá') }, 'Skrýt otázku'),
-          el('button', { class: 'ghost sm', onclick: () => { const k = `${where}:${q.id}`; if (!openPreviews.delete(k)) openPreviews.add(k); render(); } },
-            openPreviews.has(`${where}:${q.id}`) ? 'Skrýt náhled' : 'Podrobnosti a náhled'),
-          el('button', { class: 'danger sm', onclick: () => { if (confirm('Smazat otázku i s odpověďmi? Nejde to vrátit.')) act({ action: 'delete', id: q.id }, 'Otázka smazaná'); } }, 'Smazat otázku')),
+        // Nejdřív to, o čem se rozhoduje; když nic nečeká, tak odpověď.
+        ...actions([
+          ...(q.status === 'pending' || waits || freshNow(q) || aiAgree(q.ai, open) ? [...decide, ...answer] : [...answer, ...decide]),
+          btn(preview ? 'Skrýt náhled' : 'Podrobnosti a náhled', () => { if (!openPreviews.delete(q.id)) openPreviews.add(q.id); render(); }, 'ghost'),
+        ], [
+          banButton(banKey, q.uid),
+          btn('Smazat otázku', () => { if (confirm(`Smazat otázku i s odpověďmi? Zmizí i tomu, kdo ji poslal, a nejde to vrátit.${q.status === 'hidden' ? '' : ` Když ji chceš jen schovat před ostatními, použij ${live ? 'Skrýt otázku' : 'Nezveřejnit'}.`}`)) act({ action: 'delete', id: q.id }, 'Otázka smazaná', { saved: () => [...forms.keys()].filter((k) => k.includes(q.id)).forEach(closeForm) }); }, 'danger'),
+        ]),
+        banBox(banKey, q.uid, 'Otázka v Poradně' + (why ? ': ' + why : '')),
         isNew ? answerForm(q, null) : null,
-        openPreviews.has(`${where}:${q.id}`) ? el('div', { class: 'pv-split' },
-          el('div', {}, el('p', { class: 'pv-cap' }, q.status === 'published' ? 'Takhle ji vidí lidé v aplikaci' : 'Lidé ji teď nevidí. Po zveřejnění bude vypadat takhle:'), pvQuestion(q)),
+        preview ? el('div', { class: 'pv-split' },
+          el('div', {}, el('p', { class: 'pv-cap' }, !live ? 'Lidé ji teď nevidí. Po zveřejnění bude vypadat takhle:' : banned ? 'Ostatní ji nevidí. Vypadala takhle:' : 'Takhle ji vidí lidé v aplikaci'), pvQuestion(q)),
           el('div', {}, el('p', { class: 'pv-cap' }, 'Podrobnosti (vidíš jen ty)'), details(questionDetails(q)))) : null,
-        ...q.answers.map((a) => answerView(q, a, where)),
+        ...q.answers.map((a) => answerView(q, a)),
       );
     }
 
-    /** Nahlášená a ještě neskrytá, nebo skrytá po nahlášení: čeká na rozhodnutí. */
-    const walkWaits = (w) => (w.newReports > 0 && w.hiddenReason !== 'admin' && !w.withdrawn);
+    /** Nahlášená a ještě nerozhodnutá. Stažená nečeká: není co rozhodovat a automat ji bere jako uzavřenou. */
+    const walkWaits = (w) => freshNow(w) && !w.withdrawn;
 
-    function walkView(w, where = 'list') {
+    function walkView(w) {
       const reasons = Object.entries(w.reportReasons || {}).filter(([, n]) => n > 0).map(([k, n]) => `${WALK_REASONS[k] || k} ${n}×`).join(', ');
       const km = (w.distanceM / 1000).toLocaleString('cs-CZ', { maximumFractionDigits: 1 });
-      const open = w.newReports > 0;
+      const open = walkWaits(w);
       const waits = aiWaits(w.ai, open);
+      const ids = { area: 'public', id: w.id };
       const hiddenText = w.hiddenReason === 'admin' ? 'skrytá v administraci' : w.hiddenReason === 'ai' ? 'skrytá AI po nahlášení' : 'skrytá po nahlášení';
       const [seen, seenKind, caption] = walkSeen(w);
+      const pack = w.author?.pack;
+      const banKey = 'ban:' + w.id;
       return el('section', { class: 'card' },
         el('div', { class: 'chips' },
-          where === 'triage' ? chip(AREA_LABEL.public) : null,
-          w.hidden ? chip(hiddenText, 'err') : seen ? chip(seen, seenKind) : null,
-          w.withdrawn ? chip('autor ji stáhl, nikdo ji nevidí') : null,
+          tab === 'ai' ? chip(AREA_LABEL.public) : null,
+          w.withdrawn ? chip('autor ji stáhl, nikdo ji nevidí') : w.hidden ? chip(hiddenText, 'err') : seen ? chip(seen, seenKind) : null,
           chip(w.mode === 'owner' ? 'Pes doma' : 'na zkoušku'),
-          w.reportCount ? chip(`nahlášeno ${w.reportCount}×${reasons ? ` (${reasons})` : ''}`, 'err') : null),
-        w.ai ? aiView(w.ai, { waits, hidden: w.hidden, reportedAt: w.reportedAt }) : null,
+          pack && hiddenPack(pack.id) ? chip('název party skrytý', 'warn') : null,
+          w.withdrawn ? (w.reportCount ? chip(`nahlášeno ${w.reportCount}×`) : null) : reportChip(w, reasons)),
+        w.ai ? aiView(w.ai, { waits, hidden: w.hidden, reportedAt: w.reportedAt, closed: w.withdrawn }) : null,
         // Bez `app` (starší server) jen souhrn, jako dřív.
         ...(w.app ? [split(caption, pvPublicWalk(w.app), walkDetails(w))] : [
           el('div', { class: 'qtitle' }, w.dog || 'pes bez jména'),
           el('div', {}, [breedName(w.breed), `${km} km`, `${Math.round(w.durationSec / 60)} min`, `tlapky: ${w.pawCount}`].filter(Boolean).join(' · ')),
           el('div', { class: 'muted', style: 'margin-top:6px' }, `${fmt(w.startedAt)} · `, el('span', { class: 'uid' }, w.uid)),
         ]),
-        el('div', { class: 'actions' },
-          aiAgree(w.ai, open) ? agreeButton({ area: 'public', id: w.id }) : null,
-          // Předáno zakladateli a AI ji skryla: nechat skrytou a uzavřít nahlášení.
-          waits && w.hidden ? keepHiddenButton({ area: 'public', id: w.id }) : null,
-          w.hidden
-            ? el('button', { class: 'sm', onclick: () => act({ action: 'publicShow', id: w.id }, 'Procházku zase vidí všichni') }, 'Zase ukázat')
-            : el('button', { class: 'danger sm', onclick: () => act({ action: 'publicHide', id: w.id }, 'Procházka skrytá') }, 'Skrýt')));
+        w.withdrawn ? el('p', { class: 'muted' }, `Autor procházku stáhl, není co rozhodovat.${w.hidden ? ' Dokud platí skrytí, nejde ji znovu ukázat všem.' : ''}`) : null,
+        ...actions(w.withdrawn ? [w.hidden ? btn('Zrušit skrytí', () => act({ action: 'publicShow', id: w.id }, 'Skrytí zrušené. Vidět bude, až ji autor znovu ukáže všem')) : null] : [
+          aiAgree(w.ai, open) ? agreeButton(ids) : null,
+          w.hidden && waits ? keepHiddenButton(ids) : w.hidden && open ? btn('Nechat skryté', () => act({ action: 'publicHide', id: w.id }, KEPT_HIDDEN)) : null,
+          w.hidden ? btn('Vrátit', () => act({ action: 'publicShow', id: w.id }, 'Procházka vrácená, zase ji vidí všichni'))
+            : btn('Skrýt procházku', () => act({ action: 'publicHide', id: w.id }, 'Procházka skrytá, dá se vrátit')),
+          !w.hidden && open ? btn('Ponechat', () => act({ action: 'publicShow', id: w.id }, 'Procházka ponechaná, nahlášení uzavřené')) : null,
+          pack?.public ? btn('Skrýt název party', () => act({ action: 'publicHide', id: pack.id }, PACK_HIDDEN)) : pack && hiddenPack(pack.id) ? packShow(pack.id) : null,
+        ], [banButton(banKey, w.uid)]),
+        banBox(banKey, w.uid, 'Procházka ve Všichni' + (reasons ? ': ' + reasons : '')));
     }
 
+    const PACK_HIDDEN = 'Název party cizí lidé nevidí (u procházek ani v žebříčku)';
+    const packShow = (id) => btn('Ukázat název party', () => act({ action: 'publicShow', id }, 'Název party zase vidí všichni'));
     function packView(p) {
       return el('section', { class: 'card' },
-        el('div', { class: 'chips' }, p.hidden ? chip('název skrytý v administraci', 'err') : chip('název vidí všichni', 'ok'), chip('veřejná parta')),
+        el('div', { class: 'chips' }, p.hidden ? chip('název skrytý v administraci', 'err') : chip('název vidí všichni', 'ok')),
         el('div', { class: 'qtitle' }, p.name || 'bez názvu'),
         el('div', {}, `členové: ${p.members} · psi s procházkou tento týden: ${p.dogs} · splněné dny na psa: ${p.avg.toLocaleString('cs-CZ')}`),
-        el('div', { class: 'actions' }, p.hidden
-          ? el('button', { class: 'sm', onclick: () => act({ action: 'publicShow', id: p.id }, 'Název party zase vidí všichni') }, 'Zase ukázat')
-          : el('button', { class: 'danger sm', onclick: () => act({ action: 'publicHide', id: p.id }, 'Název party skrytý') }, 'Skrýt název')));
+        p.hidden ? el('p', { class: 'muted' }, 'Členové party ho vidí dál. Skrytý zůstane i po přejmenování, po nápravě ho ukaž ručně.') : null,
+        ...actions([p.hidden
+          ? packShow(p.id)
+          : btn('Skrýt název party', () => act({ action: 'publicHide', id: p.id }, PACK_HIDDEN))]));
     }
 
     function renderWalks() {
-      if (!walks) return [el('p', { class: 'msg warn' }, 'Veřejné procházky se nenačetly. Nejspíš ještě nejsou nasazené na serveru.')];
+      if (!walks) return missing('walks');
       const list = [...walks].sort((a, b) => walkWaits(b) - walkWaits(a) || b.createdAt - a.createdAt).map((w) => walkView(w));
-      const whole = screen ? el('div', { class: 'actions' },
-        el('button', { class: 'ghost sm', onclick: () => { screenOpen = !screenOpen; render(); } }, screenOpen ? 'Skrýt celou obrazovku' : 'Celá obrazovka v aplikaci')) : null;
-      return [...[el('p', { class: 'muted' }, 'Procházky ukázané jen partě tu nejsou: slibujeme, že je i s fotkami vidí jen členové. Objeví se v Nahlášení v partách, když je někdo nahlásí.'),
-        whole, screen && screenOpen ? el('div', { style: 'margin-top:14px' }, el('p', { class: 'pv-cap' }, 'Parta → Všichni, jak ji vidí člověk, který sám nic neukázal'), pvScreen(screen)) : null].filter(Boolean),
-        ...(list.length ? list : [el('p', { class: 'muted' }, 'Zatím nikdo neukázal procházku všem.')]), ...packs.map(packView)];
+      const hiddenPacks = packs.filter((p) => p.hidden).length;
+      const sec = (title, button) => el('div', { class: 'sec' }, el('h3', {}, title), button);
+      return [
+        el('p', { class: 'muted' }, 'Co lidé ukázali všem. Procházky ukázané jen partě tu nejsou: slibujeme, že je i s fotkami vidí jen členové. Objeví se v záložce Nahlášení v partách, když je někdo nahlásí.'),
+        sec(`Veřejné party (${packs.length})${hiddenPacks ? `, skrytý název: ${hiddenPacks}` : ''}`,
+          packs.length ? btn(packsOpen ? 'Sbalit' : 'Ukázat', () => { packsOpen = !packsOpen; render(); }, 'ghost') : null),
+        ...(packsOpen ? packs.map(packView) : []),
+        sec(`Procházky (${walks.length})`, screen ? btn(screenOpen ? 'Skrýt celou obrazovku' : 'Celá obrazovka v aplikaci', () => { screenOpen = !screenOpen; render(); }, 'ghost') : null),
+        ...(screen && screenOpen ? [el('div', { style: 'margin-top:14px' }, el('p', { class: 'pv-cap' }, 'Parta → Všichni, jak ji vidí člověk, který sám nic neukázal'), pvScreen(screen))] : []),
+        ...(list.length ? list : [empty('Zatím nikdo neukázal procházku všem.')])];
     }
 
     /** Co nahlašující viděli (snapshot ze serveru, nikdy poloha ani obrys trasy). */
@@ -986,35 +1337,36 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
       const box = el('div', { class: 'pr-photo' });
       const show = () => {
         const c = photoCache.get(r.id) || {};
-        box.replaceChildren(
+        box.replaceChildren(...[
           el('img', { src: 'data:image/jpeg;base64,' + (c.full || c.thumb), alt: 'Nahlášená fotka', class: c.full ? 'full' : '' }),
-          c.full ? null : el('button', { class: 'ghost sm', onclick: () => fetchPhoto('full') }, 'Plná velikost'));
+          c.full ? null : btn('Plná velikost', () => fetchPhoto('full'), 'ghost')].filter(Boolean));
       };
       const fetchPhoto = async (size) => {
-        box.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+        box.querySelectorAll('button').forEach((b) => { b.disabled = true; b.textContent = 'Načítám…'; });
         try {
           const res = await call({ action: 'packPhoto', id: r.id, size });
           if (!res?.data) throw new Error('prázdná odpověď');
           photoCache.set(r.id, { ...(photoCache.get(r.id) || {}), [size]: res.data });
           show();
         } catch (e) {
-          box.replaceChildren(el('p', { class: 'msg err' }, e?.details?.reason === 'gone' ? 'Fotka už tu není.' : 'Fotka se nenačetla: ' + errText(e)));
+          const gone = e?.details?.reason === 'gone';
+          box.replaceChildren(...[el('p', { class: 'msg err' }, gone ? 'Fotka už tu není.' : 'Fotka se nenačetla. ' + errText(e)),
+            gone ? null : btn('Zkusit znovu', () => fetchPhoto(size), 'ghost')].filter(Boolean));
         }
       };
       if (photoCache.has(r.id)) show();
-      else box.append(el('button', { class: 'ghost sm', onclick: () => fetchPhoto('thumb') }, 'Ukázat fotku'));
+      else box.append(btn('Ukázat fotku', () => fetchPhoto('thumb'), 'ghost'));
       return box;
     }
 
     /**
-     * Formulář zákazu (ban). `fixedUid` = účet z nahlášení, jinak se UID vyplní ručně.
-     * Do kdy: natrvalo, počet dní nebo datum (do konce dne). Minulé datum server bere jako natrvalo,
-     * proto ho formulář nepustí.
+     * Formulář zákazu (ban). `fixedUid` = účet z nahlášení, otázky nebo procházky, jinak se UID vyplní
+     * ručně. Do kdy: natrvalo, počet dní nebo datum (do konce dne); minulé datum odmítne stránka i server.
      */
-    function banFormView({ fixedUid, reason, onCancel }) {
+    function banFormView(key, { fixedUid, reason, note, onCancel }) {
       const wrap = el('div', { class: 'form' });
-      const uidIn = fixedUid ? null : el('input', { placeholder: 'UID účtu (z nahlášení nebo z Firebase)', autocomplete: 'off', spellcheck: 'false' });
-      const why = el('input', { placeholder: 'Důvod (vidíš ho jen ty), třeba obtěžování v partě', maxlength: '200', value: reason || '' });
+      const uidIn = el('input', { placeholder: 'UID účtu (z nahlášení nebo z Firebase)', autocomplete: 'off', spellcheck: 'false' });
+      const why = el('input', { placeholder: 'Důvod (vidíš ho jen ty), třeba obtěžování v partě', maxlength: '200' });
       const len = el('select', {},
         el('option', { value: 'forever' }, 'Natrvalo'),
         el('option', { value: '1' }, '1 den'),
@@ -1022,11 +1374,18 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
         el('option', { value: '30' }, '30 dní'),
         el('option', { value: 'date' }, 'Do data…'));
       const tomorrow = new Date(Date.now() + DAY).toISOString().slice(0, 10);
-      const date = el('input', { type: 'date', min: tomorrow, class: 'hidden' });
-      len.addEventListener('change', () => date.classList.toggle('hidden', len.value !== 'date'));
+      const date = el('input', { type: 'date', min: tomorrow, 'aria-label': 'Do data' });
+      const showDate = () => date.classList.toggle('hidden', len.value !== 'date');
+      len.addEventListener('change', showDate);
+      bindForm(key, wrap, {
+        base: { uid: '', why: reason || '', len: 'forever', date: '' },
+        read: () => ({ uid: uidIn.value, why: why.value, len: len.value, date: date.value }),
+        write: (v) => { uidIn.value = v.uid; why.value = v.why; len.value = v.len; date.value = v.date; showDate(); },
+      });
       const msg = el('p', { class: 'msg' });
       const bad = (text) => { msg.className = 'msg err'; msg.textContent = text; };
-      const submit = async () => {
+      const submit = () => {
+        if (running) return;
         const uid = fixedUid || uidIn.value.trim();
         if (!BAN_UID_RE.test(uid)) return bad('UID má 6 až 128 znaků: písmena, číslice, _ a -.');
         let until = null;
@@ -1038,9 +1397,9 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
         }
         if (until != null && !(until > Date.now())) return bad('Datum musí být v budoucnu.');
         const when = until ? `do ${fmtDate(until)}` : 'natrvalo';
-        if (!confirm(`Zablokovat účet ${uid} v Partě ${when}?\n\nDo Party nic nepřidá a ostatní neuvidí jeho procházky, fotky, návrhy ani otázky. Smí jen odejít z party a smazat svoje. Platí nejpozději do minuty.`)) return;
-        banForm = null;
-        await act({ action: 'ban', uid, reason: why.value.trim(), ...(until ? { until } : {}) }, 'Účet v Partě zablokovaný');
+        const nick = nickOf(uid) || askNickOf(uid);
+        if (!confirm(`Zablokovat v Partě ${when} účet ${nick ? `„${nick}“ (${uid})` : uid}?\n\nDo Party nic nepřidá a ostatní neuvidí jeho procházky, fotky, návrhy ani otázky. Smí jen odejít z party a smazat svoje. Otevřená nahlášení jeho obsahu v partách se tím vyřídí. ${note ? `${note} ` : ''}Platí nejpozději do minuty, odblokovat jde kdykoli.`)) return;
+        return act({ action: 'ban', uid, reason: why.value.trim(), ...(until ? { until } : {}) }, 'Účet v Partě zablokovaný', { saved: () => closeForm(key), failed: bad });
       };
       wrap.append(
         fixedUid ? el('div', {}, 'Účet: ', el('span', { class: 'pr-uid' }, fixedUid)) : el('div', {}, el('label', { class: 'f' }, 'UID účtu'), uidIn),
@@ -1051,17 +1410,30 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
         msg,
         el('div', { class: 'actions' },
           el('button', { class: 'danger', onclick: submit }, 'Zablokovat'),
-          onCancel ? el('button', { class: 'ghost', onclick: onCancel }, 'Zrušit') : null));
+          onCancel ? el('button', { class: 'ghost', onclick: onCancel }, 'Zrušit') : ''));
       return wrap;
     }
 
     // Výsledek vyřízení (server: removed | kept | banned = vyřízeno zablokováním účtu | hidden = skryto
-    // vratně automatem nebo zakladatelem přes „Souhlasím, nechat skryté“ | gone = autor obsah smazal
-    // nebo z party odešel, vyřízeno samo bez AI).
-    const RESOLVED = { removed: 'vyřízeno: odstraněno', kept: 'vyřízeno: ponecháno', banned: 'vyřízeno: účet zablokovaný', hidden: 'Skryto (vratně)', gone: 'Smazáno autorem' };
-    const RESOLVED_SHORT = { removed: 'odstraněno', kept: 'ponecháno', banned: 'zablokováno', hidden: 'skryto vratně', gone: 'smazáno autorem' };
+    // vratně automatem nebo zakladatelem | gone = autor obsah smazal nebo z party odešel, vyřízeno samo bez AI).
+    const RESOLVED = { removed: 'smazáno natrvalo', kept: 'ponecháno', banned: 'účet zablokovaný', hidden: 'skryto vratně', gone: 'smazáno autorem' };
+    const resolvedText = (r) => r.resolution === 'removed' ? { member: 'člen vyhozený z party', pack: 'přejmenováno na „Parta“' }[r.kind] || RESOLVED.removed : RESOLVED[r.resolution] || RESOLVED.kept;
 
-    function reportView(r, where = 'list') {
+    /**
+     * Vratné skrytí v partě (`packReportResolve` + `hide: true`). Starší server `hide` nezná, ale chybu
+     * nehlásí: nahlášení by zavřel jako ponechané a skryté zase ukázal. Poznáme ho podle otázek bez
+     * `newReports` (pak nic neposíláme), jinak podle výsledku.
+     */
+    function hideReport(r, okText) {
+      if ((questions || []).some((q) => q.newReports === undefined)) return toast('Skrýt to teď nejde, server tuhle akci ještě neumí. Nic se nezměnilo.', 'bad');
+      act({ action: 'packReportResolve', id: r.id, hide: true }, okText, { check: () => {
+        if (loadErr.reports) return 'Skrytí se nepodařilo ověřit, nahlášení se nenačetla. Zkus Načíst znovu.';
+        const now = (reports || []).find((x) => x.id === r.id);
+        return !now || now.resolution === 'hidden' ? null : 'Skrytí se nepovedlo, server tuhle akci ještě neumí a nahlášení uzavřel jako ponechané. Obsah je vidět.';
+      } });
+    }
+
+    function reportView(r) {
       const open = r.status === 'open';
       const waited = Date.now() - waitSince(r);
       // Smazáno autorem: není co rozhodovat ani potvrzovat (případné starší `ai` je jen historie).
@@ -1070,29 +1442,40 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
       const waits = aiWaits(ai, open);
       // Předané zakladateli AI skryla: procházku, fotku a návrh vždy, přezdívku a název party, když je změnila (`hid`).
       const aiHidden = waits && (AUTO_HIDE[r.kind] || ai.hid === true);
-      const hidden = open && ((AUTO_HIDE[r.kind] && r.newReports >= HIDE_AFTER) || aiHidden);
       const softHidden = !open && r.resolution === 'hidden';
       const banned = activeBan(r.targetUid);
+      const wasName = r.kind === 'pack' ? r.snapshot?.name : null;
+      const neutral = r.packName === 'Parta' && !!wasName && wasName !== 'Parta';
+      // Správce mezitím partu přejmenoval: nový název nikdo nenahlásil.
+      const renamed = r.kind === 'pack' && r.packName !== null && !!wasName && r.packName !== wasName && !neutral;
+      // Je obsah teď skrytý? U procházky a názvu party to víme od serveru, po zákazu účtu u ostatních ne (null).
+      const known = r.kind === 'pack' ? neutral : r.kind === 'walk' && r.app && typeof r.app.hiddenNow === 'boolean' ? r.app.hiddenNow : null;
+      const hidden = known ?? (open ? (!!AUTO_HIDE[r.kind] && r.newReports >= HIDE_AFTER) || aiHidden : softHidden ? true : r.resolution === 'banned' ? null : false);
+      // Už tam není co skrýt ani smazat: parta zanikla, procházka zmizela, nebo ho nahlášení smazalo.
+      const lost = gone || r.packName === null || (AUTO_HIDE[r.kind] && r.walkId && r.app === null) || (!open && r.resolution === 'removed') || renamed;
       const reasons = packReasonsText(r.reasons);
-      const isBanForm = banForm && banForm.key === r.id && banForm.where === where;
+      const banKey = 'ban:' + r.id;
+      const resolve = (remove, okText) => act({ action: 'packReportResolve', id: r.id, remove }, okText);
       const head = el('div', { class: 'chips' },
-        where === 'triage' ? chip(AREA_LABEL.pack) : null,
+        tab === 'ai' ? chip(AREA_LABEL.pack) : null,
         chip(KINDS[r.kind] || r.kind, 'warn'),
         open
           ? chip(`čeká ${dur(waited)}`, waited >= SLA ? 'err' : waited >= SLA - 6 * HOUR ? 'warn' : '')
-          : chip(RESOLVED[r.resolution] || RESOLVED.kept, softHidden ? 'warn' : gone ? '' : 'ok'),
-        chip(reportersText(r.reportCount), 'err'),
-        reopened(r) && open ? chip(`po rozhodnutí${r.resolution ? ' (' + (RESOLVED_SHORT[r.resolution] || r.resolution) + ')' : ''} znovu: ${r.newReports} nově`, 'warn') : null,
-        hidden ? chip('skryté do rozhodnutí', 'err') : null,
+          : chip('vyřízeno: ' + resolvedText(r), softHidden ? 'warn' : gone ? '' : 'ok'),
+        chip(reportersText(r.reportCount), open ? 'err' : ''),
+        reopened(r) && open ? chip(`po rozhodnutí${r.resolution ? ` (${resolvedText(r)})` : ''} znovu: ${r.newReports} nově`, 'warn') : null,
+        open && hidden ? chip('skryté do rozhodnutí', 'err') : null,
         banned ? chip('účet zablokovaný', 'err') : null);
       const packWhere = r.packName != null ? `Parta „${r.packName}“` : 'Parta už neexistuje';
-      const removeLabel = r.kind === 'member' ? 'Vyhodit z party' : 'Smazat natrvalo';
+      const hardLabel = HARD_LABEL[r.kind] || 'Smazat natrvalo';
+      const elsewhere = r.kind === 'walk' && (walks || []).some((w) => w.id === r.walkId && !w.withdrawn && !w.hidden)
+        ? ' Autor ji ukázal i všem: ve Všichni zůstane, skryj ji tam zvlášť.' : '';
       return el('section', { class: 'card' },
         head,
-        ai ? aiView(ai, { waits, hidden: hidden || softHidden, reportedAt: r.lastAt }) : null,
+        ai ? aiView(ai, { waits, hidden: !!hidden, reportedAt: r.lastAt }) : null,
         gone ? el('div', { class: 'muted' }, 'Autor obsah smazal nebo z party odešel. Vyřízeno samo, bez AI.') : null,
         reasons ? el('div', {}, 'Důvody: ' + reasons) : null,
-        r.app ? split(hidden || softHidden || r.app.hiddenNow ? 'Parta ji teď nevidí. Vypadala takhle:' : 'Takhle procházku vidí členové party', pvPackWalk(r.app), [
+        r.app ? split(hidden || banned ? 'Parta ji teď nevidí. Vypadala takhle:' : 'Takhle procházku vidí členové party', pvPackWalk(r.app), [
           ['Začátek', exact(r.app.startedAt)],
           ['Délka', exactDur(r.app.durationSec)],
           ['Vzdálenost', exactKm(r.app.durationSec, r.app.distanceM)],
@@ -1103,82 +1486,79 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
           ['ID procházky', uidRow(r.walkId)],
         ]) : null,
         snapView(r),
-        r.kind === 'photo' ? photoBox(r) : null,
+        r.kind === 'photo' && !lost ? photoBox(r) : null,
         el('div', { class: 'muted', style: 'margin-top:8px' }, `${packWhere} · `, el('span', { class: 'uid' }, r.packId || '')),
         r.targetUid ? el('div', { class: 'muted' }, `${TARGET_LABEL[r.kind] || 'Účet'}: `, el('span', { class: 'uid' }, r.targetUid)) : null,
         el('div', { class: 'muted' }, `poprvé ${fmt(r.firstAt)} · naposledy ${fmt(r.lastAt)}${r.resolvedAt ? ' · rozhodnuto ' + fmt(r.resolvedAt) + (gone ? ' (samo)' : r.resolvedBy === 'ai' ? ' (AI)' : '') : ''}`),
-        hidden
-          ? el('div', { class: 'muted' }, aiHidden ? 'AI ho do tvého rozhodnutí skryla. Ponechat = parta ho zase uvidí.' : `Po ${HIDE_AFTER} nahlášeních je skryté, autor ho vidí s poznámkou. Ponechat = parta ho zase uvidí.`)
+        open && hidden && !lost
+          ? el('p', { class: 'muted' }, `${aiHidden ? 'AI ho do tvého rozhodnutí skryla.' : `Po ${HIDE_AFTER} nahlášeních je skryté, autor ho vidí s poznámkou.`} Vrátit = parta ho zase uvidí.`)
           : null,
-        softHidden ? el('div', { class: 'muted' }, HIDDEN_TEXT[r.kind] || 'Skryté, dá se vrátit.') : null,
-        isBanForm ? banFormView({ fixedUid: r.targetUid, reason: banForm.reason, onCancel: () => { banForm = null; render(); } }) : null,
-        el('div', { class: 'actions' },
+        softHidden && hidden && !lost ? el('p', { class: 'muted' }, HIDDEN_TEXT[r.kind] || 'Skryté, dá se vrátit.') : null,
+        !open && r.resolution === 'banned' && !lost ? el('p', { class: 'muted' }, r.kind === 'pack'
+          ? (hidden ? 'Vyřízeno zablokováním účtu, název je teď „Parta“.' : 'Vyřízeno zablokováním účtu. Název party tím nezmizel, členové ho vidí dál: skryj ho tady.')
+          : `Vyřízeno zablokováním účtu. Po odblokování se obsah ukáže, jen pokud nebyl skrytý; ${banned ? 'smazat ho můžeš hned, vrátit až po odblokování.' : 'tady ho můžeš vrátit nebo smazat.'}`) : null,
+        lost && !gone && (open || r.resolution !== 'removed') ? el('p', { class: 'muted' }, `${renamed ? `Parta se už jmenuje jinak („${r.packName}“), nahlášený byl původní název` : 'Obsah už v partě není'}${open ? ', stačí nahlášení uzavřít' : ''}.`) : null,
+        ...actions([
           aiAgree(ai, open) ? agreeButton({ area: 'pack', id: r.id }) : null,
-          // Předáno zakladateli: nechat skryté a uzavřít (resolution 'hidden', dá se pak vrátit nebo smazat).
-          waits ? keepHiddenButton({ area: 'pack', id: r.id }) : null,
-          open ? el('button', { class: 'danger sm', onclick: () => { if (confirm(`${KINDS[r.kind] || 'Obsah'}: odstranit?\n\n${REMOVE_TEXT[r.kind] || ''}`)) act({ action: 'packReportResolve', id: r.id, remove: true }, 'Obsah odstraněný'); } }, 'Odstranit obsah') : null,
-          open ? el('button', { class: 'ghost sm', onclick: () => act({ action: 'packReportResolve', id: r.id, remove: false }, 'Ponecháno') }, 'Ponechat') : null,
-          // Skryto vratně automatem: smazat natrvalo (u člena vyhodit z party), nebo vrátit. Název party
-          // „smazat“ nejde, skrytý už je přejmenovaný na „Parta“.
-          softHidden && r.kind !== 'pack'
-            ? el('button', { class: 'danger sm', onclick: () => { if (confirm(`${KINDS[r.kind] || 'Obsah'}: ${removeLabel.toLowerCase()}?\n\n${REMOVE_TEXT[r.kind] || ''}`)) act({ action: 'packReportResolve', id: r.id, remove: true }, r.kind === 'member' ? 'Člen vyhozený z party' : 'Smazáno natrvalo'); } }, removeLabel)
-            : null,
-          softHidden ? el('button', { class: 'ghost sm', onclick: () => act({ action: 'packReportResolve', id: r.id, remove: false }, 'Vráceno') }, 'Vrátit') : null,
-          // AI ponechala: změnit rozhodnutí = odstranit.
-          !open && r.resolution === 'kept' && r.resolvedBy === 'ai'
-            ? el('button', { class: 'danger sm', onclick: () => { if (confirm(`${KINDS[r.kind] || 'Obsah'}: odstranit?\n\n${REMOVE_TEXT[r.kind] || ''}`)) act({ action: 'packReportResolve', id: r.id, remove: true }, 'Obsah odstraněný'); } }, 'Odstranit obsah')
-            : null,
-          r.targetUid && !banned && !isBanForm
-            ? el('button', { class: 'ghost sm', onclick: () => {
-              const why = Object.keys(r.reasons || {}).filter((k) => r.reasons[k] > 0).map((k) => PACK_REASONS[k] || k).join(', ');
-              banForm = { key: r.id, uid: r.targetUid, reason: `${KINDS[r.kind] || 'Nahlášení'} v partě${why ? ': ' + why : ''}`, where };
-              render();
-            } }, r.kind === 'pack' ? 'Zablokovat účet správce v Partě' : 'Zablokovat účet v Partě')
-            : null));
+          ...(lost ? [open ? btn('Uzavřít', () => resolve(false, 'Nahlášení uzavřené')) : null] : [
+            // Skryté a otevřené: nechat skryté (uzavře nahlášení, dá se pak vrátit nebo smazat).
+            open && hidden ? (waits ? keepHiddenButton({ area: 'pack', id: r.id }) : btn('Nechat skryté', () => hideReport(r, KEPT_HIDDEN))) : null,
+            hidden ? null : btn(SOFT_LABEL[r.kind] || 'Skrýt', () => hideReport(r, 'Skryto, dá se vrátit')),
+            // Obsah zablokovaného účtu ostatní nevidí tak jako tak, vrátit jde až po odblokování.
+            (hidden || hidden === null) && (!banned || r.kind === 'pack') ? btn('Vrátit', () => resolve(false, 'Vráceno')) : null,
+            open && !hidden ? btn('Ponechat', () => resolve(false, 'Ponecháno, nahlášení uzavřené')) : null,
+          ]),
+        ], [
+          banButton(banKey, r.targetUid, r.kind === 'pack' ? 'Zablokovat účet správce v Partě' : undefined),
+          // Skrytý název party už je „Parta“, přejmenovat není co.
+          lost || (r.kind === 'pack' && hidden) ? null
+            : btn(hardLabel, () => { if (confirm(`${KINDS[r.kind] || 'Obsah'}: ${hardLabel.charAt(0).toLowerCase()}${hardLabel.slice(1)}?\n\n${REMOVE_TEXT[r.kind] || 'Nejde to vrátit.'}${elsewhere}${r.kind === 'member' && !open && r.snapshot?.nick ? ` Nahlášená přezdívka byla „${r.snapshot.nick}“, mezitím se mohla změnit.` : ''}`)) resolve(true, HARD_DONE[r.kind] || 'Smazáno natrvalo'); }, 'danger'),
+        ]),
+        banBox(banKey, r.targetUid, `${KINDS[r.kind] || 'Nahlášení'} v partě${reasons ? ': ' + reasons : ''}`,
+          r.kind === 'pack' && !hidden && !lost ? 'Název party tím nezmizí, skryj ho zvlášť.' : ''));
     }
 
     function renderReports() {
-      if (!reports) return [el('p', { class: 'msg warn' }, 'Nahlášení v partách se nenačetla. Nejspíš ještě nejsou nasazená na serveru (akce packReports).')];
+      if (!reports) return missing('reports');
       const open = openReports().sort((a, b) => waitSince(a) - waitSince(b));
       const done = reports.filter((r) => r.status !== 'open');
-      const out = [el('p', { class: 'muted' }, 'Nahlášení ze soukromých part. Lidem slibujeme vyřízení do 24 hodin, nejstarší je nahoře. Tři nová nahlášení skryjí procházku, fotku nebo návrh ještě před tvým rozhodnutím. Každé nahlášení nejdřív posoudí AI: porušení skryje vratně (i přezdívku nebo název party), jinak ho ponechá, sporné skryje a předá tobě.')];
-      out.push(...(open.length ? open.map((r) => reportView(r)) : [el('p', { class: 'muted' }, 'Nic nečeká.')]));
-      if (done.length) {
-        out.push(el('div', { class: 'actions' }, el('button', { class: 'ghost sm', onclick: () => { showResolved = !showResolved; render(); } },
-          showResolved ? 'Skrýt vyřízená' : `Ukázat vyřízená (${done.length})`)));
-        if (showResolved) out.push(...done.map((r) => reportView(r)));
-      }
-      return out;
+      return [
+        el('p', { class: 'muted' }, 'Nahlášení ze soukromých part, nejstarší je nahoře. Lidem slibujeme vyřízení do 24 hodin. Tři nová nahlášení skryjí procházku, fotku nebo návrh ještě před tvým rozhodnutím. Každé nahlášení nejdřív posoudí AI: porušení skryje vratně (i přezdívku nebo název party), jinak ho ponechá, sporné skryje a předá tobě.'),
+        ...(open.length ? open.map(reportView) : [empty('Žádné nahlášení nečeká.')]),
+        ...(done.length ? [el('div', { class: 'actions' }, btn(showResolved ? 'Skrýt vyřízená' : `Ukázat vyřízená (${done.length})`, () => { showResolved = !showResolved; render(); }, 'ghost')),
+          ...(showResolved ? done.map(reportView) : [])] : [])];
     }
 
     function banView(b) {
       const nick = nickOf(b.uid);
+      const askNick = askNickOf(b.uid);
       return el('section', { class: 'card' },
         el('div', { class: 'chips' },
           b.active ? chip('platí', 'err') : chip('vypršelo'),
           chip(b.until ? 'do ' + fmtDate(b.until) : 'natrvalo')),
+        nick ? el('div', {}, 'Přezdívka v partě: ', el('b', {}, nick)) : null,
+        askNick ? el('div', {}, 'Jméno v Poradně: ', el('b', {}, askNick)) : null,
         el('div', { class: 'pr-uid' }, b.uid),
-        nick ? el('div', { class: 'muted' }, 'Přezdívka v partě: ' + nick) : null,
         el('div', { style: 'margin-top:6px' }, b.reason ? 'Důvod: ' + b.reason : el('span', { class: 'muted' }, 'Bez důvodu')),
         el('div', { class: 'muted' }, `zablokováno ${fmtDate(b.at)}${b.by ? ' · ' + b.by : ''}`),
-        el('div', { class: 'actions' }, el('button', { class: 'ghost sm', onclick: () => {
+        ...actions([btn(b.active ? 'Odblokovat' : 'Smazat záznam', () => {
           const q = b.active
-            ? `Odblokovat účet ${b.uid}?\n\nZase bude moct do Party přidávat a ostatní uvidí jeho obsah. Platí nejpozději do minuty.`
+            ? `Odblokovat účet ${b.uid}?\n\nZase bude moct do Party přidávat a ostatní uvidí jeho obsah. Co je skryté po nahlášení, zůstane skryté, dokud to nevrátíš. Platí nejpozději do minuty.`
             : `Smazat záznam o vypršelém zákazu účtu ${b.uid}?`;
           if (confirm(q)) act({ action: 'unban', uid: b.uid }, b.active ? 'Účet odblokovaný' : 'Záznam smazaný');
-        } }, b.active ? 'Odblokovat' : 'Smazat záznam')));
+        })]));
     }
 
     function renderBans() {
-      if (!bans) return [el('p', { class: 'msg warn' }, 'Zablokované účty se nenačetly. Nejspíš ještě nejsou nasazené na serveru (akce bans).')];
+      if (!bans) return missing('bans');
       const list = [...bans].sort((a, b) => (b.active - a.active) || (b.at - a.at));
       return [
         el('p', { class: 'muted' }, 'Zablokovaný účet do Party nic nepřidá a ostatní neuvidí jeho procházky, fotky, návrhy ani otázky. Smí jen odejít z party a smazat svoje. Aplikace mu ukáže „Parta je pro tvůj účet zablokovaná“. Zákaz i odblokování platí nejpozději do minuty.'),
+        ...(list.length ? list.map(banView) : [empty('Žádný účet není zablokovaný.')]),
         el('section', { class: 'card' },
-          el('div', { class: 'pr-h' }, 'Zablokovat účet'),
-          el('div', { class: 'muted' }, 'Nejrychleji z nahlášení tlačítkem „Zablokovat účet v Partě“. Tady podle UID.'),
-          banFormView({ fixedUid: null, reason: '' })),
-        ...(list.length ? list.map(banView) : [el('p', { class: 'muted' }, 'Žádný účet není zablokovaný.')]),
+          el('div', { class: 'pr-h' }, 'Zablokovat účet podle UID'),
+          el('div', { class: 'muted' }, 'Nejrychleji tlačítkem „Zablokovat účet v Partě“ u nahlášení, otázky nebo procházky. Tady podle UID.'),
+          banFormView('ban:new', { fixedUid: null, reason: '' })),
       ];
     }
 
@@ -1186,82 +1566,93 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
      * Všechno, co AI rozhodla a zakladatel ještě neviděl (`ai.review === 'pending'`) napříč partami,
      * Poradnou a Všichni. Otázka Poradny je jedna položka i s odpověďmi (karta ukáže obojí).
      * Nahoře předané zakladateli (nejbližší lhůta první, pak se vyřídí samo), pak vyřízené od
-     * nejnovějších. „Smazáno autorem“ sem nepatří (není co potvrdit).
+     * nejnovějších. „Smazáno autorem“ a stažené procházky sem nepatří (není co rozhodnout ani potvrdit).
      */
     function triageItems() {
       const items = [];
       const pending = (ai) => !!ai && ai.review === 'pending';
-      // `at` = u čekajících lhůta (vzestupně), u vyřízených čas rozhodnutí (sestupně).
-      const item = (ai, waits, reportedAt) => ({ waits, at: (waits ? aiDeadline(ai, reportedAt) : ai.at) || 0 });
+      // `at` = u čekajících lhůta (vzestupně), u vyřízených čas rozhodnutí (sestupně); `since` = od kdy čeká.
+      const item = (ai, waits, reportedAt) => ({ waits, at: (waits ? aiDeadline(ai, reportedAt) : ai.at) || 0, since: ai.escalatedAt || ai.at });
       for (const r of reports || []) {
         if (!pending(r.ai) || (r.status !== 'open' && r.resolution === 'gone')) continue;
-        items.push({ ...item(r.ai, aiWaits(r.ai, r.status === 'open'), r.lastAt), view: () => reportView(r, 'triage') });
+        items.push({ ...item(r.ai, aiWaits(r.ai, r.status === 'open'), r.lastAt), area: 'pack', view: () => reportView(r) });
       }
-      for (const q of questions) {
-        const parts = [[q.ai, q.reportedAt], ...q.answers.map((a) => [a.ai, a.reportedAt])]
-          .filter(([ai]) => pending(ai)).map(([ai, at]) => item(ai, aiWaits(ai), at));
+      for (const q of questions || []) {
+        const parts = [q, ...q.answers].filter((x) => pending(x.ai)).map((x) => item(x.ai, aiWaits(x.ai, openFor(x)), x.reportedAt));
         if (!parts.length) continue;
         const waiting = parts.filter((p) => p.waits);
         items.push({
+          area: 'poradna',
           waits: waiting.length > 0,
           at: waiting.length ? Math.min(...waiting.map((p) => p.at)) : Math.max(...parts.map((p) => p.at)),
-          view: () => questionView(q, 'triage'),
+          since: Math.min(...(waiting.length ? waiting : parts).map((p) => p.since)),
+          view: () => questionView(q),
         });
       }
       for (const w of walks || []) {
-        if (pending(w.ai)) items.push({ ...item(w.ai, aiWaits(w.ai, w.newReports > 0), w.reportedAt), view: () => walkView(w, 'triage') });
+        if (pending(w.ai) && !w.withdrawn) items.push({ ...item(w.ai, aiWaits(w.ai, walkWaits(w)), w.reportedAt), area: 'public', view: () => walkView(w) });
       }
       return items.sort((a, b) => (b.waits - a.waits) || (a.waits ? a.at - b.at : b.at - a.at));
     }
 
-    function renderTriage() {
-      const box = $('triage');
+    function renderAi() {
       const items = triageItems();
-      if (!items.length) {
-        box.replaceChildren(el('div', { class: 'pr-alert ok' }, 'Ke kontrole po AI: nic nečeká.'));
-        return;
+      const all = questions && reports && walks;
+      return [
+        el('p', { class: 'muted' }, 'Rozhodnutí AI z part, Poradny a Všichni, která ještě nemáš potvrzená. Nahoře to, co AI předala tobě (nejbližší lhůta první), pak vyřízené od nejnovějších. „Souhlasím“ rozhodnutí nechá, ostatní tlačítka ho změní.'),
+        ...(items.length ? items.map((i) => i.view()) : [empty(all ? 'Žádné rozhodnutí AI na tebe nečeká.' : 'Nenačetlo se všechno, tady může něco chybět.')])];
+    }
+
+    function renderPoradna() {
+      if (!questions) return missing('poradna');
+      const list = questions.filter(TABS[tab].fn);
+      // Co čeká, má nahoře nejstarší (nic nesmí čekat přes týden), jinde nejnovější.
+      if (tab === 'waiting' || tab === 'review') list.sort((a, b) => a.createdAt - b.createdAt);
+      return [TABS[tab].intro ? el('p', { class: 'muted' }, TABS[tab].intro) : null,
+        ...(list.length ? list.map(questionView) : [empty('Nic tu není.')])].filter(Boolean);
+    }
+
+    /** `full` = false: na pozadí, seznam se nepřekreslí člověku pod rukama (dožene to další klepnutí). */
+    function render(full = true) {
+      for (const key of forms.keys()) keepForm(key);
+      if (full || !typing()) {
+        shown = new Set();
+        const views = { reports: renderReports, walks: renderWalks, ai: renderAi, bans: renderBans };
+        $('list').replaceChildren(el('h2', { class: 'lh' }, TABS[tab].label), ...(views[tab] || renderPoradna)());
       }
-      const waiting = items.filter((i) => i.waits).length;
-      box.replaceChildren(el('section', { class: 'ai-section' },
-        el('div', { class: 'ai-head' },
-          el('h2', {}, `Ke kontrole po AI (${items.length})`),
-          waiting ? chip(`čeká na tebe ${waiting}`, 'hot') : null,
-          el('button', { class: 'ghost sm', onclick: () => { triageOpen = !triageOpen; render(); } }, triageOpen ? 'Sbalit' : 'Rozbalit')),
-        triageOpen ? el('p', { class: 'muted' }, 'Rozhodnutí AI, která jsi ještě neviděl. „Souhlasím“ rozhodnutí nechá, ostatní tlačítka ho změní. U toho, co čeká na tebe, „Souhlasím, nechat skryté“ obsah nechá skrytý a nahlášení uzavře. Nahoře to, co čeká na tebe (nejbližší lhůta první), pak vyřízené od nejnovějších.') : null,
-        ...(triageOpen ? items.map((i) => i.view()) : [])));
-    }
-
-    function render() {
+      renderTodo();
       renderTabs();
-      renderAlert();
-      renderTriage();
-      if (tab === 'walks') { $('list').replaceChildren(...renderWalks()); return; }
-      if (tab === 'reports') { $('list').replaceChildren(...renderReports()); return; }
-      if (tab === 'bans') { $('list').replaceChildren(...renderBans()); return; }
-      const list = questions.filter(FILTERS[tab].fn);
-      // Fronta „čeká na odpověď“: nejstarší nahoře (nic nesmí čekat přes týden), jinde nejnovější.
-      if (tab === 'waiting') list.sort((a, b) => a.createdAt - b.createdAt);
-      $('list').replaceChildren(...(list.length ? list.map((q) => questionView(q)) : [el('p', { class: 'muted' }, 'Nic tu není.')]));
+      if (running) lockUi(true);
     }
 
-    $('signin').onclick = async () => { try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { $('login-err').textContent = e.message; } };
+    $('signin').onclick = async () => {
+      $('login-err').textContent = '';
+      try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+      catch (e) { $('login-err').textContent = `Přihlášení se nepovedlo, zkus to znovu. (${e?.code || e?.message || 'neznámá chyba'})`; }
+    };
     $('signout').onclick = () => signOut(auth);
-    $('reload').onclick = () => load();
+    $('reload').onclick = async () => {
+      const b = $('reload');
+      document.activeElement?.blur?.(); // ať se po načtení překreslí i seznam (typing())
+      b.disabled = true; b.textContent = 'Načítám…';
+      await load();
+      b.disabled = false; b.textContent = 'Načíst znovu';
+    };
     $('claude').classList.toggle('hidden', !ON_MAC);
     // S klávesou Alt se dá změnit uložený odkaz na vlákno.
     $('claude').onclick = (e) => openClaude('Projdi otázky z Poradny, které čekají na odpověď.', e.altKey);
-    // Návrat z jiného okna (třeba z Claude, který mezitím uložil koncept): načti čerstvý stav.
+    // Návrat z jiného okna (třeba z Claude, který mezitím uložil odpověď): načti čerstvý stav.
     let leftAt = 0;
     window.addEventListener('blur', () => { leftAt = Date.now(); });
     window.addEventListener('focus', () => {
-      if (leftAt && Date.now() - leftAt > 5000 && !$('app').classList.contains('hidden')) load({ auto: true });
+      if (leftAt && Date.now() - leftAt > 5000 && !running && !$('app').classList.contains('hidden')) load();
       leftAt = 0;
     });
-    // Čekací doba nahlášení běží i bez načtení znovu (jen pruh nad záložkami, formuláře zůstanou).
-    setInterval(() => { if (reports && !$('app').classList.contains('hidden')) renderAlert(); }, 60000);
+    // Čekací doby běží i bez načtení znovu (jen přehled nahoře, seznam zůstane).
+    setInterval(() => { if (!running && !$('app').classList.contains('hidden')) renderTodo(); }, 60000);
     onAuthStateChanged(auth, (user) => {
       if (user && user.email === ADMIN_EMAIL) {
-        $('login').classList.add('hidden'); $('app').classList.remove('hidden'); $('who').textContent = '· ' + user.email; load();
+        $('login').classList.add('hidden'); $('app').classList.remove('hidden'); $('who').textContent = '· ' + user.email; render(); load();
       } else {
         $('app').classList.add('hidden'); $('login').classList.remove('hidden');
         if (user) $('login-err').textContent = 'Tenhle účet není admin.';
