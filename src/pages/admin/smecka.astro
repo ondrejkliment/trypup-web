@@ -113,6 +113,8 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
     .radios input { width:auto; }
     .msg { margin-top:8px; font-size:13px; }
     .msg.err { color:var(--err); } .msg.ok { color:var(--ok); } .msg.warn { color:var(--warn); }
+    .nickrow { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px; }
+    .nickrow input { width:220px; }
     .uid { font-family:ui-monospace,Menlo,monospace; font-size:11px; color:var(--muted); }
     #toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); background:#2f5a3d; color:#fff; padding:9px 16px; border-radius:10px; font-weight:700; opacity:0; transition:opacity .2s; pointer-events:none; }
     #toast.show { opacity:1; }
@@ -237,7 +239,7 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
     let tab = 'waiting';
     // `where`: 'list' (záložky) | 'triage' (sekce „Ke kontrole po AI“). Stejná karta může být
     // vidět v obou, formulář se otevře jen tam, kde se na tlačítko kleplo.
-    let openForm = null; // { qid, aid|null, where }
+    let openForm = null; // { qid, aid|null, where } nebo { qid, nick: true, where }
     let triageOpen = true; // sekce „Ke kontrole po AI“ rozbalená
 
     let toastTimer = 0;
@@ -544,6 +546,37 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
       self_harm: 'sebepoškozování', personal_data: 'osobní údaje', spam: 'reklama nebo odkaz', impersonation: 'vydávání se za tým', other: 'jiný důvod',
     };
 
+    /** Jméno tazatele, jak ho vidí lidé. Upravit nebo skrýt; otázka i odpovědi zůstanou (`setNick`). */
+    function nickView(q, where) {
+      const orig = q.nickOrig ? el('span', { class: 'muted' }, `původně „${q.nickOrig}“`) : null;
+      if (openForm && openForm.nick && openForm.qid === q.id && openForm.where === where) {
+        const input = el('input', { maxlength: 30, placeholder: 'Prázdné = bez jména', value: q.nick || '', 'aria-label': 'Jméno tazatele' });
+        const msg = el('span', { class: 'msg err', style: 'margin-top:0' });
+        const save = async () => {
+          const nick = input.value.trim();
+          try {
+            await call({ action: 'setNick', id: q.id, nick });
+          } catch (e) {
+            const why = e?.details?.reason;
+            msg.textContent = why === 'nick' ? 'Tohle jméno použít nejde (sprosté slovo, nebo se vydává za tým).' : 'Nepovedlo se: ' + errText(e);
+            return;
+          }
+          openForm = null;
+          toast(nick ? 'Jméno upravené' : 'Jméno skryté');
+          await load();
+        };
+        input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) save(); });
+        setTimeout(() => input.focus());
+        return el('div', { class: 'nickrow' }, el('span', { class: 'muted' }, 'Jméno tazatele:'), input,
+          el('button', { class: 'sm', onclick: save }, 'Uložit'),
+          el('button', { class: 'ghost sm', onclick: () => { openForm = null; render(); } }, 'Zrušit'), orig, msg);
+      }
+      return el('div', { class: 'nickrow' }, el('span', { class: 'muted' }, 'Jméno tazatele:'), el('b', {}, q.nick || 'bez jména'), orig,
+        // Kdo se ptal bez jména, tomu ho nevymýšlíme.
+        q.nick || q.nickOrig ? el('button', { class: 'ghost sm', onclick: () => { openForm = { qid: q.id, nick: true, where }; render(); } }, 'Upravit jméno') : null,
+        q.nick ? el('button', { class: 'ghost sm', onclick: () => act({ action: 'setNick', id: q.id, nick: '' }, 'Jméno skryté') }, 'Skrýt jméno') : null);
+    }
+
     function questionView(q, where = 'list') {
       const waitingDays = published(q).length === 0 && q.status !== 'hidden' ? ageDays(q.createdAt) : null;
       const waits = aiWaits(q.ai);
@@ -563,13 +596,14 @@ const articlesJson = JSON.stringify(ARTICLES).replace(/</g, '\\u003c');
         chip(q.mode === 'owner' ? 'Pes doma' : 'na zkoušku'),
         waitingDays != null ? chip(`čeká ${waitingDays} d`, waitingDays >= 5 ? 'err' : waitingDays >= 2 ? 'warn' : '') : null,
         q.reportCount ? chip(`nahlášeno ${q.reportCount}× (${reasonsText(q.reportReasons)})`, 'err') : null);
-      const isNew = openForm && openForm.qid === q.id && openForm.aid == null && openForm.where === where;
+      const isNew = openForm && !openForm.nick && openForm.qid === q.id && openForm.aid == null && openForm.where === where;
       return el('section', { class: 'card' },
         head,
         q.ai ? aiView(q.ai, { waits, hidden: q.status === 'hidden', reportedAt: q.reportedAt }) : null,
         el('div', { class: 'qtitle' }, q.title),
         q.body ? el('div', { class: 'qbody' }, q.body) : null,
-        el('div', { class: 'muted', style: 'margin-top:6px' }, `${q.nick || 'bez jména'} · ${fmt(q.createdAt)} · `, el('span', { class: 'uid' }, q.uid)),
+        nickView(q, where),
+        el('div', { class: 'muted', style: 'margin-top:6px' }, `${fmt(q.createdAt)} · `, el('span', { class: 'uid' }, q.uid)),
         el('div', { class: 'actions' },
           aiAgree(q.ai) ? agreeButton({ area: 'poradna', id: q.id }) : null,
           // Předáno zakladateli a AI ji skryla: nechat skrytou a uzavřít nahlášení.
