@@ -13,7 +13,8 @@ import AdminNav from '../../components/AdminNav.astro';
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Trypup · Obsah webu</title>
-  <style>
+  <!-- is:global: pole vyrábí skript a styl omezený na šablonu by se jich nechytil (štítek „upraveno“, filtr). -->
+  <style is:global>
     :root { --apricot:#F2784B; --water:#3E7C8C; --bg:#1d1620; --card:#2a2230; --line:#3c3242; --muted:#a99bb0; --text:#f3ecf2; }
     * { box-sizing:border-box; }
     body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:14px; }
@@ -23,6 +24,7 @@ import AdminNav from '../../components/AdminNav.astro';
     h1 { font-size:20px; margin:0; font-weight:800; }
     h1 small { color:var(--muted); font-weight:500; font-size:13px; }
     button { background:var(--apricot); color:#fff; border:0; border-radius:10px; padding:9px 15px; font-weight:700; cursor:pointer; }
+    button:disabled { opacity:.45; cursor:default; }
     button.ghost { background:transparent; color:var(--muted); border:1px solid var(--line); }
     button.sm { padding:5px 10px; font-size:12px; font-weight:600; }
     .center { min-height:70vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; text-align:center; }
@@ -65,14 +67,14 @@ import AdminNav from '../../components/AdminNav.astro';
       </div>
     </header>
     <p id="state" class="muted"></p>
-    <input id="search" class="search" placeholder="🔎 Filtrovat pole (název / text / klíč)…" autocomplete="off" />
+    <input id="search" class="search" placeholder="Filtrovat pole (název / text / klíč)…" autocomplete="off" />
     <div id="groups"></div>
     <p class="muted" style="margin-top:18px">Změny se na webu projeví do pár vteřin (stránka si je načte při dalším otevření / refreshi). Prázdné pole = vrátí se vestavěný výchozí text. Upravený text se zobrazí jako prostý – vnitřní formátování (tučné, zvýraznění) zůstává jen u needitovaných polí.</p>
   </div>
 
   <div id="savebar" class="savebar hidden">
     <div class="inner">
-      <button id="save">Uložit změny</button>
+      <button id="save" disabled>Uložit změny</button>
       <button id="reload" class="ghost">Načíst znovu</button>
       <a href="/" target="_blank" class="ghost sm" style="text-decoration:none;display:inline-block">Náhled CZ ↗</a>
       <a href="/en/" target="_blank" class="ghost sm" style="text-decoration:none;display:inline-block">Náhled EN ↗</a>
@@ -132,8 +134,9 @@ import AdminNav from '../../components/AdminNav.astro';
     function mark(wrap, val, def) { wrap.classList.toggle('edited', val.trim() !== '' && val.trim() !== def.trim()); }
 
     // – Načtení přepisů –
+    // Uložit jde až po úspěšném načtení: zápis přepíše všechny úpravy, takže by je formulář s výchozími texty smazal.
     async function load() {
-      $('state').textContent = 'Načítám…'; $('msg').textContent='';
+      $('state').textContent = 'Načítám…'; $('msg').textContent=''; $('save').disabled = true;
       try {
         const snap = await getDoc(doc(db, 'site_content', 'content'));
         const fields = (snap.exists() && snap.data().fields) || {};
@@ -146,7 +149,8 @@ import AdminNav from '../../components/AdminNav.astro';
         });
         const u = snap.exists() && snap.data().updatedAt;
         $('state').innerHTML = `<span class="${n?'ok':'muted'}">${n} upravených polí</span>` + (u ? ` · naposled ${new Date(u).toLocaleString('cs-CZ')}` : ' · zatím beze změn (vše výchozí)');
-      } catch (e) { $('state').innerHTML = `<span class="err">Chyba načtení: ${esc(e.message)}</span>`; }
+        $('save').disabled = false;
+      } catch (e) { $('state').innerHTML = `<span class="err">Uložené texty se nepodařilo načíst: ${esc(e.message)} Formulář ukazuje jen výchozí texty, proto teď nejde ukládat. Zkuste „Načíst znovu“.</span>`; }
     }
 
     // – Uložení (jen pole odlišná od defaultu) –

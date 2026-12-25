@@ -27,7 +27,8 @@ const builtinJson = JSON.stringify({ app: data._appCommit, names: BUILTIN }).rep
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Trypup · Jména pro psa</title>
-  <style>
+  <!-- is:global: výsledky, štítky a tabulku vyrábí skript a styl omezený na šablonu by se jich nechytil. -->
+  <style is:global>
     :root { --apricot:#F2784B; --water:#3E7C8C; --bg:#1d1620; --card:#2a2230; --line:#3c3242; --muted:#a99bb0; --text:#f3ecf2; --ok:#7dd39a; --warn:#e8c46a; --err:#ff8a8a; }
     * { box-sizing:border-box; }
     body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:14px; }
@@ -94,6 +95,11 @@ const builtinJson = JSON.stringify({ app: data._appCommit, names: BUILTIN }).rep
         <button id="signout" class="ghost sm">Odhlásit</button>
       </div>
     </header>
+
+    <div id="load-err" class="card hidden">
+      <p class="msg err" id="load-err-text" style="margin-top:0"></p>
+      <button id="load-again" class="ghost sm">Načíst znovu</button>
+    </div>
 
     <!-- 1) Kdy slaví -->
     <section class="card">
@@ -255,15 +261,26 @@ const builtinJson = JSON.stringify({ app: data._appCommit, names: BUILTIN }).rep
       else { $('app').classList.add('hidden'); $('login').classList.remove('hidden'); }
     });
 
+    // Bez jmen a dat z administrace může „Kdy slaví“ ukázat špatné datum a uložení by šlo přes neznámý stav:
+    // chyba proto zůstane vidět a ukládat jde až po úspěšném načtení.
+    let loaded = false;
     async function loadAdmin() {
+      loaded = false; $('load-err').classList.add('hidden'); $('admin-state').textContent = 'Načítám…';
       try {
         const snap = await getDoc(REF);
         const d = snap.exists() ? snap.data() : {};
         admin = { names: d.names || {}, aliases: d.aliases || {}, dates: d.dates || {} };
-        $('admin-state').textContent = '';
-      } catch (e) { $('admin-state').innerHTML = `<span class="msg err">Chyba načtení: ${esc(e.message)}</span>`; }
-      rebuildIndex(); renderLookup(); renderPreview(); renderAdminTable();
+        loaded = true;
+      } catch (e) {
+        $('load-err-text').textContent = 'Jména a data přidaná v administraci se nepodařilo načíst: ' + e.message + ' Datum v „Kdy slaví“ proto nemusí platit a ukládat teď nejde.';
+        $('load-err').classList.remove('hidden');
+        $('admin-state').textContent = 'Seznam se nepodařilo načíst.'; $('admin-table').classList.add('hidden');
+      }
+      rebuildIndex(); renderLookup(); renderPreview();
+      if (loaded) renderAdminTable();
     }
+
+    $('load-again').onclick = loadAdmin;
 
     // ── 1) Kdy slaví ──
     let lines = [];
@@ -360,6 +377,7 @@ const builtinJson = JSON.stringify({ app: data._appCommit, names: BUILTIN }).rep
       const pv = $('preview'); const save = $('add-save'); draft = null; save.disabled = true;
       $('dmode-rule').textContent = key ? `podle pravidla (${fmt(ruleDate(key))})` : 'podle pravidla';
       if (!key) { pv.textContent = 'Napiš jméno.'; return; }
+      if (!loaded) { pv.textContent = 'Ukládat jde, až se načtou jména z administrace.'; return; }
       const existing = index.get(key);
       if (kind() === 'date') {
         if (!existing) { pv.innerHTML = `„${esc(name)}“ v kalendáři není. Přidej ho jako <b>Nové jméno</b> a vyber vlastní datum.`; return; }
