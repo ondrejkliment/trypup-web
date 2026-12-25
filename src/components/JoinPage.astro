@@ -35,7 +35,7 @@ const T: Record<Lang, JoinStrings> = {
     openApp: 'Otevřít v aplikaci Trypup',
     noApp: 'Nemáte aplikaci? Stáhněte si ji z [as]App Store[/as] nebo [gp]Google Play[/gp]. Pak se vraťte sem, nebo kód [code] zadejte v aplikaci ručně. Poprvé v Trypup? Hned na úvodní obrazovce klepněte na „[first]“. Už v aplikaci psa máte? [path]. V režimu Pes doma nejdřív v Nastavení přepněte na Pes na zkoušku.',
     fallback: 'Vypadá to, že Trypup ještě nemáte nainstalovaný. Zkopírujte si kód výše, stáhněte si aplikaci z [as]App Store[/as] nebo [gp]Google Play[/gp] a hned na úvodní obrazovce klepněte na „[first]“.',
-    noCode: 'Odkaz nemá platný kód – požádejte o nové pozvání.',
+    noCode: 'Odkaz nemá platný kód – požádejte o nové pozvání.',
     path: 'Profil → Společná péče → Připojit se',
     first: 'Mám kód pro společnou péči',
     inAppIos: 'Aplikace se neotevřela? Některé prohlížeče (třeba ten v Messengeru) otevírání aplikací blokují. Klepněte vpravo nahoře na ⋯ nebo ↗, zvolte „Otevřít v Safari“ nebo „Otevřít v prohlížeči“ a tam klepněte na „[open]“. Anebo otevřete Trypup sami a kód zadejte ručně.',
@@ -148,13 +148,13 @@ const T: Record<Lang, JoinStrings> = {
   },
   pt: {
     title: 'trypup 🐾 convite',
-    description: 'Junte-se ao cuidado partilhado de um cão na Trypup.',
+    description: 'Junte-se ao cuidado partilhado de um cão no Trypup.',
     h1: '🐾 Convite para cuidar em conjunto',
-    meta: 'Alguém o convida a cuidar de um cão em conjunto na Trypup.',
+    meta: 'Alguém o convida a cuidar de um cão em conjunto no Trypup.',
     codeLabel: 'O seu código', copy: '📋 Copiar código', copied: '✓ Copiado',
     openApp: 'Abrir na aplicação Trypup',
-    noApp: 'Ainda não tem a aplicação? Descarregue-a na [as]App Store[/as] ou no [gp]Google Play[/gp]. Depois volte aqui ou introduza o código [code] na aplicação. Primeira vez na Trypup? Logo no primeiro ecrã, toque em «[first]». Já tem um cão na aplicação? [path]. No modo «Cão em casa», mude primeiro para «Um cão à experiência» nas Definições.',
-    fallback: 'Parece que a Trypup ainda não está instalada. Copie o código acima, descarregue a aplicação na [as]App Store[/as] ou no [gp]Google Play[/gp] e, logo no primeiro ecrã, toque em «[first]».',
+    noApp: 'Ainda não tem a aplicação? Descarregue-a na [as]App Store[/as] ou no [gp]Google Play[/gp]. Depois volte aqui ou introduza o código [code] na aplicação. Primeira vez no Trypup? Logo no primeiro ecrã, toque em «[first]». Já tem um cão na aplicação? [path]. No modo «Cão em casa», mude primeiro para «Um cão à experiência» nas Definições.',
+    fallback: 'Parece que o Trypup ainda não está instalado. Copie o código acima, descarregue a aplicação na [as]App Store[/as] ou no [gp]Google Play[/gp] e, logo no primeiro ecrã, toque em «[first]».',
     noCode: 'Esta ligação não tem um código válido — peça um novo convite.',
     path: 'Perfil → Cuidado partilhado → Juntar-se',
     first: 'Tenho um código de cuidado partilhado',
@@ -170,7 +170,7 @@ const T: Record<Lang, JoinStrings> = {
     openApp: 'Otvoriť v aplikácii Trypup',
     noApp: 'Nemáte aplikáciu? Stiahnite si ju z [as]App Store[/as] alebo [gp]Google Play[/gp]. Potom sa vráťte sem alebo kód [code] zadajte v aplikácii ručne. Prvýkrát v Trypup? Hneď na úvodnej obrazovke ťuknite na „[first]“. Už máte v aplikácii psa? [path]. V režime Pes doma najprv v Nastaveniach prepnite na Pes na skúšku.',
     fallback: 'Vyzerá to, že Trypup ešte nemáte nainštalovaný. Skopírujte si kód vyššie, stiahnite si aplikáciu z [as]App Store[/as] alebo [gp]Google Play[/gp] a hneď na úvodnej obrazovke ťuknite na „[first]“.',
-    noCode: 'Odkaz nemá platný kód – požiadajte o nové pozvanie.',
+    noCode: 'Odkaz nemá platný kód – požiadajte o nové pozvanie.',
     path: 'Profil → Spoločná starostlivosť → Pripojiť sa',
     first: 'Mám kód na spoločnú starostlivosť',
     inAppIos: 'Aplikácia sa neotvorila? Niektoré prehliadače (napríklad ten v Messengeri) otváranie aplikácií blokujú. Ťuknite vpravo hore na ⋯ alebo ↗, zvoľte „Otvoriť v Safari“ alebo „Otvoriť v prehliadači“ a tam ťuknite na „[open]“. Alebo otvorte Trypup sami a kód zadajte ručne.',
@@ -209,7 +209,7 @@ const T: Record<Lang, JoinStrings> = {
 };
 
 const t = T[lang];
-const link = (href: string, text: string) => `<a href="${href.replace(/&/g, '&amp;')}" style="color:#F2784B;font-weight:600;">${text}</a>`;
+const link = (href: string, text: string) => `<a href="${href.replace(/&/g, '&amp;')}" style="color:#4A2B45;text-decoration:underline;font-weight:600;">${text}</a>`;
 const fill = (s: string, withCode: boolean) => s
   .replace(/\[as\](.*?)\[\/as\]/g, (_m, x) => link(APP_STORE, x))
   .replace(/\[gp\](.*?)\[\/gp\]/g, (_m, x) => link(PLAY, x))
@@ -227,7 +227,7 @@ const alt = lang === 'en' ? '/join/' : '/en/join/';
     <div id="code-card" style="background: #FDF4EF; border: 2px solid #F2784B; border-radius: 16px; padding: 1.5rem; margin-bottom: 1.5rem;">
       <div style="font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: #4A2B45; opacity: .7; margin-bottom: .4rem;">{t.codeLabel}</div>
       <div id="code" style="font-size: 2.6rem; font-weight: 800; letter-spacing: .35em; color: #4A2B45;">······</div>
-      <button id="copy" data-copied={t.copied} style="margin-top: 1rem; background: none; border: 1px solid #F2784B; color: #F2784B; border-radius: 999px; padding: .5rem 1.2rem; font-size: .95rem; cursor: pointer;">{t.copy}</button>
+      <button id="copy" data-copied={t.copied} style="margin-top: 1rem; background: none; border: 1px solid #F2784B; color: #4A2B45; border-radius: 999px; padding: .5rem 1.2rem; font-size: .95rem; cursor: pointer;">{t.copy}</button>
     </div>
 
     <!-- Vestavěný prohlížeč jiné aplikace (Messenger, Instagram…) otevření aplikace často zablokuje: návod až po neúspěšném klepnutí (18. 11. 2026). -->
@@ -236,7 +236,7 @@ const alt = lang === 'en' ? '/join/' : '/en/join/';
 
     <a id="open-app" href="#" data-play={PLAY} style="display: inline-block; background: #F2784B; color: #fff; border-radius: 999px; padding: .9rem 2rem; font-weight: 700; text-decoration: none; margin-bottom: 1rem;">{t.openApp}</a>
 
-    <p id="join-help" style="font-size: .9rem; opacity: .75; line-height: 1.5;" set:html={fill(t.noApp, true)} />
+    <p id="join-help" style="font-size: .95rem; line-height: 1.5;" set:html={fill(t.noApp, true)} />
     <p id="install-fallback" hidden style="background:#FDF4EF; border:1px solid #F2784B; border-radius:12px; padding:.9rem 1.1rem; font-size:.9rem; color:#4A2B45; line-height:1.5;" set:html={fill(t.fallback, false)} />
   </section>
 </Base>
