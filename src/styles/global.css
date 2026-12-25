@@ -168,6 +168,8 @@ p.section-sub { text-align: center; color: var(--muted); max-width: 600px; margi
 .prose ul, .prose ol { padding-left: 22px; }
 .prose strong { color: var(--ink); }
 .prose table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 14px; }
+/* Dlouhá slova (bulharština, němčina, nizozemština) roztáhla tabulku cookies přes okraj telefonu. */
+@media (max-width: 640px) { .prose table { font-size: 13px; } .prose th, .prose td { overflow-wrap: anywhere; hyphens: auto; } }
 .prose th, .prose td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--border); color: #374151; }
 .prose th { color: var(--ink); font-weight: 700; }
 .prose td code { font-size: 13px; }
