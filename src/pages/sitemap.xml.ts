@@ -1,5 +1,5 @@
 // sitemap.xml — statický endpoint (output: static → dist/sitemap.xml), bez integrace
-// @astrojs/sitemap (žádný npm install). Obsah: 6 typů stránek × 12 jazyků s hreflang
+// @astrojs/sitemap (žádný npm install). Obsah: 6 typů stránek × 14 jazyků s hreflang
 // alternativami, české stránky (jména pro psa) a český blog. /join a /admin (noindex) ne.
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';

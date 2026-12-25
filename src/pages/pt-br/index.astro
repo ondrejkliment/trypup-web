@@ -1,0 +1,238 @@
+---
+import Base from '../../layouts/Base.astro';
+
+// Úvod s misí „Méně psů v útulcích“, stejná struktura jako en (src/pages/en/index.astro). Brazilská portugalština,
+// názvy režimů a funkcí podle aplikace (src/locales/pt-BR.ts, pesdoma/pt-BR.ts, smecka/pt-BR.ts).
+// Citát autora = přeložená slova z reportáže ČT24; recenze = přeložené české recenze z App Store, bez jmen.
+---
+<Base
+  title="Trypup — um cachorro de experiência"
+  description="Menos cachorros em abrigos. Com o Trypup, você experimenta cuidar de um cachorro por 30 dias antes de ter um de verdade. Já tem cachorro? O Cachorro em casa acompanha vacinas, vermifugação e check-ups."
+  lang="pt-BR"
+  alt="/en/"
+  pageKey="home">
+  <section class="hero wrap">
+    <span class="badge">Um cachorro de experiência por 30 dias</span>
+    <h1>Menos cachorros em abrigos</h1>
+    <p class="lead">É por isso que o Trypup existe. Durante um mês, você cuida de um cachorro para praticar: leva para passear, dá comida, adestra e soma os gastos. Depois, decide sobre um cachorro de verdade com base na sua própria experiência.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="#get">Baixar grátis</a>
+      <a class="btn btn-ghost" href="#how-it-works">Como funciona</a>
+    </div>
+    <p class="hero-micro">iPhone e Android · funciona sem conta</p>
+    <p class="hero-owner">Já tem cachorro? O modo <a href="#dog-at-home">Cachorro em casa</a> acompanha as vacinas, a vermifugação e os check-ups dele.</p>
+  </section>
+
+  {/* Slova autora z reportáže ČT24 (přeloženo z češtiny). */}
+  <section class="story section">
+    <div class="wrap">
+      <p class="story-kicker">Por que o Trypup existe</p>
+      <blockquote class="story-quote">
+        <p>“Passei muito tempo pensando se devia ter um cachorro em casa. Temos dois filhos pequenos, e a decisão é difícil, porque você trabalha, não tem tanto tempo assim, e um cachorro não deveria ficar sozinho por mais de quatro horas. Aí tive a ideia de testar isso primeiro em mim mesmo. Pensei que também poderia ajudar outras pessoas a decidir antes de ter um cachorro, para que ele não acabe em um abrigo à toa quando elas descobrirem que não têm tempo para ele.”</p>
+        <footer>Ondřej Kliment, criador do Trypup, em <a href="https://www.ceskatelevize.cz/porady/10441287766-studio-6-vikend/226411010121017/cast/1214781/" target="_blank" rel="noopener">reportagem da Televisão Tcheca ČT24</a> (Studio 6 víkend, 17 de outubro de 2026, em tcheco). Traduzido do tcheco.</footer>
+      </blockquote>
+    </div>
+  </section>
+
+  <section id="how-it-works" class="section wrap">
+    <h2 class="section-title">Como o Trypup ajuda</h2>
+    <p class="section-sub">Na maioria das vezes, um cachorro não vai parar em um abrigo por causa do temperamento, mas por circunstâncias da vida dos tutores. Por isso, o Trypup mostra o que um cachorro exige antes de você decidir.</p>
+    <ol class="mission-list">
+      <li>
+        <h3>Um teste que não dá para fazer pela metade</h3>
+        <p>Os passeios são medidos por GPS, então você precisa sair de casa de verdade. Todo dia o cachorro precisa de comida, adestramento e descanso e, de vez em quando, de uma ida ao veterinário. Você também vê quanto um cachorro custa por mês e por ano. Depois de 30 dias, recebe uma avaliação e faz um quiz curto.</p>
+      </li>
+      <li>
+        <h3>Um cachorro sem cuidados vai para um abrigo. Só no app</h3>
+        <p>Se você não cuidar do cachorro por vários dias, ele vai embora, e o app explica o que faltou. Depois, você pode começar de novo. Nenhum animal de verdade sofre com isso.</p>
+      </li>
+      <li>
+        <h3>O Vira-lata de abrigo é grátis</h3>
+        <p>Ele é uma das quatro raças que você pode escolher logo de cara. Um questionário recomenda uma raça que combina com o seu jeito de viver e sempre sugere a adoção também. Os artigos explicam como escolher um abrigo e o que perguntar antes de ir.</p>
+      </li>
+      <li>
+        <h3>Um cachorro é para muitos anos. O Cachorro em casa ajuda depois também</h3>
+        <p>Quando você já tem um cachorro, o app acompanha as vacinas, a vermifugação, a proteção contra carrapatos e os check-ups e guarda os registros dele em um só lugar.</p>
+      </li>
+    </ol>
+  </section>
+
+  {/* Oba režimy vedle sebe: Cachorro de experiência první, Cachorro em casa druhý. „O Trypup não substitui o veterinário“ povinně u zdravotního obsahu.
+      Popisy obrázků odpovídají snímkům pt-br (Argo, den 14; Pipoca). */}
+  <section id="in-the-app" class="section wrap modes-section">
+    <h2 class="section-title">O que tem no app</h2>
+    <p class="section-sub">Ao abrir o app pela primeira vez, você escolhe por onde começar. Dá para mudar quando quiser em Configurações.</p>
+    <div class="modes">
+      <div class="mode">
+        <p class="mode-kicker">Ainda está pensando em ter um cachorro?</p>
+        <h3>Cachorro de experiência</h3>
+        <figure class="screen">
+          <img class="phone" src="/screens/pt-br-trial-home-300.webp" srcset="/screens/pt-br-trial-home-300.webp 300w, /screens/pt-br-trial-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Tela do Cachorro de experiência: o cachorro Argo, desafio no dia 14 de 30, passeio da noite e lista de tarefas de hoje" />
+        </figure>
+        <ul class="mode-list">
+          <li>29 raças, 4 delas grátis, incluindo o Vira-lata de abrigo</li>
+          <li>Passeios medidos por GPS; o trajeto fica no seu celular</li>
+          <li>Alimentação, brincadeira, higiene e descanso</li>
+          <li>Adestramento com 9 comandos; cada raça aprende no próprio ritmo</li>
+          <li>Calendário de vacinação e custos do cachorro com base em preços tchecos (convertidos)</li>
+          <li>Situações inesperadas: algo acontece, e você decide o que fazer</li>
+          <li>Quizzes sobre linguagem corporal e primeiros socorros, “Verdade ou mito?” sobre raças e artigos sobre adoção</li>
+          <li>Cuidado compartilhado: um cachorro para até 4 pessoas (quem começa precisa de Premium)</li>
+        </ul>
+      </div>
+      <div class="mode" id="dog-at-home">
+        <p class="mode-kicker">Já tem cachorro?</p>
+        <h3>Cachorro em casa</h3>
+        <figure class="screen">
+          <img class="phone" src="/screens/pt-br-owner-home-300.webp" srcset="/screens/pt-br-owner-home-300.webp 300w, /screens/pt-br-owner-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="Tela do Cachorro em casa: Pipoca, o que vem por aí hoje e em breve (vacinas, vermifugação, carrapatos e pulgas, check-up), primeiros socorros, plano de cuidados, diário, carteira de vacinação e adestramento" />
+        </figure>
+        <ul class="mode-list">
+          <li>Plano de cuidados com lembretes: vacinas, vermifugação, carrapatos, check-ups</li>
+          <li>Leitura da carteirinha de vacinação a partir de uma foto</li>
+          <li>Diário: consultas, remédios, peso, sintomas e passeios medidos por GPS</li>
+          <li>Adestramento passo a passo: 6 habilidades, como “Chamada” e “Andar com a guia frouxa”</li>
+          <li>Carteira de vacinação com o número do microchip e contatos para o pet sitter</li>
+          <li>Seu veterinário a um toque, prontos-socorros veterinários no mapa e primeiros socorros</li>
+          <li>Para fêmeas, um guia de gestação e de cuidados com os filhotes</li>
+          <li>Família: o mesmo diário, a mesma carteira de vacinação e o mesmo plano de cuidados para até 6 pessoas (criar uma faz parte do Premium)</li>
+          <li>Nomes, Dias do nome e o aniversário de chegada em casa</li>
+        </ul>
+        <p class="mode-note"><strong>Os registros de um cachorro são grátis.</strong> Os dados dos seus cachorros nunca ficam bloqueados, nem depois que o Premium acabar.</p>
+        <p class="mode-note vet-note">O Trypup não substitui o veterinário. Se tiver qualquer dúvida sobre a saúde do seu cachorro, ligue para o seu veterinário.</p>
+      </div>
+    </div>
+  </section>
+
+  {/* Parta (Turma): zdarma, v obou režimech, od verze 2.2.7. Poradna je jen v češtině a slovenštině, tady se o ní nepíše. */}
+  <section id="crew" class="section wrap">
+    <h2 class="section-title">Turma: passeios com amigos</h2>
+    <p class="section-sub">A aba Turma é grátis; você só precisa de uma conta. Dá para participar com seu cachorro de verdade ou com um cachorro de experiência. A partir de 16 anos.</p>
+    <div class="grid owner-grid">
+      <div class="card">
+        <h3>Sua turma</h3>
+        <p>Crie uma turma e convide amigos com um link ou um código. Vocês mostram os passeios que quiserem, torcem uns pelos outros com patinhas e buscam juntos uma meta semanal.</p>
+      </div>
+      <div class="card">
+        <h3>Passear juntos</h3>
+        <p>Sugira dia, hora e lugar para vocês se encontrarem com os cachorros. Só a sua turma vê a sugestão, e quem confirmar presença recebe um lembrete antes.</p>
+      </div>
+      <div class="card">
+        <h3>Todos</h3>
+        <p>Se quiser, mostre um passeio para todos, e seu cachorro aparece no ranking da semana. O que conta são os dias com a meta cumprida, não a distância. Aqui ninguém vê seu trajeto, sua localização nem seu apelido.</p>
+      </div>
+    </div>
+  </section>
+
+  {/* Skutečné recenze z českého App Store (5★), přeložené z češtiny, bez jmen autorů. */}
+  <section class="section wrap voices-section">
+    <h2 class="section-title">O que as pessoas dizem do Trypup</h2>
+    <div class="voices">
+      <figure class="voice">
+        <blockquote>“…fazia muito tempo que a gente pensava em ter um cachorro, e este app nos ajudou demais.”</blockquote>
+        <figcaption>Avaliação na App Store, 5 estrelas, traduzida do tcheco</figcaption>
+      </figure>
+      <figure class="voice">
+        <blockquote>“Recomendo para todo mundo que pensa em ter um cachorro!”</blockquote>
+        <figcaption>Avaliação na App Store, 5 estrelas, traduzida do tcheco</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  {/* Co je zdarma a co Premium. Bez cen (liší se podle země, Podmínky odkazují na obchod). */}
+  <section id="free" class="section wrap">
+    <h2 class="section-title">O que é grátis e o que é Premium</h2>
+    <p class="section-sub">Todo o desafio de 30 dias e os registros de um cachorro no modo Cachorro em casa são grátis. O Premium é opcional.</p>
+    <div class="plans">
+      <div class="card plan">
+        <h3>Grátis</h3>
+        <ul>
+          <li>O desafio de 30 dias completo, incluindo a avaliação e o quiz final</li>
+          <li>4 raças: Dachshund, Beagle, Labrador Retriever e Vira-lata de abrigo</li>
+          <li>Passeios com GPS, cuidados diários e adestramento com 9 comandos</li>
+          <li>Calendário de vacinação e um panorama dos custos do cachorro</li>
+          <li>Artigos educativos e quizzes</li>
+          <li>Participar do cuidado compartilhado de um cachorro de experiência ou entrar em uma Família</li>
+          <li>Cachorro em casa para um cachorro: carteira de vacinação, diário, passeios com GPS, adestramento, plano de cuidados com lembretes, primeiros socorros e 3 documentos</li>
+          <li>Turma: passeios com amigos (precisa de uma conta)</li>
+        </ul>
+      </div>
+      <div class="card plan plan-premium">
+        <h3>Premium <span class="plan-tag">opcional</span></h3>
+        <ul>
+          <li>Mais 25 raças: Border Collie, Husky Siberiano, Pastor Alemão e outras. Você também pode comprar só uma raça.</li>
+          <li>Começar o cuidado compartilhado do cachorro de experiência: um cachorro para até 4 pessoas; os outros participam de graça</li>
+          <li>3 artigos Premium sobre socialização, adestramento e cuidados veterinários (uma sequência de 7 dias de cuidados também desbloqueia os três)</li>
+          <li>O Diário de cuidados completo do cachorro de experiência: dia a dia e com um relatório para a família</li>
+          <li>Cachorro em casa para mais cachorros e documentos ilimitados para cada um. Os dados dos seus cachorros nunca ficam bloqueados, nem depois que o Premium acabar.</li>
+          <li>Criar uma Família no modo Cachorro em casa: os mesmos registros para até 6 pessoas; os outros entram de graça</li>
+          <li>Até 5 fotos em um passeio na Turma (uma é grátis)</li>
+        </ul>
+      </div>
+    </div>
+    <p class="plans-note">Os preços atuais do Premium aparecem na App Store ou no Google Play e variam de país para país.</p>
+  </section>
+
+  {/* Časté otázky, stejné pořadí jako en. */}
+  <section id="faq" class="section wrap">
+    <h2 class="section-title">Perguntas frequentes</h2>
+    <div class="faq">
+      <details>
+        <summary>O Trypup é grátis?</summary>
+        <p>Sim. Baixar o app é grátis, e dá para completar todo o desafio de 30 dias, incluindo a avaliação, sem pagar nada. No modo Cachorro em casa, os registros de um cachorro são grátis, e a Turma também é. O Premium é opcional: no Cachorro de experiência, ele traz mais raças, a opção de começar o cuidado compartilhado e o Diário de cuidados completo; no modo Cachorro em casa, traz mais cachorros, documentos ilimitados e a criação de uma Família. Com o Premium, você pode adicionar até 5 fotos a um passeio na Turma. Ele também desbloqueia três artigos Premium.</p>
+      </details>
+      <details>
+        <summary>Já tenho um cachorro. Como o Trypup pode me ajudar?</summary>
+        <p>Ative o modo Cachorro em casa. Nele você tem uma carteira de vacinação, um diário e um plano de cuidados que lembra você das vacinas, da vermifugação, da proteção contra carrapatos e pulgas e dos check-ups. Seu veterinário de confiança fica a um toque, e os primeiros socorros estão sempre à mão. Os registros de um cachorro são grátis.</p>
+      </details>
+      <details>
+        <summary>Como ativo o modo Cachorro em casa?</summary>
+        <p>Ao abrir o app pela primeira vez, escolha “Sim, tenho um cachorro”. Se você já usa o app, mude para Cachorro em casa em Configurações, na seção “Como você usa o Trypup”. Enquanto isso, seu cachorro virtual espera, com o tempo pausado; só um cachorro em cuidado compartilhado continua. Um desafio de 30 dias em andamento termina como “O cachorro chegou mais cedo”, sem avaliação. O Cachorro em casa está no app desde a versão 2.0. Se ele ainda não aparece para você, atualize o app.</p>
+      </details>
+      <details>
+        <summary>O que é a Turma?</summary>
+        <p>A Turma é um espaço para passear com amigos. Você convida as pessoas com um link ou um código; uma turma pode ter até 20 pessoas, e você só pode estar em uma por vez. Os outros só veem os passeios que você mostrar. É grátis; você precisa de uma conta e da versão 2.2.7 do app ou mais recente. É para quem tem 16 anos ou mais.</p>
+      </details>
+      <details>
+        <summary>Qual é a diferença entre cuidado compartilhado, Família e Turma?</summary>
+        <p>No cuidado compartilhado, até quatro pessoas cuidam do mesmo cachorro de experiência. Em uma Família, até seis pessoas compartilham os registros do seu cachorro de verdade. Nos dois casos, quem cria precisa ter Premium, e as outras pessoas entram de graça. Na Turma, cada um passeia com o próprio cachorro, e você mostra seus passeios aos amigos. É grátis, para até 20 pessoas.</p>
+      </details>
+      <details>
+        <summary>O Trypup substitui o veterinário?</summary>
+        <p>Não. O Trypup ajuda você a não esquecer nada e a ter os registros do seu cachorro à mão, mas não substitui o veterinário. Se tiver qualquer dúvida sobre a saúde do seu cachorro, ligue para o seu veterinário.</p>
+      </details>
+      <details>
+        <summary>Preciso mesmo sair de casa? O Trypup funciona sem localização?</summary>
+        <p>Os passeios são de verdade: o app mede com GPS, e sua localização e o trajeto gravado ficam no seu celular. Quando você mostra um passeio para a sua turma, ela também vê um contorno do trajeto, sem mapa e sem a área em volta do início e do fim. Dá para desativar isso antes de enviar. Se você não permitir o acesso à localização, ou se outra pessoa passear com o cachorro, dá para registrar o passeio manualmente: o cachorro ganha o passeio do mesmo jeito, ele só não é medido por GPS.</p>
+      </details>
+      <details>
+        <summary>O Trypup é indicado para crianças?</summary>
+        <p>O Trypup é para quem pensa seriamente em ter um cachorro, incluindo famílias que decidem juntas. O app é destinado a usuários a partir de 13 anos; recomendamos que crianças mais novas usem o app só junto com o pai ou a mãe. Se, ao abrir o app pela primeira vez, você informar que tem menos de 16 anos, o app não coleta estatísticas de uso, não oferece compras e não envia notificações push.</p>
+      </details>
+      <details>
+        <summary>O que acontece se eu não cuidar do cachorro?</summary>
+        <p>No app, o cachorro nunca morre. Se ficar sem cuidados por vários dias, ele vai para um abrigo, e o app explica o que faltou. Depois, você pode começar de novo, sem consequências para um animal de verdade.</p>
+      </details>
+      <details>
+        <summary>Preciso de uma conta?</summary>
+        <p>Não. O Trypup funciona sem conta e, nesse caso, os dados dos seus cachorros ficam só no seu celular. A conta é opcional: ela faz backup do seu cachorro de experiência e dos cachorros do modo Cachorro em casa na nuvem, na União Europeia, para você poder restaurar tudo em um celular novo. Mas a conta é necessária para o cuidado compartilhado do cachorro de experiência, para uma Família e para a Turma.</p>
+      </details>
+      <details>
+        <summary>E se eu quiser continuar depois dos 30&nbsp;dias?</summary>
+        <p>Pode continuar. Depois da avaliação e do quiz final, é só seguir cuidando do seu cachorro. E, se preferir pular o desafio, escolha o Cuidado clássico (“Para a vida toda”) ao configurar seu cachorro: ele cresce com você, no próprio ritmo e sem quiz final. As duas opções são grátis.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="get" class="section wrap center">
+    <h2 class="section-title">Baixe o Trypup</h2>
+    <p class="section-sub">Grátis para iPhone e Android. Experimente cuidar de um cachorro antes de ter um. E, se você já tem um, o Cachorro em casa fica de olho nas datas dele.</p>
+    <div class="store-btns">
+      <a class="store-badge gp" href="https://play.google.com/store/apps/details?id=app.trypup.mobile&amp;pcampaignid=web_trypup" target="_blank" rel="noopener">
+        <img src="/badges/google-play-en.png" alt="Disponível no Google Play" width="478" height="142" />
+      </a>
+      <a class="store-badge as" href="https://apps.apple.com/app/trypup-try-a-dog-first/id6775990135" target="_blank" rel="noopener">
+        <img src="/badges/app-store-en.svg" alt="Baixar na App Store" width="120" height="40" />
+      </a>
+    </div>
+  </section>
+</Base>

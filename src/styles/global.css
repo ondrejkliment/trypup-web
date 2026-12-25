@@ -24,6 +24,9 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
+/* Japonština: lámat podle frází (kde to prohlížeč umí), nadpisy bez záporného prostrkání. */
+:lang(ja) { word-break: auto-phrase; line-break: strict; }
+:lang(ja) :is(h1, h2, h3) { letter-spacing: 0; }
 a { color: var(--blue); text-decoration: none; }
 a:hover { text-decoration: underline; }
 img { max-width: 100%; display: block; }
@@ -267,7 +270,7 @@ p.section-kicker { text-align: center; color: var(--orange); font-weight: 800; f
 
 /* Co v aplikaci najdete – dva režimy vedle sebe */
 .modes-section { border-top: 1px solid var(--border); }
-.modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; max-width: 900px; margin: 0 auto; }
+.modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 40px; max-width: 900px; margin: 0 auto; }
 .mode-kicker { color: var(--muted); font-size: 14px; font-weight: 600; }
 .mode h3 { font-size: 26px; font-weight: 800; margin: 2px 0 18px; }
 .mode .screen { width: 220px; margin: 0 0 22px; }

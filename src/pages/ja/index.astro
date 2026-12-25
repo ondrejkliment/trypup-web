@@ -1,0 +1,237 @@
+---
+import Base from '../../layouts/Base.astro';
+
+// Úvod s misí „Méně psů v útulcích“, stejná struktura jako en (src/pages/en/index.astro).
+// Názvy režimů a funkcí podle aplikace (src/locales/ja.ts, pesdoma/ja.ts, smecka/ja.ts).
+// Citát autora = přeložená slova z reportáže ČT24; recenze = přeložené české recenze z App Store, bez jmen.
+---
+<Base
+  title="Trypup – 飼う前にお試し犬"
+  description="保護施設に行く犬を減らしたい。Trypupなら、本物の犬を迎える前に、30日間のお世話を体験できます。もう犬を飼っているなら、「うちの犬」でワクチン接種、駆虫、健康診断の予定を管理できます。"
+  lang="ja"
+  alt="/en/"
+  pageKey="home">
+  <section class="hero wrap">
+    <span class="badge">30日間のお試し犬</span>
+    <h1>保護施設に行く犬を減らしたい</h1>
+    <p class="lead">Trypupは、その思いから生まれました。1か月間、練習として犬のお世話をします。散歩に行き、ごはんをあげ、トレーニングをして、費用も計算してみる。本物の犬を迎えるかどうかは、その経験をもとに決められます。</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="#get">無料でダウンロード</a>
+      <a class="btn btn-ghost" href="#how-it-works">しくみを見る</a>
+    </div>
+    <p class="hero-micro">iPhone・Android対応 · アカウントなしで使えます</p>
+    <p class="hero-owner">もう犬を飼っていますか？<a href="#dog-at-home">「うちの犬」</a>モードなら、ワクチン接種、駆虫、健康診断の予定を管理できます。</p>
+  </section>
+
+  {/* Slova autora z reportáže ČT24 (přeloženo z češtiny). */}
+  <section class="story section">
+    <div class="wrap">
+      <p class="story-kicker">Trypupが生まれた理由</p>
+      <blockquote class="story-quote">
+        <p>「犬を迎えるかどうか、長いあいだ考えていました。うちには小さな子どもが2人いて、決めるのは簡単ではありません。仕事があって、時間にそれほど余裕はないし、犬を4時間より長くひとりにしておくのもよくない。それなら、まず自分で試してみようと思いついたんです。ほかの人にとっても、犬を迎える前に決める助けになるかもしれないと思いました。世話をする時間がないとあとから気づいて、犬が、行かなくてもよかったはずの保護施設に行くことにならないように」</p>
+        <footer>Ondřej Kliment（Trypup開発者）。<a href="https://www.ceskatelevize.cz/porady/10441287766-studio-6-vikend/226411010121017/cast/1214781/" target="_blank" rel="noopener">チェコ・テレビ（ČT24）のリポート</a>より（「Studio 6 víkend」、2026年10月17日放送、チェコ語）。チェコ語から翻訳。</footer>
+      </blockquote>
+    </div>
+  </section>
+
+  <section id="how-it-works" class="section wrap">
+    <h2 class="section-title">Trypupがお手伝いできること</h2>
+    <p class="section-sub">犬が保護施設に来る理由は、犬の性格よりも、たいてい飼い主の事情にあります。だからTrypupでは、犬との暮らしに何が必要かを、決める前に確かめられます。</p>
+    <ol class="mission-list">
+      <li>
+        <h3>手を抜けないお試し体験</h3>
+        <p>散歩はGPSで計測するので、本当に外へ出なければなりません。ごはん、トレーニング、休息は毎日必要で、ときには動物病院にも行きます。犬にかかる費用も、1か月分と1年分がわかります。30日後には、判定と短いクイズが待っています。</p>
+      </li>
+      <li>
+        <h3>お世話を怠ると、犬は保護施設へ。ただし、アプリの中だけ</h3>
+        <p>何日もお世話をしないと、犬はいなくなり、何が足りなかったのかをアプリが説明します。そのあと、また最初から始められます。つらい思いをする本物の動物はいません。</p>
+      </li>
+      <li>
+        <h3>「保護犬ミックス」は無料</h3>
+        <p>すぐに選べる4犬種のひとつです。質問に答えると、暮らし方に合う犬種をおすすめし、保護犬を迎えるという選択肢もいつも紹介します。保護施設の選び方や、行く前に確認しておきたいことは、記事で読めます。</p>
+      </li>
+      <li>
+        <h3>犬との暮らしは何年も続く。その先は「うちの犬」で</h3>
+        <p>犬を迎えたあとは、ワクチン接種、駆虫、マダニ予防、健康診断の予定をアプリが管理します。記録もひとつにまとまります。</p>
+      </li>
+    </ol>
+  </section>
+
+  {/* Oba režimy vedle sebe: お試し犬 první, うちの犬 druhý. „Trypup nenahrazuje veterináře“ povinně u zdravotního obsahu. */}
+  <section id="in-the-app" class="section wrap modes-section">
+    <h2 class="section-title">アプリの中身</h2>
+    <p class="section-sub">はじめてアプリを開くときに、どちらから始めるかを選びます。「設定」からいつでも切り替えられます。</p>
+    <div class="modes">
+      <div class="mode">
+        <p class="mode-kicker">犬を迎えるか、まだ考え中？</p>
+        <h3>お試し犬</h3>
+        <figure class="screen">
+          <img class="phone" src="/screens/ja-trial-home-300.webp" srcset="/screens/ja-trial-home-300.webp 300w, /screens/ja-trial-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="「お試し犬」の画面：犬のArgo、30日チャレンジの14日目、夕方の散歩の案内、今日のタスク一覧" />
+        </figure>
+        <ul class="mode-list">
+          <li>29犬種。「保護犬ミックス」を含む4犬種は無料</li>
+          <li>GPSで計測する散歩。ルートはスマホの中に残ります</li>
+          <li>ごはん、遊び、お手入れ、休息</li>
+          <li>9つのコマンドのトレーニング。覚えるペースは犬種によって違います</li>
+          <li>ワクチン接種のスケジュールと、犬にかかる費用（チェコの価格をもとに換算）</li>
+          <li>思いがけない出来事：何かが起きたら、どうするかを自分で決めます</li>
+          <li>ボディランゲージと応急処置のクイズ、犬種についての「本当？それとも誤解？」、保護犬の譲渡についての記事</li>
+          <li>一緒にお世話：1匹の犬を最大4人で（始めるにはプレミアムが必要）</li>
+        </ul>
+      </div>
+      <div class="mode" id="dog-at-home">
+        <p class="mode-kicker">もう犬を飼っている？</p>
+        <h3>うちの犬</h3>
+        <figure class="screen">
+          <img class="phone" src="/screens/ja-owner-home-300.webp" srcset="/screens/ja-owner-home-300.webp 300w, /screens/ja-owner-home-600.webp 600w" sizes="(max-width: 600px) 70vw, 260px" width="300" height="667" loading="lazy" decoding="async" alt="「うちの犬」の画面：犬のモモ、応急処置、これからの予定（ワクチン接種、駆虫、ノミ・マダニ予防、健康診断）、お世話プラン、日記、健康手帳、トレーニング" />
+        </figure>
+        <ul class="mode-list">
+          <li>リマインダー付きのお世話プラン：ワクチン接種、駆虫、マダニ予防、健康診断</li>
+          <li>ワクチン手帳を写真から読み取り</li>
+          <li>日記：通院、薬、体重、症状、GPSで計測した散歩</li>
+          <li>一歩ずつ進めるトレーニング：呼び戻し、リードを緩めて歩くなど6つのスキル</li>
+          <li>マイクロチップ番号と、シッター向けの連絡先が入った健康手帳</li>
+          <li>かかりつけの動物病院にワンタップで電話。救急動物病院の地図と応急処置も</li>
+          <li>メスの犬には、妊娠と子犬のお世話ガイド</li>
+          <li>家族：同じ日記、健康手帳、お世話プランを最大6人で（始めるにはプレミアムが必要）</li>
+          <li>犬の名前、名前の日、うちに来た記念日</li>
+        </ul>
+        <p class="mode-note"><strong>1匹分の記録は無料です。</strong>ワンちゃんのデータがロックされることはありません。プレミアムが終了したあとも同じです。</p>
+        <p class="mode-note vet-note">Trypupは獣医さんの代わりにはなりません。ワンちゃんの健康に少しでも不安があれば、獣医さんに電話してください。</p>
+      </div>
+    </div>
+  </section>
+
+  {/* Parta (仲間): zdarma, v obou režimech, od verze 2.2.7. Poradna je jen v češtině a slovenštině, tady se o ní nepíše. */}
+  <section id="crew" class="section wrap">
+    <h2 class="section-title">仲間：友だちと散歩</h2>
+    <p class="section-sub">「仲間」タブは無料です。必要なのはアカウントだけ。本物の犬でも、お試し犬でも参加できます。16歳以上が対象です。</p>
+    <div class="grid owner-grid">
+      <div class="card">
+        <h3>自分の仲間グループ</h3>
+        <p>仲間グループを作って、リンクかコードで友だちを招待しましょう。見せたい散歩だけを見せ合い、肉球で応援し合いながら、みんなで週の目標を目指します。</p>
+      </div>
+      <div class="card">
+        <h3>一緒に散歩</h3>
+        <p>日にち、時刻、待ち合わせ場所を提案して、犬と一緒に集まりましょう。提案が見えるのは仲間だけ。参加する人には、散歩の前にリマインダーが届きます。</p>
+      </div>
+      <div class="card">
+        <h3>みんな</h3>
+        <p>よければ、散歩をみんなに見せてみましょう。犬が今週のランキングに載ります。競うのは距離ではなく、目標を達成した日数です。ここでは、ルート、位置情報、ニックネームは表示されません。</p>
+      </div>
+    </div>
+  </section>
+
+  {/* Skutečné recenze z českého App Store (5★), přeložené, bez jmen autorů. */}
+  <section class="section wrap voices-section">
+    <h2 class="section-title">Trypupを使った人の声</h2>
+    <div class="voices">
+      <figure class="voice">
+        <blockquote>「……犬を迎えることを長いあいだ考えていて、このアプリにものすごく助けられました」</blockquote>
+        <figcaption>App Storeのレビュー、星5つ、チェコ語から翻訳</figcaption>
+      </figure>
+      <figure class="voice">
+        <blockquote>「犬を迎えたいと思っている人みんなにおすすめします！」</blockquote>
+        <figcaption>App Storeのレビュー、星5つ、チェコ語から翻訳</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  {/* Co je zdarma a co プレミアム. Bez cen (liší se podle země, Podmínky odkazují na obchod). */}
+  <section id="free" class="section wrap">
+    <h2 class="section-title">無料でできること、プレミアムでできること</h2>
+    <p class="section-sub">30日チャレンジのすべてと、「うちの犬」モードの1匹分の記録は無料です。プレミアムに入るかどうかは自由です。</p>
+    <div class="plans">
+      <div class="card plan">
+        <h3>無料</h3>
+        <ul>
+          <li>30日チャレンジのすべて（判定と最終クイズも）</li>
+          <li>4犬種：ダックスフンド、ビーグル、ラブラドール・レトリーバー、保護犬ミックス</li>
+          <li>GPS散歩、毎日のお世話、9つのコマンドのトレーニング</li>
+          <li>ワクチン接種のスケジュールと、犬にかかる費用の一覧</li>
+          <li>学べる記事とクイズ</li>
+          <li>お試し犬の「一緒にお世話」や「家族」への参加</li>
+          <li>「うちの犬」で1匹：健康手帳、日記、GPS散歩、トレーニング、リマインダー付きのお世話プラン、応急処置、書類3件</li>
+          <li>仲間：友だちと散歩（アカウントが必要）</li>
+        </ul>
+      </div>
+      <div class="card plan plan-premium">
+        <h3>プレミアム <span class="plan-tag">任意</span></h3>
+        <ul>
+          <li>さらに25犬種：ボーダー・コリー、シベリアン・ハスキー、ジャーマン・シェパードなど。1犬種だけ購入することもできます。</li>
+          <li>お試し犬の「一緒にお世話」を始める：1匹の犬を最大4人で。ほかの人は無料で参加できます</li>
+          <li>社会化、トレーニング、健康管理についてのプレミアム記事3本（7日間連続でお世話しても読めるようになります）</li>
+          <li>お試し犬の「お世話日記」のすべて：1日ごとの記録と家族向けレポート</li>
+          <li>「うちの犬」で2匹以上のお世話と、1匹ごとに無制限の書類。ワンちゃんのデータがロックされることはありません。プレミアムが終了したあとも同じです。</li>
+          <li>「うちの犬」モードで「家族」を作る：同じ記録を最大6人で。ほかの人は無料で参加できます</li>
+          <li>「仲間」の散歩1回につき写真5枚まで（1枚は無料）</li>
+        </ul>
+      </div>
+    </div>
+    <p class="plans-note">プレミアムの現在の価格は、App StoreまたはGoogle Playでご確認ください。価格は国によって異なります。</p>
+  </section>
+
+  {/* Časté otázky, stejné pořadí jako en. */}
+  <section id="faq" class="section wrap">
+    <h2 class="section-title">よくある質問</h2>
+    <div class="faq">
+      <details>
+        <summary>Trypupは無料ですか？</summary>
+        <p>はい。ダウンロードは無料で、30日チャレンジも、判定まですべて無料で体験できます。「うちの犬」モードの1匹分の記録と、「仲間」も無料です。プレミアムに入るかどうかは自由です。お試し犬では、選べる犬種が増え、「一緒にお世話」を始められ、「お世話日記」をすべて見られます。「うちの犬」モードでは、2匹以上の登録、無制限の書類、「家族」の作成ができます。「仲間」では、散歩1回につき写真を5枚まで追加できます。プレミアム記事3本も読めるようになります。</p>
+      </details>
+      <details>
+        <summary>もう犬を飼っています。Trypupで何ができますか？</summary>
+        <p>「うちの犬」モードをオンにしてください。健康手帳と日記、そしてワクチン接種、駆虫、ノミ・マダニ予防、健康診断の時期をお知らせするお世話プランが使えます。かかりつけの動物病院にはワンタップで電話でき、応急処置もいつでも確認できます。1匹分の記録は無料です。</p>
+      </details>
+      <details>
+        <summary>「うちの犬」モードはどうすればオンになりますか？</summary>
+        <p>はじめてアプリを開くときに「はい、飼っています」を選んでください。すでにアプリをお使いの場合は、「設定」の「Trypupの使い方」で「うちの犬」に切り替えます。そのあいだバーチャル犬の時間は止まり、そのまま待っています。「一緒にお世話」中の犬だけは時間が進みます。進行中の30日チャレンジは、「ワンちゃんが一足早くおうちに来た」として、判定なしで終了します。「うちの犬」はバージョン2.0から使えます。まだ表示されない場合は、アプリをアップデートしてください。</p>
+      </details>
+      <details>
+        <summary>「仲間」とは何ですか？</summary>
+        <p>友だちと散歩を見せ合う場所です。リンクかコードで友だちを招待します。1つのグループは最大20人で、参加できるグループは一度に1つだけです。ほかの人に見えるのは、自分が見せた散歩だけです。無料ですが、アカウントとバージョン2.2.7以降のアプリが必要です。16歳以上が対象です。</p>
+      </details>
+      <details>
+        <summary>「一緒にお世話」「家族」「仲間」はどう違いますか？</summary>
+        <p>「一緒にお世話」では、最大4人で1匹のお試し犬をお世話します。「家族」では、最大6人で本物の犬の記録を共有します。どちらもプレミアムの人が始め、ほかの人は無料で参加できます。「仲間」では、それぞれが自分の犬と散歩をして、その散歩を友だちに見せます。こちらは無料で、最大20人までです。</p>
+      </details>
+      <details>
+        <summary>Trypupは獣医さんの代わりになりますか？</summary>
+        <p>いいえ。Trypupは、必要なお世話を把握し、犬の記録をいつでも見られるようにするお手伝いをしますが、獣医さんの代わりにはなりません。ワンちゃんの健康に少しでも不安があれば、獣医さんに電話してください。</p>
+      </details>
+      <details>
+        <summary>本当に外へ出る必要がありますか？位置情報なしでも使えますか？</summary>
+        <p>散歩では、本当に外を歩きます。アプリがGPSで計測し、位置情報と記録したルートはスマホの中に残ります。散歩を仲間に見せると、ルートの形も表示されますが、地図はなく、出発地点と到着地点の周辺は隠されます。送る前にオフにすることもできます。位置情報を許可しない場合や、ほかの人が散歩に連れて行く場合は、散歩を手動で記録できます。GPSで計測されないだけで、犬はちゃんと散歩したことになります。</p>
+      </details>
+      <details>
+        <summary>子どもが使っても大丈夫ですか？</summary>
+        <p>Trypupは、犬を迎えることを真剣に考えているすべての人のためのアプリです。一緒に決めようとしている家族にも向いています。対象年齢は13歳以上です。それより年下のお子さまには、必ず保護者と一緒に使うことをおすすめします。初回起動時に16歳未満と答えた場合、アプリは利用状況の統計を収集せず、購入を表示せず、プッシュ通知も送りません。</p>
+      </details>
+      <details>
+        <summary>犬のお世話をしないとどうなりますか？</summary>
+        <p>アプリの中で犬が死ぬことはありません。何日もお世話がないと、犬は保護施設へ行き、何が足りなかったのかをアプリが説明します。そのあと、また最初から始められます。本物の動物に影響はありません。</p>
+      </details>
+      <details>
+        <summary>アカウントは必要ですか？</summary>
+        <p>いいえ。Trypupはアカウントなしで使えます。その場合、犬のデータはスマホの中にだけ残ります。アカウントを作るかどうかは自由です。作ると、お試し犬と「うちの犬」モードの犬がEU内のクラウドにバックアップされ、新しいスマホで復元できます。お試し犬の「一緒にお世話」、「家族」、「仲間」を使うには、アカウントが必要です。</p>
+      </details>
+      <details>
+        <summary>30日が過ぎても続けたいときは？</summary>
+        <p>続けられます。判定と最終クイズのあとも、そのまま犬のお世話を続けてください。チャレンジをしたくない場合は、最初に犬を設定するときに「クラシックなお世話」（「ずっと一緒」）を選びましょう。犬は自分のペースで一緒に成長し、最終クイズはありません。どちらも無料です。</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="get" class="section wrap center">
+    <h2 class="section-title">Trypupをダウンロード</h2>
+    <p class="section-sub">iPhoneでもAndroidでも無料です。犬を迎える前に、お世話を体験してみましょう。もう犬を飼っているなら、「うちの犬」が大切な予定を管理します。</p>
+    <div class="store-btns">
+      <a class="store-badge gp" href="https://play.google.com/store/apps/details?id=app.trypup.mobile&amp;pcampaignid=web_trypup" target="_blank" rel="noopener">
+        <img src="/badges/google-play-en.png" alt="Google Playで手に入れよう" width="478" height="142" />
+      </a>
+      <a class="store-badge as" href="https://apps.apple.com/app/trypup-try-a-dog-first/id6775990135" target="_blank" rel="noopener">
+        <img src="/badges/app-store-en.svg" alt="App Storeからダウンロード" width="120" height="40" />
+      </a>
+    </div>
+  </section>
+</Base>

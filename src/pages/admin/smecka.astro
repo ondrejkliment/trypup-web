@@ -676,7 +676,7 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
           el('div', {}, 'Obecná rada, ne diagnóza. Při akutních potížích volej veterináře.', el('div', { class: 'pv-go', style: 'margin-top:10px' }, 'První pomoc'))) : null,
         el('div', { class: 'pv-h', style: 'margin-top:16px' }, 'Odpovědi'),
         answers.length ? el('div', { class: 'pv-list' }, ...answers.map(card))
-          : el('div', { class: 'pv-card pv-m' }, 'Zatím bez odpovědi. Přidá ji tým Trypup nebo ověřený odborník.'),
+          : el('div', { class: 'pv-card pv-m' }, 'Zatím bez odpovědi. Přidá ji tým Trypup.'),
         el('div', { class: 'pv-m', style: 'margin-top:20px;line-height:30px;text-decoration:underline' }, 'Nahlásit otázku', el('br'), 'Zablokovat tento účet'));
     }
 
@@ -761,7 +761,7 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
     /** Záložky. `fn` = filtr otázek Poradny, `intro` = co v záložce je. */
     const TABS = {
       waiting: { label: 'Otázky bez odpovědi', fn: unanswered,
-        intro: 'Nejstarší je nahoře. Odpovídá jen tým Trypup a ověření odborníci. Lidem neslibujeme dobu odpovědi; interně žádná otázka nečeká déle než týden.' },
+        intro: 'Nejstarší je nahoře. Odpovídá tým Trypup podle odborných zdrojů (odborníka jde zvolit, až nějaký bude). Lidem neslibujeme dobu odpovědi; interně žádná otázka nečeká déle než týden.' },
       review: { label: 'Otázky před zveřejněním', fn: (q) => q.status === 'pending',
         intro: 'Od lidí pod 16 let, nebo je zadržel slovník či AI. Zatím je vidí jen ten, kdo je poslal.' },
       drafts: { label: 'Odpovědi ke schválení', fn: (q) => drafts(q).length > 0,

@@ -1,7 +1,9 @@
 ---
 import '../styles/global.css';
 import { operator, operatorLabels, type Lang } from '../lib/operator';
-import { ALL_LANGS, pagePath, hreflangSet, LOCALIZED_PAGES, SITE, type LocalizedPage } from '../lib/routes';
+import { base as jaBase } from '../lib/strings/ja';
+import { base as ptBrBase } from '../lib/strings/pt-br';
+import { ALL_LANGS, langPrefix, pagePath, hreflangSet, LOCALIZED_PAGES, SITE, type LocalizedPage } from '../lib/routes';
 
 type PageKey = LocalizedPage | 'join';
 
@@ -13,8 +15,8 @@ interface Props {
   /** Href of the same page in the other language (for the CZ/EN-only fallback switcher + hreflang). */
   alt?: string;
   /** Který typ stránky to je — jen home/about/privacy/terms/support existuje ve všech 12
-   * jazycích, takže jen ty dostanou plné 12jazyčné menu (viz `langLinks` níže). Ostatní
-   * stránky (blog, admin, smazání účtu…) nemají 12 mutací → zůstává starý CZ/EN přepínač. */
+   * jazycích, takže jen ty dostanou plné jazykové menu (viz `langLinks` níže). Ostatní
+   * stránky (blog, admin, smazání účtu…) nemají všechny mutace → zůstává starý CZ/EN přepínač. */
   pageKey?: PageKey;
   /** Stránka nesmí do vyhledávačů (pozvánka /join nese v URL kód = přístupový token ke psovi). */
   noindex?: boolean;
@@ -47,11 +49,11 @@ const canonical = new URL(Astro.url.pathname, site).href;
 // nesmí odkazovat na jinou platformu) schovávat na stránkách linkovaných z iOS aplikace.
 // Neutrální odkaz na "kde aplikaci získat" tenhle problém neřeší jen na 6 stránkách,
 // řeší ho úplně — banner je teď bezpečné zobrazit všude. Od 11. 9. má homepage +
-// About vlastní verzi ve všech 12 jazycích aplikace (dřív jen cs+en, ostatní mířily do
+// About vlastní verzi ve všech 14 jazycích aplikace (dřív jen cs+en, ostatní mířily do
 // /en/ — matlo to, viz "Über uns" → anglická stránka). Blog je JEN česky
 // (anglický neexistuje, /en/blog/ = 404) — roste a nemá stejný právní tlak jako
 // Zásady/Podmínky/Podpora, plošný překlad zatím neplánujeme.
-const dlAnchor = lang === 'cs' ? '/#stahnout' : `/${lang}/#get`;
+const dlAnchor = lang === 'cs' ? '/#stahnout' : `${langPrefix(lang)}/#get`;
 // Sekce režimu Pes doma na úvodní stránce (odkaz z lišty nahoře).
 const ownerAnchor = lang === 'cs' ? 'pes-doma' : 'dog-at-home';
 const resolvedImage = image ?? '/og-default.png?v=2';
@@ -70,7 +72,7 @@ type Strings = {
   cookieTextShort: string;
 };
 
-// Nav na home/about míří do VLASTNÍHO jazyka (od 11. 9. má všech 12 jazyků svou
+// Nav na home/about míří do VLASTNÍHO jazyka (od 11. 9. má každý jazyk svou
 // verzi). Blog je JEN česky → odkaz Blog se v hlavičce i patičce ukazuje jen na cs
 // a sk stránkách (Slováci češtině rozumí; rozhodnutí zakladatele 11. 10. 2026).
 // Jinde blogHref = null (dřív vedl /en/, /de/… na český blog).
@@ -232,6 +234,8 @@ const STRINGS: Record<Lang, Strings> = {
     cookieAccept: 'Прийняти', cookieReject: 'Відхилити', cookieSettings: 'Cookies',
     cookieTextShort: 'Вимірюємо відвідуваність (cookie Google Analytics) лише з вашої згоди.',
   },
+  ja: { ...jaBase, switchHref: alt ?? '/en/' },
+  'pt-BR': { ...ptBrBase, switchHref: alt ?? '/en/' },
 };
 
 const t = STRINGS[lang] ?? STRINGS.en;
@@ -241,19 +245,19 @@ const opL = operatorLabels(lang);
 const opRegistry = operator.spisovaZnacka[lang];
 
 // Plné jazykové menu — jen pro pageKey (home/about/privacy/terms/support/deleteAccount), které
-// existují ve všech 12 jazycích. LANG_CODE = krátký kód v uzavřené pilulce (stejná
+// existují ve všech 14 jazycích. LANG_CODE = krátký kód v uzavřené pilulce (stejná
 // délka jako dřívější "CZ"/"EN", ať se hlavička nerozjíždí do šířky); LANG_NAME =
 // plný název jazyka v sobě samém, zobrazený v rozbalené nabídce. „uk" (ISO kód pro
 // ukrajinštinu) se v pilulce záměrně zobrazuje jako „UA" — „UK" by čtenáři splynulo
 // se zkratkou United Kingdom.
-const LANG_CODE: Record<Lang, string> = { cs: 'CZ', en: 'EN', de: 'DE', fr: 'FR', pl: 'PL', es: 'ES', it: 'IT', nl: 'NL', pt: 'PT', sk: 'SK', bg: 'BG', uk: 'UA' };
-const LANG_NAME: Record<Lang, string> = { cs: 'Čeština', en: 'English', de: 'Deutsch', fr: 'Français', pl: 'Polski', es: 'Español', it: 'Italiano', nl: 'Nederlands', pt: 'Português', sk: 'Slovenčina', bg: 'Български', uk: 'Українська' };
+const LANG_CODE: Record<Lang, string> = { cs: 'CZ', en: 'EN', de: 'DE', fr: 'FR', pl: 'PL', es: 'ES', it: 'IT', nl: 'NL', pt: 'PT', sk: 'SK', bg: 'BG', uk: 'UA', ja: 'JA', 'pt-BR': 'BR' };
+const LANG_NAME: Record<Lang, string> = { cs: 'Čeština', en: 'English', de: 'Deutsch', fr: 'Français', pl: 'Polski', es: 'Español', it: 'Italiano', nl: 'Nederlands', pt: 'Português', sk: 'Slovenčina', bg: 'Български', uk: 'Українська', ja: '日本語', 'pt-BR': 'Português (Brasil)' };
 const PAGE_HREF_KEY: Record<Exclude<PageKey, 'deleteAccount'>, keyof Strings> = { home: 'homeHref', about: 'aboutHref', privacy: 'privacyHref', terms: 'termsHref', support: 'supportHref', join: 'joinHref' };
 // Smazání účtu v navigaci není (nemá položku ve STRINGS), cestu zná jen routes.ts.
 const pageHref = (key: PageKey, code: Lang) => key === 'deleteAccount' ? pagePath(key, code) : STRINGS[code][PAGE_HREF_KEY[key]] as string;
 const langLinks = pageKey ? ALL_LANGS.map((code) => ({ code, name: LANG_NAME[code], href: pageHref(pageKey, code) })) : null;
 
-// hreflang: stránky ve všech 12 jazycích dostanou plnou sadu + x-default (= /en/),
+// hreflang: stránky ve všech 14 jazycích dostanou plnou sadu + x-default (= /en/),
 // ostatní (blog, join, admin) nic.
 // `join` záměrně ne — má noindex (kód pozvánky v URL). V robots.txt NENÍ zakázaný: zákaz
 // procházení by robotům noindex skryl a holá adresa s kódem by se mohla do výsledků dostat i tak.

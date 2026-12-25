@@ -3,9 +3,8 @@
 // i do právních / about stránek (cs + en). Údaje (IČO, adresa, spis. zn.) jsou
 // univerzální; lokalizují se jen popisky (viz operatorLabels).
 //
-// DIČ je zatím prázdné — ve výpisu z OR není (vzniká až registrací k DPH). Jakmile
-// se staneš plátcem DPH, vyplň `dic` níže a DIČ se v patičce i na stránkách objeví
-// samo (render je podmíněný neprázdnou hodnotou).
+// DIČ: OndysLab je plátce DPH (potvrdil zakladatel 25. 12. 2026, sedí s registrem plátců i ARES).
+// Ukazuje se v patičce i v blocích provozovatele samo.
 
 // Právní forma a spisová značka jsou v CZ přeloženy do každého jazyka stejně jako
 // EN varianta výše (strukturální slova typu "Sekce/Vložka" se překládají, "s.r.o."
@@ -25,9 +24,11 @@ export const operator = {
     sk: 'Spoločnosť s ručením obmedzeným',
     bg: 'Дружество с ограничена отговорност (s.r.o.)',
     uk: 'Товариство з обмеженою відповідальністю (s.r.o.)',
+    ja: '有限責任会社（s.r.o.）',
+    'pt-BR': 'Sociedade de responsabilidade limitada (s.r.o.)',
   },
   ico: '29725071',
-  dic: '', // doplnit po registraci k DPH (pak se zobrazí automaticky)
+  dic: 'CZ29725071',
   sidlo: 'Korunní 2569/108, Vinohrady, 101 00 Praha 10',
   spisovaZnacka: {
     cs: 'Městský soud v Praze, oddíl C, vložka 450761',
@@ -42,11 +43,13 @@ export const operator = {
     sk: 'Mestský súd v Prahe, oddiel C, vložka 450761',
     bg: 'Градски съд в Прага, раздел C, вписване 450761',
     uk: 'Муніципальний суд у Празі, розділ C, запис 450761',
+    ja: 'プラハ市裁判所、C部、登録番号450761',
+    'pt-BR': 'Tribunal Municipal de Praga, seção C, registro 450761',
   },
   email: 'hello@trypup.life',
 } as const;
 
-export type Lang = 'cs' | 'en' | 'de' | 'fr' | 'pl' | 'es' | 'it' | 'nl' | 'pt' | 'sk' | 'bg' | 'uk';
+export type Lang = 'cs' | 'en' | 'de' | 'fr' | 'pl' | 'es' | 'it' | 'nl' | 'pt' | 'sk' | 'bg' | 'uk' | 'ja' | 'pt-BR';
 
 const OPERATOR_LABELS: Record<Lang, {
   operator: string; legalForm: string; ico: string; dic: string;
@@ -64,6 +67,8 @@ const OPERATOR_LABELS: Record<Lang, {
   sk: { operator: 'Prevádzkovateľ', legalForm: 'Právna forma', ico: 'IČO', dic: 'DIČ', office: 'Sídlo', registry: 'Zápis v OR', email: 'E-mail', controller: 'Prevádzkovateľ údajov' },
   bg: { operator: 'Оператор', legalForm: 'Правна форма', ico: 'Идентификационен номер (IČO)', dic: 'ДДС номер (DIČ)', office: 'Седалище', registry: 'Вписване в търговския регистър', email: 'Имейл', controller: 'Администратор на данни' },
   uk: { operator: 'Постачальник застосунку', legalForm: 'Організаційно-правова форма', ico: 'Ідентифікаційний номер (IČO)', dic: 'Номер платника ПДВ (DIČ)', office: 'Юридична адреса', registry: 'Запис у торговому реєстрі', email: 'Ел. пошта', controller: 'Контролер даних' },
+  ja: { operator: '運営者', legalForm: '法人形態', ico: '法人番号（IČO）', dic: 'VAT番号（DIČ）', office: '所在地', registry: '商業登記', email: 'メール', controller: 'データ管理者' },
+  'pt-BR': { operator: 'Empresa responsável', legalForm: 'Forma jurídica', ico: 'Número de identificação (IČO)', dic: 'Número de IVA (DIČ)', office: 'Sede', registry: 'Registro comercial', email: 'E-mail', controller: 'Controlador dos dados' },
 };
 
 /** Lokalizované popisky polí. Hodnoty samotné zůstávají univerzální. */

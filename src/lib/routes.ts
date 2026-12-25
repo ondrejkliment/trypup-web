@@ -1,16 +1,19 @@
-// Lokalizované cesty stránek, které existují ve všech 12 jazycích. JEDINÝ zdroj pro
+// Lokalizované cesty stránek, které existují ve všech 14 jazycích. JEDINÝ zdroj pro
 // hreflang (Base.astro) i sitemap.xml (pages/sitemap.xml.ts). Navigace v Base.astro
 // (STRINGS.*Href) musí vracet TYTÉŽ cesty — hlídá to assert v Base.astro. Smazání účtu
 // v navigaci není, jeho cesty jsou jen tady.
 import type { Lang } from './operator';
 
 export const SITE = 'https://trypup.life';
-// ⚠️ Aplikace umí i japonštinu a brazilskou portugalštinu, web zatím ne: vercel.json posílá /ja/… dočasně (307)
-// na /en/… a /br/…, /pt-br/… na /pt/… . Až tu ty jazyky přibudou, smaž tam jejich pravidla (redirects mají
-// přednost před soubory, stránky by se jinak nikdy neukázaly).
-export const ALL_LANGS: Lang[] = ['cs', 'en', 'de', 'fr', 'pl', 'es', 'it', 'nl', 'pt', 'sk', 'bg', 'uk'];
+// Japonština a brazilská portugalština od 25. 12. 2026. Brazílie má stránky pod /pt-br/, ale aplikace posílá
+// pozvánky na /br/join…: Android otevírá aplikaci jen z dvoupísmenné předpony (intentFilters `/../join.*`),
+// vercel.json je pak v prohlížeči přesměruje na /pt-br/… .
+export const ALL_LANGS: Lang[] = ['cs', 'en', 'de', 'fr', 'pl', 'es', 'it', 'nl', 'pt', 'sk', 'bg', 'uk', 'ja', 'pt-BR'];
 
-/** Stránky s mutací ve všech 12 jazycích. `join` sem nepatří (noindex, kód pozvánky v URL). */
+/** Předpona cesty: '' (cs), '/en', …, '/pt-br' (malými, hreflang zůstává pt-BR). */
+export const langPrefix = (lang: Lang): string => lang === 'cs' ? '' : `/${lang.toLowerCase()}`;
+
+/** Stránky s mutací ve všech 14 jazycích. `join` sem nepatří (noindex, kód pozvánky v URL). */
 export type LocalizedPage = 'home' | 'about' | 'privacy' | 'terms' | 'support' | 'deleteAccount';
 export const LOCALIZED_PAGES: LocalizedPage[] = ['home', 'about', 'privacy', 'terms', 'support', 'deleteAccount'];
 
@@ -24,10 +27,10 @@ const SLUG: Record<LocalizedPage, string> = {
 };
 
 export function pagePath(page: LocalizedPage, lang: Lang): string {
-  return lang === 'cs' ? CS_PATHS[page] : `/${lang}/${SLUG[page]}`;
+  return lang === 'cs' ? CS_PATHS[page] : `${langPrefix(lang)}/${SLUG[page]}`;
 }
 
-/** hreflang sada pro stránku: 12 jazyků + x-default (= angličtina). */
+/** hreflang sada pro stránku: 14 jazyků + x-default (= angličtina). */
 export function hreflangSet(page: LocalizedPage): { hreflang: string; href: string }[] {
   const set = ALL_LANGS.map((l) => ({ hreflang: l, href: SITE + pagePath(page, l) }));
   set.push({ hreflang: 'x-default', href: SITE + pagePath(page, 'en') });

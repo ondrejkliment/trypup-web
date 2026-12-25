@@ -6,13 +6,15 @@
 // odkazu v Messengeru a WhatsAppu: /join má titulek pozvánky ke společné péči a party by se s ní pletla.
 // Cesta /join/p/… je Universal Link (AASA /join/*, /*/join/*) i Android App Link (prefix /join), takže
 // s nainstalovanou aplikací (od OTA s pozvánkou do party) se otevře rovnou aplikace.
-// Texty ve všech 12 jazycích aplikace (13. 12. 2026). Název party a tlapky podle aplikace
+// Texty ve všech 14 jazycích aplikace. Název party a tlapky podle aplikace
 // (pawprint-mobile src/locales/smecka/<jazyk>.ts: Truppe, bande, ekipa, pandilla, gruppo, club, grupo,
 // тайфа, ватага), oslovení podle zbytku webu v daném jazyce (jako JoinPage.astro: pl a it tykají, ostatní
 // vykají). V nadpisu je k názvu party „psí“ (jako cs a en), ať náhled odkazu nevypadá jako pozvánka na večírek.
 import Base from '../layouts/Base.astro';
+import { crew as ja } from '../lib/strings/ja';
+import { crew as ptBr } from '../lib/strings/pt-br';
 
-type PartaLang = 'cs' | 'sk' | 'en' | 'de' | 'fr' | 'pl' | 'es' | 'it' | 'nl' | 'pt' | 'bg' | 'uk';
+type PartaLang = 'cs' | 'sk' | 'en' | 'de' | 'fr' | 'pl' | 'es' | 'it' | 'nl' | 'pt' | 'bg' | 'uk' | 'ja' | 'pt-BR';
 interface Props { lang: PartaLang }
 const { lang } = Astro.props;
 
@@ -237,6 +239,8 @@ const T: Record<PartaLang, Strings> = {
     inAppIos: 'Застосунок не відкрився? Деякі браузери (наприклад, той, що в Messenger) блокують відкриття застосунків. Торкніться ⋯ або ↗ угорі праворуч, виберіть «Відкрити в Safari» чи «Відкрити в браузері» і там торкніться «[open]».',
     inAppAndroid: 'Застосунок не відкрився? Деякі браузери (наприклад, той, що в Messenger) блокують відкриття застосунків. Торкніться ⋮ угорі праворуч, виберіть «Відкрити в Chrome» чи «Відкрити в браузері» і там торкніться «[open]».',
   },
+  ja,
+  'pt-BR': ptBr,
 };
 
 const t = T[lang];
@@ -309,7 +313,7 @@ const badge = lang === 'cs'
     const play = openEl.dataset.play ?? '';
     const intentUrl = `intent://join/p/${raw}#Intent;scheme=trypup;package=app.trypup.mobile;S.browser_fallback_url=${encodeURIComponent(play)};end`;
     const onGo = location.hostname === 'go.trypup.life';
-    const langPrefix = location.pathname.match(/^\/[a-z]{2}(?=\/join)/)?.[0] ?? '';
+    const langPrefix = location.pathname.match(/^\/[a-z]{2}(?:-[a-z]{2})?(?=\/join)/)?.[0] ?? '';
     const goUrl = `https://go.trypup.life${langPrefix}/join/p/${raw}`;
     openEl.href = isAndroid ? intentUrl : isIOS && !onGo ? goUrl : appUrl;
     const inAppBox = inApp ? document.getElementById(isIOS ? 'in-app-ios' : isAndroid ? 'in-app-android' : '') : null;

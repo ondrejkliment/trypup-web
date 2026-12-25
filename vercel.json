@@ -17,7 +17,7 @@
       "destination": "/sk/pozvanka-do-partie/"
     },
     {
-      "source": "/:lang(en|de|fr|pl|es|it|nl|pt|bg|uk)/join/p/:code([A-Za-z0-9]{6}){/}?",
+      "source": "/:lang(en|de|fr|pl|es|it|nl|pt|bg|uk|ja|pt-br)/join/p/:code([A-Za-z0-9]{6}){/}?",
       "destination": "/:lang/crew-invite/"
     }
   ],
@@ -31,11 +31,11 @@
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     },
     {
-      "source": "/:lang([a-z]{2})?/join{/}?",
+      "source": "/:lang([a-z]{2}|pt-br)?/join{/}?",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
     },
     {
-      "source": "/:lang([a-z]{2})?/join/p/:path*",
+      "source": "/:lang([a-z]{2}|pt-br)?/join/p/:path*",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
     },
     {
@@ -96,23 +96,13 @@
       "permanent": false
     },
     {
-      "source": "/ja",
-      "destination": "/en/",
+      "source": "/:l(br|pt-BR)",
+      "destination": "/pt-br/",
       "permanent": false
     },
     {
-      "source": "/ja/:path(.*)",
-      "destination": "/en/:path*",
-      "permanent": false
-    },
-    {
-      "source": "/:l(br|pt-br|pt-BR)",
-      "destination": "/pt/",
-      "permanent": false
-    },
-    {
-      "source": "/:l(br|pt-br|pt-BR)/:path(.*)",
-      "destination": "/pt/:path*",
+      "source": "/:l(br|pt-BR)/:path(.*)",
+      "destination": "/pt-br/:path*",
       "permanent": false
     },
     {

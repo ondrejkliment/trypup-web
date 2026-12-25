@@ -4,6 +4,8 @@
 // „Otevřít v aplikaci" vede na iPhonu na Universal Link https://go.trypup.life/[jazyk/]join?c=KÓD
 // (od 2.2.3), na go.trypup.life a jinde na deep link trypup://join/KÓD, na Androidu intent://.
 import Base from '../layouts/Base.astro';
+import { join as ja } from '../lib/strings/ja';
+import { join as ptBr } from '../lib/strings/pt-br';
 import type { Lang } from '../lib/operator';
 
 interface Props { lang: Lang }
@@ -206,6 +208,8 @@ const T: Record<Lang, JoinStrings> = {
     inAppIos: 'Застосунок не відкрився? Деякі браузери (наприклад, той, що в Messenger) блокують відкриття застосунків. Торкніться ⋯ або ↗ угорі, виберіть «Відкрити в Safari» чи «Відкрити в браузері» і там торкніться «[open]». Або відкрийте Trypup і введіть код вручну.',
     inAppAndroid: 'Застосунок не відкрився? Деякі браузери (наприклад, той, що в Messenger) блокують відкриття застосунків. Торкніться ⋮ угорі, виберіть «Відкрити в Chrome» чи «Відкрити в браузері» і там торкніться «[open]». Або відкрийте Trypup і введіть код вручну.',
   },
+  ja,
+  'pt-BR': ptBr,
 };
 
 const t = T[lang];
@@ -272,7 +276,7 @@ const alt = lang === 'en' ? '/join/' : '/en/join/';
     // zablokuje, se otevře stejná stránka na go.trypup.life ve stejném jazyce – tam tlačítko
     // zůstává trypup://, ať nevznikne smyčka.
     const onGo = location.hostname === 'go.trypup.life';
-    const langPrefix = location.pathname.match(/^\/[a-z]{2}(?=\/join)/)?.[0] ?? '';
+    const langPrefix = location.pathname.match(/^\/[a-z]{2}(?:-[a-z]{2})?(?=\/join)/)?.[0] ?? '';
     const goUrl = `https://go.trypup.life${langPrefix}/join?c=${raw}`;
     const targetUrl = isAndroid ? intentUrl : isIOS && !onGo ? goUrl : appUrl;
     openEl.href = targetUrl;
