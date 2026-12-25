@@ -1399,7 +1399,7 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
         if (until != null && !(until > Date.now())) return bad('Datum musí být v budoucnu.');
         const when = until ? `do ${fmtDate(until)}` : 'natrvalo';
         const nick = nickOf(uid) || askNickOf(uid);
-        if (!confirm(`Zablokovat v Partě ${when} účet ${nick ? `„${nick}“ (${uid})` : uid}?\n\nDo Party nic nepřidá a ostatní neuvidí jeho procházky, fotky, návrhy ani otázky. Smí jen odejít z party a smazat svoje. Otevřená nahlášení jeho obsahu v partách se tím vyřídí. ${note ? `${note} ` : ''}Platí nejpozději do minuty, odblokovat jde kdykoli.`)) return;
+        if (!confirm(`Zablokovat v Partě ${when} účet ${nick ? `„${nick}“ (${uid})` : uid}?\n\nDo Party nic nepřidá a ostatní neuvidí jeho procházky, fotky, návrhy ani otázky. Smí jen odejít z party a smazat svoje. Otevřená nahlášení jeho obsahu se tím vyřídí. ${note ? `${note} ` : ''}Platí nejpozději do minuty, odblokovat jde kdykoli.`)) return;
         return act({ action: 'ban', uid, reason: why.value.trim(), ...(until ? { until } : {}) }, 'Účet v Partě zablokovaný', { saved: () => closeForm(key), failed: bad });
       };
       wrap.append(
@@ -1516,7 +1516,7 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
             : btn(hardLabel, () => { if (confirm(`${KINDS[r.kind] || 'Obsah'}: ${hardLabel.charAt(0).toLowerCase()}${hardLabel.slice(1)}?\n\n${REMOVE_TEXT[r.kind] || 'Nejde to vrátit.'}${elsewhere}${r.kind === 'member' && !open && r.snapshot?.nick ? ` Nahlášená přezdívka byla „${r.snapshot.nick}“, mezitím se mohla změnit.` : ''}`)) resolve(true, HARD_DONE[r.kind] || 'Smazáno natrvalo'); }, 'danger'),
         ]),
         banBox(banKey, r.targetUid, `${KINDS[r.kind] || 'Nahlášení'} v partě${reasons ? ': ' + reasons : ''}`,
-          r.kind === 'pack' && !hidden && !lost ? 'Název party tím nezmizí, skryj ho zvlášť.' : ''));
+          r.kind === 'pack' && !hidden && !lost ? (r.status === 'open' ? 'Nahlášený název party se tím změní na „Parta“, dá se vrátit.' : 'Název party tím nezmizí, skryj ho zvlášť.') : ''));
     }
 
     function renderReports() {
