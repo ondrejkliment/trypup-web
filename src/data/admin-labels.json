@@ -522,7 +522,7 @@
 "reason":{"cs":"Důvod","en":"Reason","v":{"already_asked_this_version":["Na této verzi už se ptala","Already asked on this version"],"cooldown":["Od minulé žádosti neuplynulo 125 dní","Within 125-day cooldown"],"streak_too_short":["Krátká série dobrých dní","Streak too short"],"recent_setback":["Do 14 dní po útulku","Within 14 days of shelter"],"empathy_tip":["Návrat po nepřítomnosti nebo zmrazená série","Away recap or frozen streak"],"too_few_active_days":["Méně než 3 aktivní dny","Fewer than 3 active days"],"challenge_exam_pending":["Čeká závěrečný test výzvy","Challenge exam pending"],"age_unknown":["Věk nezadán","Age not set"],"kid_safe":["Uživatel pod 16 let","User under 16"],"dog_not_alive":["Pes není doma","Dog not at home"],"disabled":["Žádost vypnutá","Prompt disabled"],"unavailable":["Obchod žádost nepodporuje","Store prompt unavailable"]}}
 }},
 "store_rating_prompt":{"g":"feedback","cs":"Žádost o hodnocení v obchodě","en":"Store rating prompt","sb":274,"od":"2026-10-01","st":"live","auto":0,"m":"both","p":{
-"trigger":{"cs":"Spoušť","en":"Trigger","v":{"perfect_day":["Dokonalý den péče","Perfect care day"],"active_days":["7 dní používání","7 active days"]}},
+"trigger":{"cs":"Spoušť","en":"Trigger","v":{"perfect_day":["Dokonalý den péče","Perfect care day"],"active_days":["4 dny používání (do 26. 12. 2026 sedm)","4 active days (7 until 26 Dec 2026)"]}},
 "result":{"cs":"Výsledek","en":"Result","v":{"requested":["Vyžádáno u systému","Requested from the system"],"failed":["Selhalo","Failed"],"unavailable":["Nedostupné","Unavailable"]}},
 "activeDays":{"cs":"Aktivní dny","en":"Active days"},
 "streak":{"cs":"Série","en":"Streak"},
