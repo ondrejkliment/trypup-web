@@ -718,7 +718,8 @@ const breedsJson = JSON.stringify(breeds).replace(/</g, '\\u003c');
         ['Délka', exactDur(w.durationSec)],
         ['Vzdálenost', exactKm(w.durationSec, w.distanceM)],
         ['Průměrná rychlost', speed(w.durationSec, w.distanceM)],
-        ['Denní cíl', w.goalMin ? `${w.goalMin} min, ${w.goalMet ? 'splněný' : 'nesplněný'}` : null],
+        // Splnění dne jako v aplikaci (`w.app`: stačí kterákoli ukázaná procházka toho dne), ne podle téhle jedné.
+        ['Denní cíl', w.goalMin ? `${w.goalMin} min, ${(w.app || w).goalMet ? 'splněný' : 'nesplněný'}` : null],
         ['Ukázaná všem', w.createdAt ? `${exact(w.createdAt)}${after > 60000 ? ` (${dur(after)} po procházce)` : ''}` : null],
         ['Tlapky', String(w.pawCount)],
         ['Nahlášení', w.reportCount ? `${w.reportCount}×, naposledy ${exact(w.reportedAt)}${w.newReports >= w.reportCount ? '' : w.newReports ? `, od posledního rozhodnutí nově ${w.newReports}×` : ', všechna vyřízená'}` : 'žádné'],
