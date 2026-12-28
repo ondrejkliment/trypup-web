@@ -422,7 +422,7 @@
 }},
 "coop_invite_created":{"g":"social","cs":"Vytvoření pozvánky parťáka","en":"Co-carer invite created","sb":284,"od":"2026-10-07","st":"live","auto":0,"m":"trial","p":{
 "forked":{"cs":"Kopie psa po odchodu ze sdílení","en":"Copy of the dog after leaving sharing","sb":354,"od":"2026-11-20","v":{"true":["Ano","Yes"]}},
-"renewed":{"cs":"Nový kód místo vypršelého","en":"New code replacing an expired one","sb":394,"od":"2026-12-29","v":{"true":["Ano","Yes"]}}
+"renewed":{"cs":"Nový kód místo vypršelého","en":"New code replacing an expired one","sb":394,"od":"2026-12-28","v":{"true":["Ano","Yes"]}}
 }},
 "coop_joined":{"g":"social","cs":"Připojení ke společné péči","en":"Joined co-care","sb":284,"od":"2026-10-07","st":"live","auto":0,"m":"trial","p":{
 "via":{"cs":"Čím","en":"Via","v":{"code":["Kód na obrazovce Spolu","Code on the Together screen"],"link":["Odkaz pozvánky","Invite link"]}}
