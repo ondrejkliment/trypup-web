@@ -154,7 +154,7 @@
 "level_up":{"g":"care","cs":"Vyšší úroveň pečovatele","en":"Caretaker level up","sb":285,"od":"2026-10-06","st":"live","auto":1,"m":"trial","p":{
 "level":{"cs":"Nová úroveň","en":"New level","v":{"1":["1 – Nováček","1 – Newcomer"],"2":["2 – Pečovatel","2 – Caretaker"],"3":["3 – Zkušený pečovatel","3 – Seasoned Caretaker"],"4":["4 – Spolehlivý parťák","4 – Reliable Buddy"],"5":["5 – Psí znalec","5 – Dog Whisperer"],"6":["6 – Mistr péče","6 – Care Master"],"7":["7 – Psí expert","7 – Dog Expert"],"8":["8 – Průvodce adopcí","8 – Adoption Guide"],"9":["9 – Velmistr péče","9 – Grandmaster of Care"]}}
 }},
-"level_up_offer":{"g":"money","cs":"Nabídka Premium při nové úrovni péče (do 1. 1. 2027)","en":"Premium offer at a new care level (until 1 Jan 2027)","sb":356,"od":"2026-11-24","st":"removed","auto":0,"m":"trial","p":{
+"level_up_offer":{"g":"money","cs":"Nabídka Premium při nové úrovni péče","en":"Premium offer at a new care level","sb":356,"od":"2026-11-24","st":"live","auto":0,"m":"trial","p":{
 "action":{"cs":"Akce","en":"Action","v":{"shown":["Zobrazení dialogu","Dialog shown"],"tapped":["Klepnutí na „Co přidá Premium“","Tapped “What Premium adds”"],"dismissed":["Teď ne","Not now"]}},
 "level":{"cs":"Nová úroveň","en":"New level"},
 "day":{"cs":"Den psa","en":"Dog day"}
